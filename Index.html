@@ -1,0 +1,171 @@
+<html lang="en"><head><style>* { -webkit-text-size-adjust: 109.00000000000001% !important; }</style><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASAP Trade - Gift Cards, Crypto, Airtime &amp; Bills</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial}
+body{background:#f1f5f9;color:#0f172a}
+body.dark{background:#0f172a;color:#f1f5f9}
+header{background:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10;box-shadow:0 1px 6px rgba(0,0,0,.08)}
+body.dark header{background:#1e293b}
+.logo{font-weight:900;font-size:22px;color:#2563eb}.logo span{color:#f59e0b}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;font-weight:700}
+.btn-blue{background:#2563eb;color:#fff}.btn-gold{background:#f59e0b;color:#fff}.btn-outline{background:transparent;border:2px solid #2563eb;color:#2563eb}
+.wrap{max-width:520px;margin:0 auto;padding:14px}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+body.dark .card{background:#1e293b}
+.badge{display:inline-block;background:#fef3c7;color:#92400e;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800}
+.badge-green{background:#dcfce7;color:#166534}.badge-red{background:#fee2e2;color:#991b1b}
+h2{font-size:18px;margin:6px 0}.muted{color:#64748b;font-size:13px}body.dark .muted{color:#94a3b8}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.tile{border:1px solid #e2e8f0;border-radius:14px;padding:12px;text-align:center;background:#f8fafc}body.dark .tile{background:#0f172a;border-color:#334155}
+.tile b{display:block;margin:4px 0}.tile small{color:#64748b}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;margin:6px 0;background:#fff}body.dark input,body.dark select,body.dark textarea{background:#0f172a;color:#fff;border-color:#334155}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}.tabs button{background:#e2e8f0;color:#0f172a}body.dark .tabs button{background:#334155;color:#fff}.tabs button.active{background:#2563eb;color:#fff}
+.order{border:1px solid #e2e8f0;border-radius:12px;padding:10px;margin-top:8px}body.dark .order{border-color:#334155}
+.hidden{display:none}
+.toprow{display:flex;justify-content:space-between;align-items:center}
+</style>
+</head>
+<body>
+<header><div class="logo">ASAP<span>TRADE</span></div><button class="btn-outline" onclick="toggleTheme()">DARK / LIGHT</button></header>
+<div class="wrap">
+<div class="card">
+<div class="toprow"><span class="badge">Auto VTU - Live - Instant</span><span class="badge badge-green">Verified</span></div>
+<h2>Wallet Balance</h2>
+<div style="font-size:34px;font-weight:900" id="balance">₦0</div>
+<div class="muted" id="usd">= $0 USD • Welcome Bonus ₦500</div>
+<div style="display:flex;gap:8px;margin-top:12px"><button class="btn-blue" style="flex:1" onclick="showTab('deposit')">Deposit</button><button class="btn-gold" style="flex:1" onclick="showTab('withdraw')">Withdraw</button></div>
+<p class="muted" style="margin-top:10px">Referral Code: <b>ASAP-KULE165</b> • Refer &amp; Earn ₦3000 • Min Withdraw ₦5000</p>
+</div>
+
+<div class="tabs" id="tabs">
+<button class="" onclick="showTab('home',this)">Home</button>
+<button onclick="showTab('cards',this)" class="">Gift Cards</button>
+<button onclick="showTab('bills',this)" class="">Bills</button>
+<button onclick="showTab('crypto',this)" class="">Crypto</button>
+<button onclick="showTab('deposit',this)">Deposit</button>
+<button onclick="showTab('withdraw',this)">Withdraw</button>
+<button onclick="showTab('orders',this)" class="active">My Orders</button>
+</div>
+
+<div id="tab-home" class="card hidden">
+<h2>Trade in App</h2>
+<p class="muted">Bills = Instant Auto VTU. Gift Card = Paste code in app. Crypto = Send USDT BEP20 + paste hash.</p>
+<div class="grid">
+<div class="tile"><div style="font-size:28px">💳</div><b>Gift Cards</b><small>iTunes, Amazon, Steam &amp; more</small><br><button class="btn-blue" style="margin-top:8px;width:100%" onclick="selectCard('Amazon')">SELL NOW</button></div>
+<div class="tile"><div style="font-size:28px">📱</div><b>Airtime / Data</b><small>Instant Auto VTU</small><br><button class="btn-blue" style="margin-top:8px;width:100%" onclick="showTab('bills')">BUY NOW</button></div>
+<div class="tile"><div style="font-size:28px">⚡</div><b>Electricity / TV</b><small>DSTV, GOTV, Discos</small><br><button class="btn-blue" style="margin-top:8px;width:100%" onclick="showTab('bills')">PAY NOW</button></div>
+<div class="tile"><div style="font-size:28px">₿</div><b>Crypto USDT</b><small>BEP20 Only</small><br><button class="btn-blue" style="margin-top:8px;width:100%" onclick="showTab('crypto')">SELL NOW</button></div>
+</div>
+<p style="margin-top:12px"><span class="badge badge-red">Only BEP20</span> <span class="muted">Send USDT on BNB Smart Chain only. BNB needed for gas.</span></p>
+</div>
+
+<div id="tab-cards" class="card hidden">
+<h2 id="sellTitle">Sell Amazon - Upload in App</h2>
+<p class="muted">Paste code in app. No photo file upload in app — send photo on WhatsApp after submitting if needed.</p>
+<label>Card</label><select id="cardName"><option>iTunes / Apple</option><option selected="">Amazon</option><option>Google Play</option><option>Vanilla Visa</option><option>Steam</option><option>Razer Gold</option><option>Xbox</option><option>PlayStation</option><option>Netflix</option></select>
+<label>Country</label><select id="cardCountry"><option>USA</option><option>UK</option><option>Canada</option><option>Australia</option><option>Austria</option></select>
+<label>Card Type</label><select><option>Physical</option><option>E-code</option><option>Large</option><option>Small</option></select>
+<label>Amount / Balance (₦)</label><input id="cardAmount" type="number" placeholder="e.g. 50000">
+<label>Gift Card Code(s) — paste one per line</label><textarea id="cardCode" rows="4" placeholder="Paste your card code(s) here - one per line"></textarea>
+<label>PIN if any (optional)</label><input type="text" placeholder="PIN">
+<button class="btn-blue" style="width:100%" onclick="submitCard()">Submit Card In App</button>
+<p class="muted" style="margin-top:8px">Status: Processing → Successful / Failed. No Pending / Approved in user view.</p>
+<div id="cardToast" class="muted"></div>
+<div class="grid" id="cardGrid"><div class="tile"><b>iTunes / Apple</b><small>USA • UK • CA</small><br><button class="btn-blue" style="margin-top:8px;width:100%" onclick="selectCard('iTunes / Apple')">SELL NOW</button></div><div class="tile"><b>Amazon</b><small>USA • UK • CA</small><br><button class="btn-blue" style="margin-top:8px;width:100%" onclick="selectCard('Amazon')">SELL NOW</button></div><div class="tile"><b>Google Play</b><small>USA • UK • CA</small><br><button class="btn-blue" style="margin-top:8px;width:100%" onclick="selectCard('Google Play')">SELL NOW</button></div><div class="tile"><b>Vanilla Visa</b><small>USA • UK • CA</small><br><button class="btn-blue" style="margin-top:8px;width:100%" onclick="selectCard('Vanilla Visa')">SELL NOW</button></div><div class="tile"><b>Steam</b><small>USA • UK • CA</small><br><button class="btn-blue" style="margin-top:8px;width:100%" onclick="selectCard('Steam')">SELL NOW</button></div><div class="tile"><b>Razer Gold</b><small>USA • UK • CA</small><br><button class="btn-blue" style="margin-top:8px;width:100%" onclick="selectCard('Razer Gold')">SELL NOW</button></div><div class="tile"><b>Xbox</b><small>USA • UK • CA</small><br><button class="btn-blue" style="margin-top:8px;width:100%" onclick="selectCard('Xbox')">SELL NOW</button></div><div class="tile"><b>PlayStation</b><small>USA • UK • CA</small><br><button class="btn-blue" style="margin-top:8px;width:100%" onclick="selectCard('PlayStation')">SELL NOW</button></div><div class="tile"><b>Netflix</b><small>USA • UK • CA</small><br><button class="btn-blue" style="margin-top:8px;width:100%" onclick="selectCard('Netflix')">SELL NOW</button></div></div>
+</div>
+
+<div id="tab-bills" class="card hidden">
+<h2>Bills — Auto VTU Live</h2><p class="muted">Status: Processing → Successful in seconds.</p>
+<label>Type</label><select id="billType"><option>Airtime</option><option>Data</option><option>Electricity</option><option>DSTV</option><option>GOTV</option></select>
+<label>Phone / Meter / IUC Number</label><input id="billNumber" placeholder="e.g. 09115683624">
+<label>Amount (₦)</label><input id="billAmount" type="number" placeholder="100">
+<div style="display:flex;gap:6px"><button onclick="setAmt(100)">₦100</button><button onclick="setAmt(500)">₦500</button><button onclick="setAmt(1000)">₦1000</button><button onclick="setAmt(5000)">₦5000</button></div>
+<button class="btn-blue" style="width:100%;margin-top:10px" onclick="submitBill()">Buy Now — Auto VTU</button>
+<div id="billToast" class="muted"></div>
+</div>
+
+<div id="tab-crypto" class="card hidden">
+<h2>Crypto — USDT BEP20</h2>
+<p><span class="badge" style="background:#fef08a">BNB</span> <span class="badge badge-red">Only BEP20</span></p>
+<p class="muted">Wallet Address — copy it, send USDT from Trust Wallet, paste hash below.</p>
+<div style="background:#f8fafc;padding:10px;border-radius:10px;word-break:break-all;font-weight:700">0xC9A9BfF96b9f27842665B59177F7f56D17b9c95D</div>
+<button class="btn-outline" style="width:100%;margin-top:8px" onclick="copyAddr()">Copy Address</button>
+<label>Transaction Hash</label><input id="txHash" placeholder="Paste transaction hash">
+<label>Amount USDT</label><input type="number" placeholder="e.g. 50">
+<button class="btn-blue" style="width:100%" onclick="submitCrypto()">I Have Sent — Processing</button>
+<div id="cryptoToast" class="muted"></div>
+</div>
+
+<div id="tab-deposit" class="card hidden">
+<h2>Deposit — Send to this ASAP account</h2>
+<p>Bank: <b>Moniepoint</b></p><p>Account Number: <b>9115683624</b></p><p>Account Name: <b>Austine Kuletimi</b></p>
+<p class="muted">Send via bank transfer, then tap I Have Sent. Admin confirms.</p>
+<label>Amount (₦)</label><input id="depAmount" type="number" placeholder="5000">
+<button class="btn-blue" style="width:100%" onclick="submitDeposit()">I Have Sent</button>
+<div id="depToast" class="muted"></div>
+</div>
+
+<div id="tab-withdraw" class="card hidden">
+<h2>Withdraw</h2><p class="muted">Min ₦5000 • Max ₦500000 / day • To your bank.</p>
+<label>Bank</label><select><option>Moniepoint</option><option>Access Bank</option><option>GTBank</option><option>FirstBank</option><option>UBA</option><option>OPay</option><option>Palmpay</option></select>
+<label>Account Number</label><input placeholder="Account Number">
+<label>Amount (₦)</label><input id="wdAmount" type="number" placeholder="5000">
+<button class="btn-blue" style="width:100%" onclick="submitWithdraw()">Request Withdrawal</button>
+<div id="wdToast" class="muted"></div>
+</div>
+
+<div id="tab-orders" class="card">
+<h2>My Orders</h2><p class="muted">Only your orders show here.</p>
+<div id="ordersList"><p class="muted">No orders yet. Submit a card or bill to see it here.</p></div>
+</div>
+
+<div class="card">
+<h2>Help</h2>
+<p class="muted">WhatsApp: 09115683624 • Website: asaptrades.com.ng • KYC: BVN + NIN slip via WhatsApp</p>
+<a href="https://wa.me/2349115683624?text=Hi%20ASAP%20Trade" target="_blank"><button class="btn-gold" style="width:100%;margin-top:8px">WhatsApp Help</button></a>
+</div>
+</div>
+<script>
+let balance=0; let orders=[];
+function toggleTheme(){document.body.classList.toggle('dark')}
+function showTab(name,btn){document.querySelectorAll('[id^="tab-"]').forEach(d=>d.classList.add('hidden'));document.getElementById('tab-'+name).classList.remove('hidden');document.querySelectorAll('#tabs button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');window.scrollTo({top:0,behavior:'smooth'})}
+function selectCard(name){document.getElementById('cardName').value=name;document.getElementById('sellTitle').textContent='Sell '+name+' - Upload in App';showTab('cards');setTimeout(()=>document.getElementById('cardCode').focus(),300)}
+function setAmt(v){document.getElementById('billAmount').value=v}
+function copyAddr(){navigator.clipboard&&navigator.clipboard.writeText('0xC9A9BfF96b9f27842665B59177F7f56D17b9c95D');alert('Address copied')}
+function addOrder(title,detail){orders.unshift({title,detail,status:'Processing',time:new Date().toLocaleString()});renderOrders()}
+function renderOrders(){let el=document.getElementById('ordersList');if(!orders.length)return;el.innerHTML=orders.map(o=>'<div class="order"><b>'+o.title+'</b><div class="muted">'+o.detail+' • '+o.time+'</div><span class="badge">'+o.status+'</span></div>').join('')}
+function submitCard(){let code=document.getElementById('cardCode').value.trim();if(!code){document.getElementById('cardToast').textContent='Paste at least one card code - one per line';document.getElementById('cardCode').focus();return}let name=document.getElementById('cardName').value;let amt=document.getElementById('cardAmount').value||'—';addOrder('Gift Card - '+name,'Amount ₦'+amt+' • Code ****'+code.slice(-4));document.getElementById('cardToast').textContent='Card uploaded - Processing';document.getElementById('cardCode').value='';showTab('orders');}
+function submitBill(){let t=document.getElementById('billType').value;let n=document.getElementById('billNumber').value;let a=document.getElementById('billAmount').value;if(!n||!a){document.getElementById('billToast').textContent='Enter number and amount';return}addOrder(t+' - '+n,'Amount ₦'+a);document.getElementById('billToast').textContent='Processing → will become Successful';setTimeout(()=>{if(orders[0])orders[0].status='Successful';renderOrders()},2500);showTab('orders');}
+function submitCrypto(){let h=document.getElementById('txHash').value.trim();if(!h){document.getElementById('cryptoToast').textContent='Paste transaction hash';return}addOrder('Crypto USDT BEP20','Hash '+h.slice(0,10)+'...');document.getElementById('cryptoToast').textContent='Processing';showTab('orders');}
+function submitDeposit(){let a=document.getElementById('depAmount').value;if(!a){document.getElementById('depToast').textContent='Enter amount';return}addOrder('Deposit','Amount ₦'+a);document.getElementById('depToast').textContent='Deposit submitted - Processing';showTab('orders');}
+function submitWithdraw(){let a=document.getElementById('wdAmount').value;if(!a||a<5000){document.getElementById('wdToast').textContent='Min withdraw ₦5000';return}addOrder('Withdrawal','Amount ₦'+a);document.getElementById('wdToast').textContent='Withdrawal requested - Processing';showTab('orders');}
+// Build card grid
+let cards=['iTunes / Apple','Amazon','Google Play','Vanilla Visa','Steam','Razer Gold','Xbox','PlayStation','Netflix'];
+document.getElementById('cardGrid').innerHTML=cards.map(c=>'<div class="tile"><b>'+c+'</b><small>USA • UK • CA</small><br><button class="btn-blue" style="margin-top:8px;width:100%" onclick="selectCard(\''+c+'\')">SELL NOW</button></div>').join('');
+</script>
+<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
+
+</body></html>
