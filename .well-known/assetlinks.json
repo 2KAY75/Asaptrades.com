@@ -2,7 +2,8 @@
       "relation": ["delegate_permission/common.handle_all_urls"],
       "target": {
         "namespace": "android_app",
-        "package_name": "ng.com.asaptrades.twa",
-        "sha256_cert_fingerprints": ["FF:DC:7C:10:05:80:71:5E:EB:29:CE:C8:D0:6F:A8:03:24:03:B8:24:78:A1:73:39:B9:47:FA:AD:CA:01:2C:74"]
+        "package_name": "com.asaptrades.app",
+        "sha256_cert_fingerprints": ["B9:90:6A:23:3C:50:96:06:42:4C:9D:55:5F:E3:51:72:91:DA:20:26:10:D2:4A:41:F3:75:94:0F:88:96:C1:B8"]
       }
     }]
+
