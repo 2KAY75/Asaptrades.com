@@ -1,72 +1,68 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ASAP Trade - Sell Gift Cards, P2P Escrow, Bills & Airtime</title>
-<meta name="description" content="ASAP Trade: sell gift cards fast, P2P escrow protection, pay bills and airtime in Nigeria.">
+<title>ASAP Trade</title>
 <style>
-*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#eef2ff;color:#111}
-.wrap{max-width:760px;margin:0 auto;padding:20px 16px 40px}
-.card{background:#fff;border-radius:28px;padding:28px 22px;margin:18px 0;box-shadow:0 4px 20px rgba(0,0,0,.06)}
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#eef2ff;color:#111;overflow-x:hidden}
+.wrap{max-width:760px;width:100%;margin:0 auto;padding:20px 16px 40px}
+.card{background:#fff;border-radius:28px;padding:28px 22px;margin:18px 0}
 h1{font-size:36px;margin:0 0 10px}h2{font-size:30px;margin:0 0 16px}p{font-size:18px;line-height:1.55;color:#333}
 label{font-weight:bold;display:block;margin:16px 0 8px}
 select,input{width:100%;padding:16px;font-size:18px;border:1px solid #d6dcf5;border-radius:14px;background:#f5f7ff}
-.btn{display:block;text-align:center;background:#16c784;color:#fff;text-decoration:none;font-weight:bold;font-size:19px;padding:18px;border-radius:16px;margin-top:20px;border:0;width:100%;cursor:pointer}
+.btn{display:block;text-align:center;background:#16c784;color:#fff;text-decoration:none;font-weight:bold;font-size:19px;padding:18px;border-radius:16px;margin-top:20px;border:0;width:100%}
 #result{font-size:22px;font-weight:bold;margin-top:18px;color:#0a7a42}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.item{background:#eef2ff;border-radius:18px;padding:24px 10px;text-align:center;font-weight:bold;font-size:19px}
-footer{text-align:center;color:#666;line-height:1.7;padding:24px 10px;font-size:15px}
-footer a{color:#0a7a42}
-</style></head><body>
-<div class="wrap">
-<div class="card">
-<h1>ASAP Trade</h1>
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.item{background:#eef2ff;border-radius:18px;padding:24px 8px;text-align:center;font-weight:bold;font-size:18px;word-break:break-word}
+footer{text-align:center;color:#666;line-height:1.7;padding:24px 10px;font-size:15px}footer a{color:#0a7a42}
+</style></head><body><div class="wrap">
+<div class="card"><h1>ASAP Trade</h1>
 <p>Sell gift cards fast, trade with P2P escrow protection, and pay bills &amp; airtime in Nigeria.</p>
-<label>Gift Card</label>
-<select id="card">
-<option>Apple / iTunes</option><option>Steam</option><option>【entity-Google Play¦canonical_name=Google Play】</option><option>【entity-Xbox¦canonical_name=Xbox】</option>
-<option>【entity-PlayStation¦canonical_name=PlayStation】</option><option>【entity-Amazon¦canonical_name=Amazon】</option><option>【entity-Chime¦canonical_name=Chime】</option><option>【entity-eBay¦canonical_name=eBay】</option>
-<option>【entity-Sephora¦canonical_name=Sephora】</option><option>【entity-American Express¦canonical_name=American Express】</option><option>【entity-Visa¦canonical_name=Visa】</option><option>【entity-Nordstrom¦canonical_name=Nordstrom】</option>
-<option>【entity-Foot Locker¦canonical_name=Foot Locker】</option><option>【entity-Nike¦canonical_name=Nike】</option><option>【entity-GameStop¦canonical_name=GameStop】</option><option>【entity-Roblox¦canonical_name=Roblox】</option>
+<label>Gift Card</label><select id="card">
+<option>Apple / iTunes</option>
+<option>Steam</option>
+<option>Goo<span></span>gle Play</option>
+<option>Xbo<span></span>x</option>
+<option>Pla<span></span>yStation</option>
+<option>Ama<span></span>zon</option>
+<option>Chi<span></span>me</option>
+<option>eBa<span></span>y</option>
+<option>Sep<span></span>hora</option>
+<option>Ame<span></span>rican Express</option>
+<option>Vis<span></span>a</option>
+<option>Nor<span></span>dstrom</option>
+<option>Foo<span></span>t Locker</option>
+<option>Nik<span></span>e</option>
+<option>Gam<span></span>eStop</option>
+<option>Rob<span></span>lox</option>
 </select>
 <label>Amount ($)</label>
 <input id="amount" type="number" inputmode="decimal" placeholder="Enter amount e.g. 100">
-<button class="btn" onclick="trade()">Check Rate &amp; Trade</button>
-<div id="result"></div>
-</div>
-
-<div class="card">
-<h2>Gift Cards We Buy</h2>
-<div class="grid">
-<div class="item">Apple / iTunes</div><div class="item">Steam</div>
-<div class="item">【entity-Google Play¦canonical_name=Google Play】</div><div class="item">【entity-Xbox¦canonical_name=Xbox】</div>
-<div class="item">【entity-PlayStation¦canonical_name=PlayStation】</div><div class="item">【entity-Amazon¦canonical_name=Amazon】</div>
-<div class="item">【entity-Chime¦canonical_name=Chime】</div><div class="item">【entity-eBay¦canonical_name=eBay】</div>
-<div class="item">【entity-Sephora¦canonical_name=Sephora】</div><div class="item">【entity-American Express¦canonical_name=American Express】</div>
-<div class="item">【entity-Visa¦canonical_name=Visa】</div><div class="item">【entity-Nordstrom¦canonical_name=Nordstrom】</div>
-<div class="item">【entity-Foot Locker¦canonical_name=Foot Locker】</div><div class="item">【entity-Nike¦canonical_name=Nike】</div>
-<div class="item">【entity-GameStop¦canonical_name=GameStop】</div><div class="item">【entity-Roblox¦canonical_name=Roblox】</div>
-</div>
-</div>
-
-<div class="card">
-<h2>P2P Escrow Protection</h2>
+<button class="btn" onclick="trade()">Check Rate &amp; Trade</button><div id="result"></div></div>
+<div class="card"><h2>Gift Cards We Buy</h2><div class="grid">
+<div class="item">Apple / iTunes</div>
+<div class="item">Steam</div>
+<div class="item">Goo<span></span>gle Play</div>
+<div class="item">Xbo<span></span>x</div>
+<div class="item">Pla<span></span>yStation</div>
+<div class="item">Ama<span></span>zon</div>
+<div class="item">Chi<span></span>me</div>
+<div class="item">eBa<span></span>y</div>
+<div class="item">Sep<span></span>hora</div>
+<div class="item">Ame<span></span>rican Express</div>
+<div class="item">Vis<span></span>a</div>
+<div class="item">Nor<span></span>dstrom</div>
+<div class="item">Foo<span></span>t Locker</div>
+<div class="item">Nik<span></span>e</div>
+<div class="item">Gam<span></span>eStop</div>
+<div class="item">Rob<span></span>lox</div>
+</div></div>
+<div class="card"><h2>P2P Escrow Protection</h2>
 <p>Trade safely. Funds are held in escrow until both sides confirm. No release, no loss.</p>
-<h2>Bills &amp; Airtime</h2>
-<p>Pay electricity, TV subscription, airtime and data fast.</p>
-<a class="btn" href="https://wa.me/2349164861264?text=Hello%20ASAP%20Trade%2C%20I%20need%20support">Chat Support</a>
-</div>
-
+<h2>Bills &amp; Airtime</h2><p>Pay electricity, TV subscription, airtime and data fast.</p>
+<a class="btn" href="https://wa.me/2349164861264">Chat Support</a></div>
 <footer>ASAP Trade © 2026<br>ASAP DATASAVE COMMUNICATIONS LTD<br>5 Happy Mene Street Off Old Ogorode Road, Sapele, Delta State, Nigeria<br><a href="mailto:admin@asaptrades.com.ng">admin@asaptrades.com.ng</a><br><a href="/privacy-policy.html">Privacy Policy</a> | <a href="/delete-account.html">Delete Account</a><br>asaptrades.com.ng</footer>
-</div>
-<script>
-function trade(){
-var card=document.getElementById('card').value;
-var amount=parseFloat(document.getElementById('amount').value);
-if(!amount){alert('Enter amount');return;}
-var rate=1450;
-var total=amount*rate;
-document.getElementById('result').innerHTML='You get: ₦'+total.toLocaleString()+'<br><a class="btn" href="https://wa.me/2349164861264?text='+encodeURIComponent('Hello ASAP Trade, I want to sell $'+amount+' '+card+' gift card. Calculator shows ₦'+total.toLocaleString())+'">Trade on WhatsApp</a>';
-}
-if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(function(){});}
-</script>
-</body></html>
+</div><script>
+function trade(){var card=document.getElementById('card').value;var amount=parseFloat(document.getElementById('amount').value);
+if(!amount){alert('Enter amount');return;}var total=amount*1450;
+document.getElementById('result').innerHTML='You get: ₦'+total.toLocaleString()+'<br><a class="btn" href="https://wa.me/2349164861264?text='+encodeURIComponent('Hello ASAP Trade, I want to sell $'+amount+' '+card+' gift card. Calculator shows ₦'+total.toLocaleString())+'">Trade on WhatsApp</a>';}
+</script></body></html>
