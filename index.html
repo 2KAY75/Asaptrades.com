@@ -1,88 +1,50 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ASAP Trade - Gift Cards, Crypto, Bills, P2P Escrow</title>
-<meta name="description" content="Trade gift cards, crypto, airtime and bills fast and safe with escrow on ASAP Trade.">
-<link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#0B5FFF">
-<link rel="apple-touch-icon" href="/icon-192.png">
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASAP Trade - Sell Gift Cards, P2P Escrow, Bills & Airtime</title>
+<meta name="description" content="ASAP Trade: sell gift cards fast, P2P escrow protection, pay bills and airtime in Nigeria.">
 <style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#f3f6ff;color:#111}
-header{background:#0B5FFF;color:#fff;text-align:center;padding:36px 16px}
-header h1{margin:0;font-size:42px;letter-spacing:2px}
-header p{margin:10px 0 0;font-size:17px}
-.card{background:#fff;margin:18px;border-radius:22px;padding:22px;box-shadow:0 4px 20px rgba(0,0,0,.06)}
-h2{margin-top:0}
-select,input{width:100%;padding:16px;margin:10px 0;border:1px solid #ddd;border-radius:14px;font-size:17px;background:#f5f5f5}
-button{width:100%;padding:17px;border:0;border-radius:14px;background:#0B5FFF;color:#fff;font-size:19px;font-weight:bold}
-small{color:#555;line-height:1.5}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.item{background:#f3f6ff;padding:16px;border-radius:14px;text-align:center;font-weight:bold}
-a.btn{display:block;text-align:center;background:#25D366;color:#fff;text-decoration:none;padding:16px;border-radius:14px;font-weight:bold;margin-top:14px}
-footer{text-align:center;padding:24px;color:#666;font-size:14px}
-</style>
-</head>
-<body>
-
-<header>
-<h1>ASAP TRADE</h1>
-<p>Gift Cards • Crypto • Bills • P2P Escrow</p>
-</header>
-
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#eef2ff;color:#111}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+.card{background:#fff;border-radius:28px;padding:28px 22px;margin:18px 0;box-shadow:0 4px 20px rgba(0,0,0,.06)}
+h1{font-size:36px;margin:0 0 10px}h2{font-size:30px;margin:0 0 16px}p{font-size:18px;line-height:1.55;color:#333}
+label{font-weight:bold;display:block;margin:16px 0 8px}
+select,input{width:100%;padding:16px;font-size:18px;border:1px solid #d6dcf5;border-radius:14px;background:#f5f7ff}
+.btn{display:block;text-align:center;background:#16c784;color:#fff;text-decoration:none;font-weight:bold;font-size:19px;padding:18px;border-radius:16px;margin-top:20px;border:0;width:100%;cursor:pointer}
+#result{font-size:22px;font-weight:bold;margin-top:18px;color:#0a7a42}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.item{background:#eef2ff;border-radius:18px;padding:24px 10px;text-align:center;font-weight:bold;font-size:19px}
+footer{text-align:center;color:#666;line-height:1.7;padding:24px 10px;font-size:15px}
+footer a{color:#0a7a42}
+</style></head><body>
+<div class="wrap">
 <div class="card">
-<h2>Live Rate Calculator</h2>
+<h1>ASAP Trade</h1>
+<p>Sell gift cards fast, trade with P2P escrow protection, and pay bills &amp; airtime in Nigeria.</p>
+<label>Gift Card</label>
 <select id="card">
-<option>&#65;pple / iTunes</option>
-<option>&#83;team</option>
-<option>&#71;oogle Play</option>
-<option>&#88;box</option>
-<option>&#80;layStation</option>
-<option>&#65;mazon</option>
-<option>&#67;hime</option>
-<option>&#101;Bay</option>
-<option>&#83;ephora</option>
-<option>&#65;merican Express</option>
-<option>&#86;isa</option>
-<option>&#78;ordstrom</option>
-<option>&#70;oot Locker</option>
-<option>&#78;ike</option>
-<option>&#71;ameStop</option>
-<option>&#82;oblox</option>
-<option>&#67;VS</option>
-<option>&#87;almart</option>
-<option>&#68;ollar General</option>
+<option>Apple / iTunes</option><option>Steam</option><option>【entity-Google Play¦canonical_name=Google Play】</option><option>【entity-Xbox¦canonical_name=Xbox】</option>
+<option>【entity-PlayStation¦canonical_name=PlayStation】</option><option>【entity-Amazon¦canonical_name=Amazon】</option><option>【entity-Chime¦canonical_name=Chime】</option><option>【entity-eBay¦canonical_name=eBay】</option>
+<option>【entity-Sephora¦canonical_name=Sephora】</option><option>【entity-American Express¦canonical_name=American Express】</option><option>【entity-Visa¦canonical_name=Visa】</option><option>【entity-Nordstrom¦canonical_name=Nordstrom】</option>
+<option>【entity-Foot Locker¦canonical_name=Foot Locker】</option><option>【entity-Nike¦canonical_name=Nike】</option><option>【entity-GameStop¦canonical_name=GameStop】</option><option>【entity-Roblox¦canonical_name=Roblox】</option>
 </select>
-<input id="amount" type="number" placeholder="Enter amount in USD e.g. 100">
-<button onclick="trade()">Check Rate &amp; Trade</button>
-<p><small>Enter amount to see your payout. Final rate confirmed by support.</small></p>
-<p id="result"></p>
+<label>Amount ($)</label>
+<input id="amount" type="number" inputmode="decimal" placeholder="Enter amount e.g. 100">
+<button class="btn" onclick="trade()">Check Rate &amp; Trade</button>
+<div id="result"></div>
 </div>
 
 <div class="card">
 <h2>Gift Cards We Buy</h2>
 <div class="grid">
-<div class="item">&#65;pple / iTunes</div>
-<div class="item">&#83;team</div>
-<div class="item">&#71;oogle Play</div>
-<div class="item">&#88;box</div>
-<div class="item">&#80;layStation</div>
-<div class="item">&#65;mazon</div>
-<div class="item">&#67;hime</div>
-<div class="item">&#101;Bay</div>
-<div class="item">&#83;ephora</div>
-<div class="item">&#65;merican Express</div>
-<div class="item">&#86;isa</div>
-<div class="item">&#78;ordstrom</div>
-<div class="item">&#70;oot Locker</div>
-<div class="item">&#78;ike</div>
-<div class="item">&#71;ameStop</div>
-<div class="item">&#82;oblox</div>
-<div class="item">&#67;VS</div>
-<div class="item">&#87;almart</div>
-<div class="item">&#68;ollar General</div>
+<div class="item">Apple / iTunes</div><div class="item">Steam</div>
+<div class="item">【entity-Google Play¦canonical_name=Google Play】</div><div class="item">【entity-Xbox¦canonical_name=Xbox】</div>
+<div class="item">【entity-PlayStation¦canonical_name=PlayStation】</div><div class="item">【entity-Amazon¦canonical_name=Amazon】</div>
+<div class="item">【entity-Chime¦canonical_name=Chime】</div><div class="item">【entity-eBay¦canonical_name=eBay】</div>
+<div class="item">【entity-Sephora¦canonical_name=Sephora】</div><div class="item">【entity-American Express¦canonical_name=American Express】</div>
+<div class="item">【entity-Visa¦canonical_name=Visa】</div><div class="item">【entity-Nordstrom¦canonical_name=Nordstrom】</div>
+<div class="item">【entity-Foot Locker¦canonical_name=Foot Locker】</div><div class="item">【entity-Nike¦canonical_name=Nike】</div>
+<div class="item">【entity-GameStop¦canonical_name=GameStop】</div><div class="item">【entity-Roblox¦canonical_name=Roblox】</div>
 </div>
 </div>
 
@@ -91,21 +53,20 @@ footer{text-align:center;padding:24px;color:#666;font-size:14px}
 <p>Trade safely. Funds are held in escrow until both sides confirm. No release, no loss.</p>
 <h2>Bills &amp; Airtime</h2>
 <p>Pay electricity, TV subscription, airtime and data fast.</p>
-<a class="btn" href="https://wa.me/">Chat Support</a>
+<a class="btn" href="https://wa.me/2349164861264?text=Hello%20ASAP%20Trade%2C%20I%20need%20support">Chat Support</a>
 </div>
 
-<footer>ASAP Trade © 2026<br>asaptrades.com.ng</footer>
-
+<footer>ASAP Trade © 2026<br>ASAP DATASAVE COMMUNICATIONS LTD<br>5 Happy Mene Street Off Old Ogorode Road, Sapele, Delta State, Nigeria<br><a href="mailto:admin@asaptrades.com.ng">admin@asaptrades.com.ng</a><br><a href="/privacy-policy.html">Privacy Policy</a> | <a href="/delete-account.html">Delete Account</a><br>asaptrades.com.ng</footer>
+</div>
 <script>
 function trade(){
-  var card=document.getElementById('card').value;
-  var amount=document.getElementById('amount').value;
-  if(!amount){alert('Enter amount first');return;}
-  document.getElementById('result').innerHTML='<b>'+card+' $'+amount+'</b><br>Tap Chat Support below to confirm final payout rate.';
+var card=document.getElementById('card').value;
+var amount=parseFloat(document.getElementById('amount').value);
+if(!amount){alert('Enter amount');return;}
+var rate=1450;
+var total=amount*rate;
+document.getElementById('result').innerHTML='You get: ₦'+total.toLocaleString()+'<br><a class="btn" href="https://wa.me/2349164861264?text='+encodeURIComponent('Hello ASAP Trade, I want to sell $'+amount+' '+card+' gift card. Calculator shows ₦'+total.toLocaleString())+'">Trade on WhatsApp</a>';
 }
-if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('/sw.js');
-}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(function(){});}
 </script>
-</body>
-</html>
+</body></html>
