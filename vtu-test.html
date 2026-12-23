@@ -1,19 +1,27 @@
 <!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>ASAP VTU Test</title>
-<style>body{font-family:Arial;background:#eef5ff;padding:20px} .box{background:#fff;max-width:480px;margin:auto;padding:20px;border-radius:16px} h2{color:#0057ff} input,select,button{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #ccc;font-size:16px} button{background:#0057ff;color:#fff;border:0;font-weight:bold} pre{background:#071633;color:#fff;padding:14px;border-radius:10px;white-space:pre-wrap;word-break:break-word}</style></head>
-<body><div class="box"><h2>ASAP Trade VTU Test</h2><p>DRY RUN: no real purchase, no wallet deduction.</p>
-<label>Phone Number</label><input id="phone" value="08012345678">
-<label>Plan</label><select id="plan">
-<option value="mtn_1gb_weekly">MTN 1GB Weekly - Sell ₦500</option>
-<option value="mtn_1gb_monthly">MTN 1GB Monthly - Sell ₦650</option>
-<option value="mtn_2gb_weekly">MTN 2GB Weekly - Sell ₦950</option>
-<option value="mtn_2gb_monthly">MTN 2GB Monthly - Sell ₦1,250</option>
-</select>
-<button onclick="test()">Test Dry Run</button><pre id="out">Result will show here</pre></div>
+<style>body{font-family:Arial;background:#eef5ff;padding:20px}.box{background:#fff;max-width:520px;margin:auto;padding:20px;border-radius:16px}h2{color:#0057ff}input,select,button{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #ccc;font-size:16px;box-sizing:border-box}button{background:#0057ff;color:#fff;border:0;font-weight:bold}pre{background:#071633;color:#fff;padding:14px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:500px;overflow:auto}</style></head>
+<body><div class="box"><h2>ASAP Trade VTU</h2><p>All networks plans from ClubKonnect.</p>
+<button onclick="loadPlans()">1. Load All Plans</button>
+<label>Phone Number</label><input id="phone" placeholder="Your Airtel number">
+<label>Network</label><select id="network">
+<option value="04">Airtel</option><option value="01">MTN</option>
+<option value="02">Glo</option><option value="03">9mobile</option></select>
+<label>Plan Code</label><input id="plan" placeholder="Example: 4">
+<button onclick="test()">2. Buy / Test Plan</button>
+<pre id="out">Result will show here</pre></div>
 <script>
+async function loadPlans(){
+out.textContent='Loading all plans...';
+try{
+const r=await fetch('/api/vtu-test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service:'plans'})});
+const j=await r.json();
+out.textContent=JSON.stringify(j,null,2).slice(0,12000);
+}catch(e){out.textContent='Error: '+e.message}
+}
 async function test(){
 out.textContent='Testing...';
 try{
-const r=await fetch('/api/vtu-test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service:'data',phone:phone.value.trim(),plan:plan.value})});
+const r=await fetch('/api/vtu-test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service:'data',phone:phone.value.trim(),network:network.value,plan:plan.value.trim()})});
 out.textContent=JSON.stringify(await r.json(),null,2);
 }catch(e){out.textContent='Error: '+e.message}
 }
