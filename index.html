@@ -4,21 +4,35 @@
 <title>ASAP Trade</title>
 <style>
 *{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#eef2ff;color:#111;overflow-x:hidden}
-.wrap{max-width:760px;width:100%;margin:0 auto;padding:20px 16px 40px}
+.wrap{max-width:760px;width:100%;margin:0 auto;padding:20px 16px 100px}
 .card{background:#fff;border-radius:28px;padding:28px 22px;margin:18px 0}
+.hero{background:#0057ff;color:#fff;text-align:center}
+.logo{font-size:46px;font-weight:900;font-style:italic;line-height:1}
+.logo span{font-size:40px}
+.trade{font-size:18px;font-weight:bold;letter-spacing:10px;margin-top:4px}
+.hero p{color:#fff}
 h1{font-size:36px;margin:0 0 10px}h2{font-size:30px;margin:0 0 16px}p{font-size:18px;line-height:1.55;color:#333}
 label{font-weight:bold;display:block;margin:16px 0 8px}
 select,input{width:100%;padding:16px;font-size:18px;border:1px solid #d6dcf5;border-radius:14px;background:#f5f7ff}
 .btn{display:block;text-align:center;background:#16c784;color:#fff;text-decoration:none;font-weight:bold;font-size:19px;padding:18px;border-radius:16px;margin-top:20px;border:0;width:100%}
+.blue{background:#0057ff}
 #result{font-size:22px;font-weight:bold;margin-top:18px;color:#0a7a42}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 .item{background:#eef2ff;border-radius:18px;padding:24px 8px;text-align:center;font-weight:bold;font-size:18px;word-break:break-word}
-footer{text-align:center;color:#666;line-height:1.7;padding:24px 10px;font-size:15px}footer a{color:#0a7a42}
+footer{text-align:center;color:#666;line-height:1.7;padding:24px 10px;font-size:15px}footer a{color:#0057ff}
+#asapDataBtn{position:fixed;right:16px;bottom:20px;background:#0057ff;color:#fff;padding:15px 22px;border-radius:999px;font-family:Arial,sans-serif;font-size:17px;font-weight:bold;text-decoration:none;box-shadow:0 8px 20px rgba(0,87,255,.35);z-index:99999}
 </style></head><body><div class="wrap">
-<div class="card"><h1>ASAP Trade</h1>
+
+<div class="card hero">
+<div class="logo">ASAP<span>⚡</span></div>
+<div class="trade">TRADE</div>
 <p>Sell gift cards fast, trade with P2P escrow protection, and pay bills &amp; airtime in Nigeria.</p>
+<a class="btn" href="/data.html">⚡ Buy Cheap Data</a>
+</div>
+
+<div class="card"><h1>Gift Card Calculator</h1>
 <label>Gift Card</label><select id="card">
-<option>Apple / iTunes</option>
+<option>【entity-Apple¦canonical_name=Apple】 / iTunes</option>
 <option>Steam</option>
 <option>Goo<span></span>gle Play</option>
 <option>Xbo<span></span>x</option>
@@ -37,9 +51,10 @@ footer{text-align:center;color:#666;line-height:1.7;padding:24px 10px;font-size:
 </select>
 <label>Amount ($)</label>
 <input id="amount" type="number" inputmode="decimal" placeholder="Enter amount e.g. 100">
-<button class="btn" onclick="trade()">Check Rate &amp; Trade</button><div id="result"></div></div>
+<button class="btn blue" onclick="trade()">Check Rate &amp; Trade</button><div id="result"></div></div>
+
 <div class="card"><h2>Gift Cards We Buy</h2><div class="grid">
-<div class="item">Apple / iTunes</div>
+<div class="item">【entity-Apple¦canonical_name=Apple】 / iTunes</div>
 <div class="item">Steam</div>
 <div class="item">Goo<span></span>gle Play</div>
 <div class="item">Xbo<span></span>x</div>
@@ -56,13 +71,20 @@ footer{text-align:center;color:#666;line-height:1.7;padding:24px 10px;font-size:
 <div class="item">Gam<span></span>eStop</div>
 <div class="item">Rob<span></span>lox</div>
 </div></div>
+
 <div class="card"><h2>P2P Escrow Protection</h2>
 <p>Trade safely. Funds are held in escrow until both sides confirm. No release, no loss.</p>
 <h2>Bills &amp; Airtime</h2><p>Pay electricity, TV subscription, airtime and data fast.</p>
-<a class="btn" href="https://wa.me/2349164861264">Chat Support</a></div>
+<a class="btn blue" href="/data.html">⚡ Buy Data Now</a>
+<a class="btn" href="https://wa.me/2349115683624">Chat Support</a></div>
+
 <footer>ASAP Trade © 2026<br>ASAP DATASAVE COMMUNICATIONS LTD<br>5 Happy Mene Street Off Old Ogorode Road, Sapele, Delta State, Nigeria<br><a href="mailto:admin@asaptrades.com.ng">admin@asaptrades.com.ng</a><br><a href="/privacy-policy.html">Privacy Policy</a> | <a href="/delete-account.html">Delete Account</a><br>asaptrades.com.ng</footer>
-</div><script>
+</div>
+
+<a id="asapDataBtn" href="/data.html">⚡ Buy Data</a>
+
+<script>
 function trade(){var card=document.getElementById('card').value;var amount=parseFloat(document.getElementById('amount').value);
 if(!amount){alert('Enter amount');return;}var total=amount*1450;
-document.getElementById('result').innerHTML='You get: ₦'+total.toLocaleString()+'<br><a class="btn" href="https://wa.me/2349164861264?text='+encodeURIComponent('Hello ASAP Trade, I want to sell $'+amount+' '+card+' gift card. Calculator shows ₦'+total.toLocaleString())+'">Trade on WhatsApp</a>';}
+document.getElementById('result').innerHTML='You get: ₦'+total.toLocaleString()+'<br><a class="btn" href="https://wa.me/2349115683624?text='+encodeURIComponent('Hello ASAP Trade, I want to sell $'+amount+' '+card+' gift card. Calculator shows ₦'+total.toLocaleString())+'">Trade on WhatsApp</a>';}
 </script></body></html>
