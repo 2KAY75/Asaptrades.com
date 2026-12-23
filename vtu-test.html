@@ -1,28 +1,38 @@
-<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>ASAP VTU Test</title>
-<style>body{font-family:Arial;background:#eef5ff;padding:20px}.box{background:#fff;max-width:520px;margin:auto;padding:20px;border-radius:16px}h2{color:#0057ff}input,select,button{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #ccc;font-size:16px;box-sizing:border-box}button{background:#0057ff;color:#fff;border:0;font-weight:bold}pre{background:#071633;color:#fff;padding:14px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:500px;overflow:auto}</style></head>
-<body><div class="box"><h2>ASAP Trade VTU</h2><p>All networks plans from ClubKonnect.</p>
-<button onclick="loadPlans()">1. Load All Plans</button>
-<label>Phone Number</label><input id="phone" placeholder="Your Airtel number">
-<label>Network</label><select id="network">
-<option value="04">Airtel</option><option value="01">MTN</option>
-<option value="02">Glo</option><option value="03">9mobile</option></select>
-<label>Plan Code</label><input id="plan" placeholder="Example: 4">
-<button onclick="test()">2. Buy / Test Plan</button>
-<pre id="out">Result will show here</pre></div>
+<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>ASAP VTU</title>
+<style>body{font-family:Arial;background:#eef5ff;padding:20px}.box{background:#fff;max-width:520px;margin:auto;padding:20px;border-radius:16px}h2{color:#0057ff}input,select,button{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #ccc;font-size:16px;box-sizing:border-box}button{background:#0057ff;color:#fff;border:0;font-weight:bold}pre{background:#071633;color:#fff;padding:14px;border-radius:10px;white-space:pre-wrap;word-break:break-word}</style></head>
+<body><div class="box"><h2>ASAP Trade VTU</h2><p>MTN • Glo • Airtel • 9mobile</p>
+<label>Phone Number</label><input id="phone" placeholder="Enter phone number">
+<label>Network</label><select id="network" onchange="showPlans()"></select>
+<label>Data Plan</label><select id="plan"></select>
+<button onclick="buy()">Buy Data</button>
+<pre id="out">Loading plans...</pre></div>
 <script>
-async function loadPlans(){
-out.textContent='Loading all plans...';
+let ALL={};
+function sell(cost){return Math.ceil((Number(cost)+90)/10)*10}
+async function load(){
 try{
 const r=await fetch('/api/vtu-test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service:'plans'})});
-const j=await r.json();
-out.textContent=JSON.stringify(j,null,2).slice(0,12000);
-}catch(e){out.textContent='Error: '+e.message}
+const j=await r.json();ALL=j.plans.MOBILE_NETWORK;
+network.innerHTML=Object.keys(ALL).map(n=>`<option value="${n}">${n}</option>`).join('');
+network.value=Object.keys(ALL).find(n=>n.toLowerCase().includes('airtel'))||Object.keys(ALL)[0];
+showPlans();out.textContent='Plans loaded. Select network and plan.';
+}catch(e){out.textContent='Load error: '+e.message}
 }
-async function test(){
-out.textContent='Testing...';
+function showPlans(){
+const arr=ALL[network.value]||[];let opts='';
+arr.forEach(g=>{(g.PRODUCT||[]).forEach(p=>{
+opts+=`<option value="${g.ID}|${p.PRODUCT_CODE}">${p.PRODUCT_NAME} - ₦${sell(p.PRODUCT_AMOUNT)} (cost ₦${p.PRODUCT_AMOUNT})</option>`;
+})});
+plan.innerHTML=opts||'<option>No plan</option>';
+}
+async function buy(){
+if(!phone.value.trim()){out.textContent='Enter phone number first';return}
+const[net,code]=plan.value.split('|');
+out.textContent='Processing... do not tap again';
 try{
-const r=await fetch('/api/vtu-test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service:'data',phone:phone.value.trim(),network:network.value,plan:plan.value.trim()})});
+const r=await fetch('/api/vtu-test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service:'data',phone:phone.value.trim(),network:net,plan:code})});
 out.textContent=JSON.stringify(await r.json(),null,2);
 }catch(e){out.textContent='Error: '+e.message}
 }
+load();
 </script></body></html>
