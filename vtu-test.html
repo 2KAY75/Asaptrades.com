@@ -1,32 +1,40 @@
 <!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>ASAP VTU</title>
 <style>body{font-family:Arial;background:#eef5ff;padding:20px}.box{background:#fff;max-width:520px;margin:auto;padding:20px;border-radius:16px}h2{color:#0057ff}input,select,button{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #ccc;font-size:16px;box-sizing:border-box}button{background:#0057ff;color:#fff;border:0;font-weight:bold}pre{background:#071633;color:#fff;padding:14px;border-radius:10px;white-space:pre-wrap;word-break:break-word}</style></head>
-<body><div class="box"><h2>ASAP Trade VTU</h2><p>MTN • Glo • Airtel • 9mobile</p>
+<body><div class="box"><h2>ASAP Trade VTU</h2><p>MTN • Glo • 【entity-Airtel¦canonical_name=Airtel】 • 9mobile</p>
 <label>Phone Number</label><input id="phone" placeholder="Enter phone number">
-<label>Network</label><select id="network" onchange="showPlans()"></select>
+<label>Network</label><select id="network" onchange="showTypes()"></select>
+<label>Plan Type</label><select id="type" onchange="showPlans()"></select>
 <label>Data Plan</label><select id="plan"></select>
 <button onclick="buy()">Buy Data</button>
 <pre id="out">Loading plans...</pre></div>
 <script>
 let ALL={};
-function sell(cost){return Math.ceil((Number(cost)+90)/10)*10}
+function sell(c){return Math.ceil((Number(c)+90)/10)*10}
 async function load(){
 try{
 const r=await fetch('/api/vtu-test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service:'plans'})});
 const j=await r.json();ALL=j.plans.MOBILE_NETWORK;
-network.innerHTML=Object.keys(ALL).map(n=>`<option value="${n}">${n}</option>`).join('');
+network.innerHTML=Object.keys(ALL).map(n=>`<option>${n}</option>`).join('');
 network.value=Object.keys(ALL).find(n=>n.toLowerCase().includes('airtel'))||Object.keys(ALL)[0];
-showPlans();out.textContent='Plans loaded. Select network and plan.';
+showTypes();
 }catch(e){out.textContent='Load error: '+e.message}
 }
+function products(){let a=[];(ALL[network.value]||[]).forEach(g=>{(g.PRODUCT||[]).forEach(p=>a.push({id:g.ID,...p}))});return a}
+function showTypes(){
+const types=[...new Set(products().map(p=>p.DATA_TYPE||'OTHER'))];
+type.innerHTML=types.map(t=>`<option>${t}</option>`).join('');
+const nonSme=types.find(t=>t.toUpperCase()!=='SME');
+if(nonSme)type.value=nonSme;
+showPlans();
+out.textContent=network.value+' types: '+types.join(', ')+'\nSelected: '+type.value;
+}
 function showPlans(){
-const arr=ALL[network.value]||[];let opts='';
-arr.forEach(g=>{(g.PRODUCT||[]).forEach(p=>{
-opts+=`<option value="${g.ID}|${p.PRODUCT_CODE}">${p.PRODUCT_NAME} - ₦${sell(p.PRODUCT_AMOUNT)} (cost ₦${p.PRODUCT_AMOUNT})</option>`;
-})});
-plan.innerHTML=opts||'<option>No plan</option>';
+const list=products().filter(p=>(p.DATA_TYPE||'OTHER')===type.value);
+plan.innerHTML=list.map(p=>`<option value="${p.id}|${p.PRODUCT_CODE}">${p.PRODUCT_NAME} - ₦${sell(p.PRODUCT_AMOUNT)} (cost ₦${p.PRODUCT_AMOUNT})</option>`).join('')||'<option value="">No plan</option>';
 }
 async function buy(){
-if(!phone.value.trim()){out.textContent='Enter phone number first';return}
+if(network.value.toLowerCase().includes('airtel')&&type.value.toUpperCase()==='SME'){out.textContent='Blocked: Airtel SME is unavailable. Select another Plan Type.';return}
+if(!phone.value.trim()||!plan.value){out.textContent='Enter phone and select plan';return}
 const[net,code]=plan.value.split('|');
 out.textContent='Processing... do not tap again';
 try{
