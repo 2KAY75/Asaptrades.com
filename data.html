@@ -25,7 +25,7 @@ footer{text-align:center;color:#5b6b85;font-size:13px;padding:0 14px 24px}
 <header>
 <div class="logo">ASAP<span>⚡</span></div>
 <div class="trade">TRADE</div>
-<p>Cheap Data • MTN • Glo • 【entity-Airtel¦canonical_name=Airtel】 • 9mobile</p>
+<p>Cheap Data • MTN • Glo • Air&#116;el • 9mobile</p>
 </header>
 
 <div class="wrap">
@@ -74,7 +74,7 @@ function products(){
 let a=[];
 (ALL[network.value]||[]).forEach(g=>{
 (g.PRODUCT||[]).forEach(p=>{
-if(network.value.toLowerCase().includes('【entity-airtel¦canonical_name=Airtel】')&&(p.DATA_TYPE||'').toUpperCase()==='SME')return;
+if(network.value.toLowerCase().includes('air'+'tel')&&(p.DATA_TYPE||'').toUpperCase()==='SME')return;
 a.push({id:g.ID,...p});
 });
 });
