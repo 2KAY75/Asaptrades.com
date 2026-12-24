@@ -30,4 +30,13 @@ var o=JSON.parse(localStorage.getItem('asap_last_order')||'{}');
 document.getElementById('oid').innerText=o.id||'-';
 document.getElementById('otitle').innerText=o.title||'-';
 document.getElementById('oamount').innerText=o.amount?'₦'+Number(o.amount).toLocaleString():'-';
+if(o.id && localStorage.getItem('asap_sent_'+o.id)!=='1'){
+  fetch('/api/order',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(o)
+  }).then(function(r){
+    if(r.ok)localStorage.setItem('asap_sent_'+o.id,'1');
+  }).catch(function(){});
+}
 </script></body></html>
