@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order Submitted - ASAP Trade</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#eef2ff;color:#111}
+.wrap{max-width:620px;margin:0 auto;padding:18px 16px 60px}
+.hero{background:#0057ff;color:#fff;border-radius:28px;padding:28px 20px;text-align:center}
+.logo{font-size:42px;font-weight:900;font-style:italic}.trade{letter-spacing:10px;font-weight:bold}
+.card{background:#fff;border-radius:28px;padding:30px 22px;margin-top:18px;text-align:center}
+.tick{font-size:70px}.row{background:#eef2ff;border-radius:16px;padding:16px;margin:12px 0;text-align:left}
+.label{color:#666;font-size:14px;font-weight:bold}.value{font-size:20px;font-weight:bold;margin-top:4px;word-break:break-word}
+.btn{display:block;text-align:center;background:#16c784;color:#fff;text-decoration:none;font-weight:bold;font-size:19px;padding:18px;border-radius:16px;margin-top:16px}
+.blue{background:#0057ff}p{line-height:1.55;color:#444}
+</style></head><body><div class="wrap">
+<div class="hero"><div class="logo">ASAP⚡</div><div class="trade">TRADE</div></div>
+<div class="card"><div class="tick">✅</div>
+<h2>Order Submitted</h2>
+<p>We have received your request. Status is <b>Pending Confirmation</b>. Keep your Order ID.</p>
+<div class="row"><div class="label">ORDER ID</div><div class="value" id="oid">-</div></div>
+<div class="row"><div class="label">ORDER</div><div class="value" id="otitle">-</div></div>
+<div class="row"><div class="label">AMOUNT</div><div class="value" id="oamount">-</div></div>
+<div class="row"><div class="label">STATUS</div><div class="value">Pending Confirmation</div></div>
+<a class="btn" href="/wallet.html">👛 Go to My Wallet</a>
+<a class="btn blue" href="/">🏠 Home</a>
+<p>Need help? <a href="https://wa.me/2349115683624">Chat Support</a></p>
+</div></div>
+<script>
+var o=JSON.parse(localStorage.getItem('asap_last_order')||'{}');
+document.getElementById('oid').innerText=o.id||'-';
+document.getElementById('otitle').innerText=o.title||'-';
+document.getElementById('oamount').innerText=o.amount?'₦'+Number(o.amount).toLocaleString():'-';
+</script></body></html>
