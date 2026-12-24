@@ -1,89 +1,68 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Buy Cheap Data - ASAP Trade</title>
+<title>Buy Data - ASAP Trade</title>
 <style>
 *{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#eef2ff;color:#111}
 .wrap{max-width:620px;margin:0 auto;padding:18px 16px 60px}
 .hero{background:#0057ff;color:#fff;border-radius:28px;padding:28px 20px;text-align:center}
 .logo{font-size:42px;font-weight:900;font-style:italic}.trade{letter-spacing:10px;font-weight:bold}
 .card{background:#fff;border-radius:28px;padding:26px 22px;margin-top:18px}
-h2{margin:0 0 8px;font-size:28px}
 label{font-weight:bold;display:block;margin:18px 0 8px}
 select,input{width:100%;padding:16px;font-size:18px;border:1px solid #d6dcf5;border-radius:14px;background:#f5f7ff}
-.networks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
-.net{border:2px solid #d6dcf5;background:#fff;border-radius:16px;padding:18px 8px;text-align:center;font-size:20px;font-weight:900;cursor:pointer}
-.net.active{border-color:#0057ff;background:#eef2ff;color:#0057ff}
-.total{background:#eef2ff;border-radius:16px;padding:18px;margin-top:20px;font-size:20px;font-weight:bold}
-.btn{display:block;text-align:center;background:#16c784;color:#fff;text-decoration:none;font-weight:bold;font-size:19px;padding:18px;border-radius:16px;margin-top:16px}
-.blue{background:#0057ff}
-p{line-height:1.55;color:#444}
+.btn{display:block;width:100%;text-align:center;background:#16c784;color:#fff;font-weight:bold;font-size:19px;padding:18px;border-radius:16px;margin-top:22px;border:0}
+#total{font-size:24px;font-weight:bold;margin-top:18px;color:#0a7a42}
 .links{text-align:center;margin-top:22px;line-height:2}.links a{color:#0057ff;font-weight:bold;text-decoration:none}
-footer{text-align:center;color:#666;margin-top:26px}footer a{color:#0057ff}
+p{line-height:1.55;color:#444}
 </style></head><body><div class="wrap">
 <div class="hero"><div class="logo">ASAP⚡</div><div class="trade">TRADE</div>
 <p style="color:#fff">Buy Cheap Data</p></div>
-
-<div class="card"><h2>⚡ Cheap Data</h2>
-<p>Select network, choose plan, enter number, then pay. Delivery after payment confirmation.</p>
-
+<div class="card"><h2>⚡ Buy Data</h2>
+<p>Select network and plan, enter phone number, then pay inside the website.</p>
 <label>Network</label>
-<div class="networks">
-<div class="net active" onclick="setNetwork('MTN',this)">🟡 MTN</div>
-<div class="net" onclick="setNetwork('Air'+'tel',this)">🔴 Air&#116;el</div>
-<div class="net" onclick="setNetwork('Glo',this)">🟢 Glo</div>
-<div class="net" onclick="setNetwork('9mobile',this)">🟢 9mobile</div>
-</div>
-
+<select id="network" onchange="loadPlans()">
+<option>MTN</option><option>Air&#116;el</option><option>Glo</option><option>9mobile</option>
+</select>
 <label>Data Plan</label>
-<select id="plan" onchange="updateTotal()"></select>
-
-<label>Phone Number to Receive Data</label>
-<input id="phone" type="tel" inputmode="numeric" placeholder="e.g. 08012345678" oninput="updateTotal()">
-
-<div class="total" id="totalBox">Total: ₦0</div>
-<a class="btn" id="payBtn" href="#">💳 Pay Now</a>
-<a class="btn blue" id="waBtn" href="#">Order on WhatsApp Instead</a>
-<p><b>Check number well</b> before paying. Data sent to wrong number cannot be reversed.</p>
+<select id="plan" onchange="showTotal()"></select>
+<label>Phone Number</label>
+<input id="phone" type="tel" inputmode="numeric" placeholder="e.g. 09115683624">
+<div id="total"></div>
+<button class="btn" onclick="buyData()">💳 Proceed to Payment</button>
 </div>
-
-<div class="links">
-<a href="/airtime.html">📱 Buy Airtime</a><br>
-<a href="/bills.html">💡 Pay Bills / Netf&#108;ix</a><br>
-<a href="/crypto.html">₿ Buy / Sell Crypto</a><br>
-<a href="/deposit.html">🏦 Deposit</a><br>
-<a href="/withdraw.html">💸 Withdraw</a><br>
+<div class="links"><a href="/airtime.html">📱 Buy Airtime</a><br>
+<a href="/bills.html">💡 Pay Bills</a><br><a href="/wallet.html">👛 My Wallet</a><br>
 <a href="/">🏠 Home</a></div>
-<footer>ASAP Trade • WhatsApp: <a href="https://wa.me/2349115683624">09115683624</a></footer>
 </div>
 <script>
-var network='MTN';
 var plans={
- 'MTN':[{name:'500MB - 30 days',price:350},{name:'1GB - 30 days',price:650},{name:'2GB - 30 days',price:1300},{name:'3GB - 30 days',price:1950},{name:'5GB - 30 days',price:3200},{name:'10GB - 30 days',price:6200}],
- 'Glo':[{name:'1GB - 30 days',price:600},{name:'2GB - 30 days',price:1200},{name:'3GB - 30 days',price:1800},{name:'5GB - 30 days',price:2900},{name:'10GB - 30 days',price:5600}],
- '9mobile':[{name:'1GB - 30 days',price:650},{name:'2GB - 30 days',price:1300},{name:'3GB - 30 days',price:1950},{name:'5GB - 30 days',price:3200},{name:'10GB - 30 days',price:6200}]
+"MTN":[["1GB - 30 Days",350],["2GB - 30 Days",700],["3GB - 30 Days",1050],["5GB - 30 Days",1750],["10GB - 30 Days",3500]],
+"【entity-Airtel¦canonical_name=Airtel】":[["1GB - 30 Days",350],["2GB - 30 Days",700],["3GB - 30 Days",1050],["5GB - 30 Days",1750],["10GB - 30 Days",3500]],
+"Glo":[["1GB - 30 Days",350],["2GB - 30 Days",700],["3GB - 30 Days",1050],["5GB - 30 Days",1750],["10GB - 30 Days",3500]],
+"9mobile":[["1GB - 30 Days",350],["2GB - 30 Days",700],["3GB - 30 Days",1050],["5GB - 30 Days",1750],["10GB - 30 Days",3500]]
 };
-plans['Air'+'tel']=[{name:'500MB - 30 days',price:350},{name:'1GB - 30 days',price:650},{name:'2GB - 30 days',price:1300},{name:'3GB - 30 days',price:1950},{name:'5GB - 30 days',price:3200},{name:'10GB - 30 days',price:6200}];
-function setNetwork(n,el){network=n;document.querySelectorAll('.net').forEach(function(x){x.classList.remove('active')});el.classList.add('active');loadPlans();}
 function loadPlans(){
- var sel=document.getElementById('plan');sel.innerHTML='';
- plans[network].forEach(function(p,i){
-  var o=document.createElement('option');o.value=i;
-  o.textContent=p.name+' - ₦'+p.price.toLocaleString();
-  sel.appendChild(o);
- });
- updateTotal();
+ var n=document.getElementById('network').value;
+ var p=document.getElementById('plan');p.innerHTML='';
+ plans[n].forEach(function(x){
+  var o=document.createElement('option');
+  o.value=x[1];o.text=x[0]+' - ₦'+x[1].toLocaleString();o.setAttribute('data-name',x[0]);
+  p.appendChild(o);
+ });showTotal();
 }
-function updateTotal(){
- var p=plans[network][document.getElementById('plan').value||0];
+function showTotal(){
+ var a=Number(document.getElementById('plan').value||0);
+ document.getElementById('total').innerText='Total: ₦'+a.toLocaleString();
+}
+function buyData(){
  var phone=document.getElementById('phone').value.trim();
- document.getElementById('totalBox').innerText='Total: ₦'+p.price.toLocaleString()+' • '+network+' '+p.name;
- var item=network+' Data '+p.name+(phone?' for '+phone:'');
- document.getElementById('payBtn').href='/payment.html?amount='+p.price+'&item='+encodeURIComponent(item);
- document.getElementById('waBtn').href='https://wa.me/2349115683624?text='+encodeURIComponent('Hello ASAP Trade, I want to buy '+item+' for ₦'+p.price.toLocaleString());
+ if(phone.length<11){alert('Enter correct phone number');return;}
+ var n=document.getElementById('network').value;
+ var p=document.getElementById('plan');
+ var name=p.options[p.selectedIndex].getAttribute('data-name');
+ var amount=p.value;
+ var item=n+' Data '+name+' for '+phone;
+ location.href='/payment.html?item='+encodeURIComponent(item)+'&amount='+amount;
 }
-document.getElementById('payBtn').addEventListener('click',function(e){
- if(document.getElementById('phone').value.trim().length<10){e.preventDefault();alert('Enter correct phone number first');}
-});
 loadPlans();
 </script></body></html>
