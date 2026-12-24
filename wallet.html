@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Wallet - ASAP Trade</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#eef2ff;color:#111}
+.wrap{max-width:620px;margin:0 auto;padding:18px 16px 60px}
+.hero{background:#0057ff;color:#fff;border-radius:28px;padding:28px 20px;text-align:center}
+.logo{font-size:42px;font-weight:900;font-style:italic}.trade{letter-spacing:10px;font-weight:bold}
+.card{background:#fff;border-radius:28px;padding:26px 22px;margin-top:18px}
+.balance{background:#071633;color:#fff;border-radius:22px;padding:24px;text-align:center}
+.balance small{color:#cfe0ff;font-weight:bold}
+.balance div{font-size:40px;font-weight:900;margin-top:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.action{background:#eef2ff;border-radius:18px;padding:22px 8px;text-align:center;font-weight:900;color:#0057ff;text-decoration:none}
+.btn{display:block;text-align:center;background:#16c784;color:#fff;text-decoration:none;font-weight:bold;font-size:18px;padding:17px;border-radius:16px;margin-top:14px;border:0;width:100%}
+.red{background:#d60000}
+p{line-height:1.55;color:#444}
+.row{background:#eef2ff;border-radius:14px;padding:15px;margin:10px 0;font-weight:bold}
+.links{text-align:center;margin-top:22px;line-height:2}.links a{color:#0057ff;font-weight:bold;text-decoration:none}
+footer{text-align:center;color:#666;margin-top:26px}
+</style></head><body><div class="wrap">
+<div class="hero"><div class="logo">ASAP⚡</div><div class="trade">TRADE</div>
+<p style="color:#fff" id="welcome">My Wallet</p></div>
+
+<div class="card">
+<div class="balance"><small>WALLET BALANCE</small><div id="balance">₦0</div>
+<p style="color:#cfe0ff" id="userInfo"></p></div>
+
+<div class="grid">
+<a class="action" href="/deposit.html">🏦<br>Deposit</a>
+<a class="action" href="/withdraw.html">💸<br>Withdraw</a>
+<a class="action" href="/giftcards.html">🎁<br>Sell Gift Cards</a>
+<a class="action" href="/crypto.html">₿<br>Buy / Sell Crypto</a>
+<a class="action" href="/data.html">⚡<br>Buy Data</a>
+<a class="action" href="/airtime.html">📱<br>Buy Airtime</a>
+<a class="action" href="/bills.html">💡<br>Pay Bills</a>
+<a class="action" href="/payment.html">💳<br>Pay for Order</a>
+</div>
+
+<h3 style="margin-top:28px">Recent Transactions</h3>
+<div id="history"><div class="row">No transaction yet</div></div>
+
+<button class="btn red" onclick="logout()">Logout</button>
+</div>
+
+<div class="links"><a href="/">🏠 Home</a></div>
+<footer>ASAP Trade • asaptrades.com.ng</footer>
+</div>
+<script>
+var email=localStorage.getItem('asap_session');
+if(!email){location.href='/auth.html';}
+var users=JSON.parse(localStorage.getItem('asap_users')||'[]');
+var user=users.find(function(u){return u.email===email;});
+if(!user){localStorage.removeItem('asap_session');location.href='/auth.html';}
+document.getElementById('welcome').innerText='Welcome, '+user.name;
+document.getElementById('balance').innerText='₦'+Number(user.balance||0).toLocaleString();
+document.getElementById('userInfo').innerText=user.phone+' • '+user.email;
+var tx=JSON.parse(localStorage.getItem('asap_tx_'+email)||'[]');
+if(tx.length){
+ document.getElementById('history').innerHTML=tx.slice().reverse().map(function(t){
+  return '<div class="row">'+t.title+'<br><span style="color:#666">'+t.date+' • '+t.status+'</span><br>₦'+Number(t.amount).toLocaleString()+'</div>';
+ }).join('');
+}
+function logout(){localStorage.removeItem('asap_session');location.href='/auth.html';}
+</script></body></html>
