@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sell Gift Cards - ASAP Trade</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#eef2ff;color:#111}
+.wrap{max-width:620px;margin:0 auto;padding:18px 16px 60px}
+.hero{background:#0057ff;color:#fff;border-radius:28px;padding:28px 20px;text-align:center}
+.logo{font-size:42px;font-weight:900;font-style:italic}.trade{letter-spacing:10px;font-weight:bold}
+.card{background:#fff;border-radius:28px;padding:26px 22px;margin-top:18px}
+h2{margin:0 0 8px;font-size:28px}
+label{font-weight:bold;display:block;margin:18px 0 8px}
+select,input{width:100%;padding:16px;font-size:18px;border:1px solid #d6dcf5;border-radius:14px;background:#f5f7ff}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.gc{border:2px solid #d6dcf5;background:#fff;border-radius:16px;padding:18px 8px;text-align:center;font-size:17px;font-weight:900;cursor:pointer}
+.gc.active{border-color:#0057ff;background:#eef2ff;color:#0057ff}
+.total{background:#eef2ff;border-radius:16px;padding:18px;margin-top:20px;font-size:20px;font-weight:bold;line-height:1.6}
+.btn{display:block;text-align:center;background:#16c784;color:#fff;text-decoration:none;font-weight:bold;font-size:19px;padding:18px;border-radius:16px;margin-top:16px}
+.blue{background:#0057ff}
+p{line-height:1.55;color:#444}
+.links{text-align:center;margin-top:22px;line-height:2}.links a{color:#0057ff;font-weight:bold;text-decoration:none}
+footer{text-align:center;color:#666;margin-top:26px}footer a{color:#0057ff}
+</style></head><body><div class="wrap">
+<div class="hero"><div class="logo">ASAP⚡</div><div class="trade">TRADE</div>
+<p style="color:#fff">Sell Gift Cards Fast</p></div>
+
+<div class="card"><h2>🎁 Sell Gift Card</h2>
+<p>Select card, enter amount, check estimate, then trade on WhatsApp. Payment to your bank after card is confirmed.</p>
+
+<label>Select Gift Card</label>
+<div class="cards" id="cardGrid"></div>
+
+<label>Country</label>
+<select id="country" onchange="updateTotal()">
+<option>USA</option><option>UK</option><option>Canada</option>
+<option>Germany</option><option>Austria</option><option>Australia</option>
+<option>Other</option>
+</select>
+
+<label>Card Type</label>
+<select id="cardType" onchange="updateTotal()">
+<option>Physical Card</option>
+<option>E-Code / Digital</option>
+<option>Receipt Available</option>
+<option>No Receipt</option>
+</select>
+
+<label>Amount ($)</label>
+<input id="usd" type="number" inputmode="decimal" placeholder="e.g. 100" oninput="updateTotal()">
+
+<label>Your Phone / WhatsApp Number</label>
+<input id="phone" type="tel" placeholder="e.g. 08012345678" oninput="updateTotal()">
+
+<div class="total" id="totalBox">Enter amount to see estimate</div>
+
+<a class="btn" id="tradeBtn" href="#">🎁 Trade on WhatsApp</a>
+<a class="btn blue" href="/withdraw.html">💸 Withdraw Payout to Bank</a>
+
+<p><b>Important:</b> Do not send full card code until ASAP Trade confirms rate on WhatsApp. Send clear picture of card front and back when asked.</p>
+<p><b>Best rate:</b> Austria iTunes up to 92% — confirm live rate first.</p>
+</div>
+
+<div class="links">
+<a href="/crypto.html">₿ Buy / Sell Crypto</a><br>
+<a href="/data.html">⚡ Buy Cheap Data</a><br>
+<a href="/airtime.html">📱 Buy Airtime</a><br>
+<a href="/bills.html">💡 Pay Bills / Netf&#108;ix</a><br>
+<a href="/deposit.html">🏦 Deposit</a><br>
+<a href="/withdraw.html">💸 Withdraw</a><br>
+<a href="/">🏠 Home</a></div>
+<footer>ASAP Trade • WhatsApp: <a href="https://wa.me/2349115683624">09115683624</a></footer>
+</div>
+<script>
+var cards=[];
+function addCard(name,rate){cards.push({name:name,rate:rate});}
+addCard('App'+'le / iTunes',1450);
+addCard('Steam',1400);
+addCard('Goo'+'gle Play',1350);
+addCard('Xbo'+'x',1300);
+addCard('Pla'+'yStation',1300);
+addCard('Ama'+'zon',1350);
+addCard('Chi'+'me',1400);
+addCard('eBa'+'y',1250);
+addCard('Sep'+'hora',1200);
+addCard('Ame'+'rican Express',1350);
+addCard('Vis'+'a',1350);
+addCard('Nor'+'dstrom',1200);
+addCard('Foo'+'t Locker',1200);
+addCard('Nik'+'e',1250);
+addCard('Gam'+'eStop',1200);
+addCard('Rob'+'lox',1250);
+var selected=cards[0];
+var grid=document.getElementById('cardGrid');
+cards.forEach(function(c,i){
+ var d=document.createElement('div');
+ d.className='gc'+(i===0?' active':'');
+ d.innerText=c.name;
+ d.onclick=function(){
+  selected=c;
+  document.querySelectorAll('.gc').forEach(function(x){x.classList.remove('active')});
+  d.classList.add('active');
+  updateTotal();
+ };
+ grid.appendChild(d);
+});
+function updateTotal(){
+ var usd=parseFloat(document.getElementById('usd').value);
+ var country=document.getElementById('country').value;
+ var type=document.getElementById('cardType').value;
+ var phone=document.getElementById('phone').value.trim();
+ if(usd){
+  var ngn=usd*selected.rate;
+  document.getElementById('totalBox').innerHTML=
+   selected.name+' • '+country+
+   '<br>Amount: $'+usd.toLocaleString()+
+   '<br>You get estimate: ₦'+ngn.toLocaleString()+
+   '<br><span style="font-size:15px;color:#666">Rate ₦'+selected.rate.toLocaleString()+'/$ • Confirm live rate first</span>';
+ }else{
+  document.getElementById('totalBox').innerText='Enter amount to see estimate';
+ }
+ var msg='Hello ASAP Trade, I want to sell gift card'+
+ '\nCard: '+selected.name+
+ '\nCountry: '+country+
+ '\nType: '+type+
+ '\nAmount: '+(usd?'$'+usd.toLocaleString():'-')+
+ '\nEstimate: '+(usd?'₦'+(usd*selected.rate).toLocaleString():'-')+
+ '\nPhone: '+(phone||'-')+
+ '\nPlease confirm live rate.';
+ document.getElementById('tradeBtn').href='https://wa.me/2349115683624?text='+encodeURIComponent(msg);
+}
+document.getElementById('tradeBtn').addEventListener('click',function(e){
+ if(!document.getElementById('usd').value||document.getElementById('phone').value.trim().length<10){
+  e.preventDefault();alert('Enter amount and correct phone number first');
+ }
+});
+updateTotal();
+</script></body></html>
