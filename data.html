@@ -1,4 +1,4 @@
-<<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -21,7 +21,7 @@ button{background:#0057ff;color:#fff;border:0;margin-top:18px;cursor:pointer}
 .netlogo{width:46px;height:46px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px}
 .mtn{background:#ffcc00;color:#000}
 .glo{background:#00a651;color:#fff}
-.airtel{background:#e40000;color:#fff}
+.rednet{background:#e40000;color:#fff}
 .mobile9{background:#006b3f;color:#c6e86c}
 .netname{font-weight:900;font-size:15px}
 .price{background:#eef5ff;border:1px solid #c9d9f5;border-radius:12px;padding:14px;margin-top:14px;text-align:center;font-size:20px;font-weight:bold;color:#0057ff}
@@ -38,60 +38,46 @@ footer{text-align:center;color:#5b6b85;font-size:13px;padding:0 14px 24px}
 <div class="trade">TRADE</div>
 <p>Cheap Data • <b>MTN</b> • <b>Glo</b> • <b>Air&#116;el</b> • <b>9mobile</b></p>
 </header>
-
-<div class="wrap">
-<div class="card">
+<div class="wrap"><div class="card">
 <label>Phone Number</label>
 <input id="phone" inputmode="tel" placeholder="e.g. 08031234567">
-
 <label>Select Network</label>
 <div class="netgrid" id="netGrid"></div>
-
 <label>Plan Type</label>
 <select id="type" onchange="showPlans()"></select>
-
 <label>Data Plan</label>
 <select id="plan" onchange="showPrice()"></select>
-
 <div class="price" id="priceBox">Loading plans...</div>
-
 <button onclick="order()">Order on WhatsApp</button>
 <div id="msg"></div>
 <p class="note">Tap Order, send the WhatsApp message, then make payment as directed. Data is delivered after payment confirmation.</p>
 <div class="links"><a href="/airtime.html">📱 Buy Airtime Instead</a></div>
-</div>
-</div>
-
+</div></div>
 <footer>ASAP Trade • WhatsApp: 09115683624</footer>
-
 <script>
-let ALL={}, networkName='';
+let ALL={},networkName='';
 const WA='2349115683624';
 function sell(c){return Math.ceil((Number(c)+90)/10)*10}
 function money(n){return '₦'+Number(n).toLocaleString()}
+function cleanName(n){return n.replace('m_','').replace(/_/g,' ')}
 function logoClass(n){
 n=n.toLowerCase();
 if(n.includes('mtn'))return['mtn','MTN'];
 if(n.includes('glo'))return['glo','glo'];
-if(n.includes('air'+'tel'))return['【entity-airtel¦canonical_name=Airtel】','air'+'tel'];
+if(n.includes('air'+'tel'))return['rednet','air'+'tel'];
 return['mobile9','9m'];
 }
 async function load(){
 try{
 const r=await fetch('/api/vtu-test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service:'plans'})});
-const j=await r.json();
-ALL=j.plans.MOBILE_NETWORK;
-const names=Object.keys(ALL);
-networkName=names[0];
+const j=await r.json();ALL=j.plans.MOBILE_NETWORK;
+const names=Object.keys(ALL);networkName=names[0];
 netGrid.innerHTML=names.map((n,i)=>{
 const[cls,txt]=logoClass(n);
-return `<div class="net ${i===0?'active':''}" data-net="${n}" onclick="pickNet(this)"><div class="netlogo ${cls}">${txt}</div><div class="netname">${n}</div></div>`;
+return `<div class="net ${i===0?'active':''}" data-net="${n}" onclick="pickNet(this)"><div class="netlogo ${cls}">${txt}</div><div class="netname">${cleanName(n)}</div></div>`;
 }).join('');
 showTypes();
-}catch(e){
-priceBox.textContent='Plans unavailable. Order on WhatsApp.';
-msg.textContent='Could not load plans. Please try again.';
-}
+}catch(e){priceBox.textContent='Plans unavailable. Order on WhatsApp.';msg.textContent='Could not load plans. Please try again.'}
 }
 function pickNet(el){
 document.querySelectorAll('.net').forEach(x=>x.classList.remove('active'));
@@ -104,13 +90,11 @@ let a=[];
 if(networkName.toLowerCase().includes('air'+'tel')&&(p.DATA_TYPE||'').toUpperCase()==='SME')return;
 a.push({id:g.ID,...p});
 });
-});
-return a;
+});return a;
 }
 function showTypes(){
 const types=[...new Set(products().map(p=>p.DATA_TYPE||'OTHER'))];
-type.innerHTML=types.map(t=>`<option>${t}</option>`).join('');
-showPlans();
+type.innerHTML=types.map(t=>`<option>${t}</option>`).join('');showPlans();
 }
 function showPlans(){
 const list=products().filter(p=>(p.DATA_TYPE||'OTHER')===type.value);
@@ -127,13 +111,9 @@ const num=phone.value.trim();
 if(num.length<10){msg.textContent='Enter correct phone number first';phone.focus();return}
 if(!plan.value){msg.textContent='Select a data plan first';return}
 const[name,price]=plan.value.split('|');
-const text=`Hello ASAP Trade, I want to buy data.\n\nNetwork: ${networkName}\nPlan: ${name} (${type.value})\nPrice: ${money(price)}\nPhone Number: ${num}\n\nPlease send payment details.`;
+const text=`Hello ASAP Trade, I want to buy data.\n\nNetwork: ${cleanName(networkName)}\nPlan: ${name} (${type.value})\nPrice: ${money(price)}\nPhone Number: ${num}\n\nPlease send payment details.`;
 window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(text),'_blank');
 }
-load();
-</script>
-</body>
-</html>
 load();
 </script>
 </body>
