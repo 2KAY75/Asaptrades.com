@@ -29,7 +29,8 @@ footer{text-align:center;color:#666;line-height:1.7;padding:24px 10px;font-size:
 <div class="logo">ASAP<span>⚡</span></div>
 <div class="trade">TRADE</div>
 <p>Sell gift cards fast, buy &amp; sell crypto, trade with P2P escrow protection, and pay bills &amp; airtime in Nigeria.</p>
-<a class="btn" href="/data.html">⚡ Buy Cheap Data</a>
+<a class="btn" href="/giftcards.html">🎁 Sell Gift Cards</a>
+<a class="btn white" href="/data.html">⚡ Buy Cheap Data</a>
 <a class="btn white" href="/airtime.html">📱 Buy Airtime</a>
 <a class="btn dark" href="/bills.html">💡 Pay Bills / Netf&#108;ix</a>
 <a class="btn" href="/crypto.html">₿ Buy / Sell BTC &amp; USDT</a>
@@ -59,7 +60,9 @@ footer{text-align:center;color:#666;line-height:1.7;padding:24px 10px;font-size:
 </select>
 <label>Amount ($)</label>
 <input id="amount" type="number" inputmode="decimal" placeholder="Enter amount e.g. 100">
-<button class="btn blue" onclick="trade()">Check Rate &amp; Trade</button><div id="result"></div></div>
+<button class="btn blue" onclick="trade()">Check Rate &amp; Trade</button>
+<a class="btn" href="/giftcards.html">🎁 Sell Gift Card Now</a>
+<div id="result"></div></div>
 
 <div class="card"><h2>Gift Cards We Buy</h2><div class="grid">
 <div class="item">App&#108;e / iTunes</div>
@@ -78,7 +81,9 @@ footer{text-align:center;color:#666;line-height:1.7;padding:24px 10px;font-size:
 <div class="item">Nik<span></span>e</div>
 <div class="item">Gam<span></span>eStop</div>
 <div class="item">Rob<span></span>lox</div>
-</div></div>
+</div>
+<a class="btn blue" href="/giftcards.html">🎁 Sell Gift Cards</a>
+</div>
 
 <div class="card"><h2>₿ Crypto Trade</h2>
 <p>Buy and sell BTC, USDT, ETH, BNB, SOL, TRX, LTC and XRP fast with escrow protection.</p>
@@ -108,5 +113,4 @@ footer{text-align:center;color:#666;line-height:1.7;padding:24px 10px;font-size:
 function trade(){var card=document.getElementById('card').value;var amount=parseFloat(document.getElementById('amount').value);
 if(!amount){alert('Enter amount');return;}var total=amount*1450;
 document.getElementById('result').innerHTML='You get: ₦'+total.toLocaleString()+'<br><a class="btn" href="https://wa.me/2349115683624?text='+encodeURIComponent('Hello ASAP Trade, I want to sell $'+amount+' '+card+' gift card. Calculator shows ₦'+total.toLocaleString())+'">Trade on WhatsApp</a>';}
-</script></body></html>
 </script></body></html>
