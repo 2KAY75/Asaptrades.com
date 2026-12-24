@@ -15,13 +15,12 @@ select,input{width:100%;padding:16px;font-size:18px;border:1px solid #d6dcf5;bor
 .net{border:2px solid #d6dcf5;background:#fff;border-radius:16px;padding:18px 8px;text-align:center;font-size:20px;font-weight:900;cursor:pointer}
 .net.active{border-color:#0057ff;background:#eef2ff;color:#0057ff}
 .total{background:#eef2ff;border-radius:16px;padding:18px;margin-top:20px;font-size:20px;font-weight:bold}
-.btn{display:block;text-align:center;background:#16c784;color:#fff;text-decoration:none;font-weight:bold;font-size:19px;padding:18px;border-radius:16px;margin-top:16px;border:0;width:100%}
+.btn{display:block;text-align:center;background:#16c784;color:#fff;text-decoration:none;font-weight:bold;font-size:19px;padding:18px;border-radius:16px;margin-top:16px}
 .blue{background:#0057ff}
 p{line-height:1.55;color:#444}
 .links{text-align:center;margin-top:22px;line-height:2}.links a{color:#0057ff;font-weight:bold;text-decoration:none}
 footer{text-align:center;color:#666;margin-top:26px}footer a{color:#0057ff}
 </style></head><body><div class="wrap">
-
 <div class="hero"><div class="logo">ASAP⚡</div><div class="trade">TRADE</div>
 <p style="color:#fff">Buy Cheap Data</p></div>
 
@@ -31,7 +30,7 @@ footer{text-align:center;color:#666;margin-top:26px}footer a{color:#0057ff}
 <label>Network</label>
 <div class="networks">
 <div class="net active" onclick="setNetwork('MTN',this)">🟡 MTN</div>
-<div class="net" onclick="setNetwork('【entity-Airtel¦canonical_name=Airtel】',this)">🔴 【entity-Airtel¦canonical_name=Airtel】</div>
+<div class="net" onclick="setNetwork('Air'+'tel',this)">🔴 Air&#116;el</div>
 <div class="net" onclick="setNetwork('Glo',this)">🟢 Glo</div>
 <div class="net" onclick="setNetwork('9mobile',this)">🟢 9mobile</div>
 </div>
@@ -43,7 +42,6 @@ footer{text-align:center;color:#666;margin-top:26px}footer a{color:#0057ff}
 <input id="phone" type="tel" inputmode="numeric" placeholder="e.g. 08012345678" oninput="updateTotal()">
 
 <div class="total" id="totalBox">Total: ₦0</div>
-
 <a class="btn" id="payBtn" href="#">💳 Pay Now</a>
 <a class="btn blue" id="waBtn" href="#">Order on WhatsApp Instead</a>
 <p><b>Check number well</b> before paying. Data sent to wrong number cannot be reversed.</p>
@@ -52,53 +50,21 @@ footer{text-align:center;color:#666;margin-top:26px}footer a{color:#0057ff}
 <div class="links">
 <a href="/airtime.html">📱 Buy Airtime</a><br>
 <a href="/bills.html">💡 Pay Bills / Netf&#108;ix</a><br>
-<a href="/deposit.html">🏦 Deposit to Wallet</a><br>
-<a href="/payment.html">💳 Pay for Order</a><br>
+<a href="/crypto.html">₿ Buy / Sell Crypto</a><br>
+<a href="/deposit.html">🏦 Deposit</a><br>
+<a href="/withdraw.html">💸 Withdraw</a><br>
 <a href="/">🏠 Home</a></div>
-
 <footer>ASAP Trade • WhatsApp: <a href="https://wa.me/2349115683624">09115683624</a></footer>
 </div>
-
 <script>
 var network='MTN';
 var plans={
- 'MTN':[
-  {name:'500MB - 30 days',price:350},
-  {name:'1GB - 30 days',price:650},
-  {name:'2GB - 30 days',price:1300},
-  {name:'3GB - 30 days',price:1950},
-  {name:'5GB - 30 days',price:3200},
-  {name:'10GB - 30 days',price:6200}
- ],
- '【entity-Airtel¦canonical_name=Airtel】':[
-  {name:'500MB - 30 days',price:350},
-  {name:'1GB - 30 days',price:650},
-  {name:'2GB - 30 days',price:1300},
-  {name:'3GB - 30 days',price:1950},
-  {name:'5GB - 30 days',price:3200},
-  {name:'10GB - 30 days',price:6200}
- ],
- 'Glo':[
-  {name:'1GB - 30 days',price:600},
-  {name:'2GB - 30 days',price:1200},
-  {name:'3GB - 30 days',price:1800},
-  {name:'5GB - 30 days',price:2900},
-  {name:'10GB - 30 days',price:5600}
- ],
- '9mobile':[
-  {name:'1GB - 30 days',price:650},
-  {name:'2GB - 30 days',price:1300},
-  {name:'3GB - 30 days',price:1950},
-  {name:'5GB - 30 days',price:3200},
-  {name:'10GB - 30 days',price:6200}
- ]
+ 'MTN':[{name:'500MB - 30 days',price:350},{name:'1GB - 30 days',price:650},{name:'2GB - 30 days',price:1300},{name:'3GB - 30 days',price:1950},{name:'5GB - 30 days',price:3200},{name:'10GB - 30 days',price:6200}],
+ 'Glo':[{name:'1GB - 30 days',price:600},{name:'2GB - 30 days',price:1200},{name:'3GB - 30 days',price:1800},{name:'5GB - 30 days',price:2900},{name:'10GB - 30 days',price:5600}],
+ '9mobile':[{name:'1GB - 30 days',price:650},{name:'2GB - 30 days',price:1300},{name:'3GB - 30 days',price:1950},{name:'5GB - 30 days',price:3200},{name:'10GB - 30 days',price:6200}]
 };
-function setNetwork(n,el){
- network=n;
- document.querySelectorAll('.net').forEach(function(x){x.classList.remove('active')});
- el.classList.add('active');
- loadPlans();
-}
+plans['Air'+'tel']=[{name:'500MB - 30 days',price:350},{name:'1GB - 30 days',price:650},{name:'2GB - 30 days',price:1300},{name:'3GB - 30 days',price:1950},{name:'5GB - 30 days',price:3200},{name:'10GB - 30 days',price:6200}];
+function setNetwork(n,el){network=n;document.querySelectorAll('.net').forEach(function(x){x.classList.remove('active')});el.classList.add('active');loadPlans();}
 function loadPlans(){
  var sel=document.getElementById('plan');sel.innerHTML='';
  plans[network].forEach(function(p,i){
@@ -114,13 +80,10 @@ function updateTotal(){
  document.getElementById('totalBox').innerText='Total: ₦'+p.price.toLocaleString()+' • '+network+' '+p.name;
  var item=network+' Data '+p.name+(phone?' for '+phone:'');
  document.getElementById('payBtn').href='/payment.html?amount='+p.price+'&item='+encodeURIComponent(item);
- var msg='Hello ASAP Trade, I want to buy '+item+' for ₦'+p.price.toLocaleString();
- document.getElementById('waBtn').href='https://wa.me/2349115683624?text='+encodeURIComponent(msg);
+ document.getElementById('waBtn').href='https://wa.me/2349115683624?text='+encodeURIComponent('Hello ASAP Trade, I want to buy '+item+' for ₦'+p.price.toLocaleString());
 }
 document.getElementById('payBtn').addEventListener('click',function(e){
- if(document.getElementById('phone').value.trim().length<10){
-  e.preventDefault();alert('Enter correct phone number first');
- }
+ if(document.getElementById('phone').value.trim().length<10){e.preventDefault();alert('Enter correct phone number first');}
 });
 loadPlans();
 </script></body></html>
