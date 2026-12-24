@@ -2,140 +2,81 @@
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Wallet - ASAP Trade</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#eef2ff;color:#111}
 .wrap{max-width:620px;margin:0 auto;padding:18px 16px 60px}
-.hero{background:#0057ff;color:#fff;border-radius:28px;padding:28px 20px 20px;text-align:center;overflow:hidden}
+.hero{background:#0057ff;color:#fff;border-radius:28px;padding:28px 20px;text-align:center}
 .logo{font-size:42px;font-weight:900;font-style:italic}.trade{letter-spacing:10px;font-weight:bold}
-.slideshow{position:relative;margin-top:20px;border-radius:20px;overflow:hidden;background:#071633}
-.slides{display:flex;transition:transform .6s ease}
-.slide{min-width:100%;padding:26px 20px 34px;color:#fff;text-align:left;text-decoration:none;display:block}
-.slide h3{margin:0 0 8px;font-size:26px;line-height:1.2}
-.slide p{margin:0;color:#dbe7ff;font-size:16px;line-height:1.45}
-.slide .tag{display:inline-block;background:#16c784;color:#fff;font-weight:900;font-size:13px;padding:6px 12px;border-radius:999px;margin-bottom:12px}
-.s1{background:linear-gradient(135deg,#071633,#0057ff)}
-.s2{background:linear-gradient(135deg,#003b2f,#16c784)}
-.s3{background:linear-gradient(135deg,#3b1d00,#f7931a)}
-.s4{background:linear-gradient(135deg,#240046,#7b2ff7)}
-.s5{background:linear-gradient(135deg,#4a0000,#d60000)}
-.dots{position:absolute;left:0;right:0;bottom:12px;text-align:center}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.45);margin:0 4px;cursor:pointer}
-.dot.active{background:#fff;width:24px;border-radius:999px}
 .card{background:#fff;border-radius:28px;padding:26px 22px;margin-top:18px}
 .balance{background:#071633;color:#fff;border-radius:22px;padding:24px;text-align:center}
-.balance small{color:#cfe0ff;font-weight:bold}
-.balance div{font-size:40px;font-weight:900;margin-top:8px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
-.action{background:#eef2ff;border-radius:18px;padding:22px 8px;text-align:center;font-weight:900;color:#0057ff;text-decoration:none}
-.btn{display:block;text-align:center;background:#16c784;color:#fff;text-decoration:none;font-weight:bold;font-size:18px;padding:17px;border-radius:16px;margin-top:14px;border:0;width:100%}
-.red{background:#d60000}
+.balance small{color:#bcd2ff;font-weight:bold;letter-spacing:2px}
+.balance h1{font-size:42px;margin:8px 0}
+.btn{display:block;text-align:center;background:#16c784;color:#fff;text-decoration:none;font-weight:bold;font-size:19px;padding:18px;border-radius:16px;margin-top:14px;border:0;width:100%}
+.blue{background:#0057ff}.dark{background:#071633}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.order{background:#eef2ff;border-radius:16px;padding:16px;margin:12px 0;line-height:1.5}
+.order b{word-break:break-word}.status{color:#b26a00;font-weight:bold}
 p{line-height:1.55;color:#444}
-.row{background:#eef2ff;border-radius:14px;padding:15px;margin:10px 0;font-weight:bold}
-.links{text-align:center;margin-top:22px;line-height:2}.links a{color:#0057ff;font-weight:bold;text-decoration:none}
-footer{text-align:center;color:#666;margin-top:26px}
 </style></head><body><div class="wrap">
-
 <div class="hero"><div class="logo">ASAP⚡</div><div class="trade">TRADE</div>
-<p style="color:#fff" id="welcome">My Wallet</p>
-
-<div class="slideshow" id="slideshow">
-<div class="slides" id="slides">
-<a class="slide s1" href="/giftcards.html">
-<span class="tag">🎁 GIFT CARDS</span>
-<h3>Sell Gift Cards Fast</h3>
-<p>Austria iTunes best rate up to 92%. Confirm live rate and get paid to bank.</p>
-</a>
-<a class="slide s2" href="/data.html">
-<span class="tag">⚡ CHEAP DATA</span>
-<h3>Data From ₦350</h3>
-<p>MTN, Air&#116;el, Glo and 9mobile. Fast delivery after payment.</p>
-</a>
-<a class="slide s3" href="/crypto.html">
-<span class="tag">₿ CRYPTO</span>
-<h3>Buy / Sell BTC &amp; USDT</h3>
-<p>Also ETH, BNB, SOL, TRX, LTC and XRP with escrow protection.</p>
-</a>
-<a class="slide s4" href="/deposit.html">
-<span class="tag">🏦 WALLET UPDATE</span>
-<h3>Deposit &amp; Withdraw</h3>
-<p>Fund your wallet once, buy faster. Withdraw payout straight to your bank.</p>
-</a>
-<a class="slide s5" href="/bills.html">
-<span class="tag">💡 BILLS</span>
-<h3>Electricity, TV &amp; Netf&#108;ix</h3>
-<p>Pay BEDC, DSTV, GOTV, Startimes and Netf&#108;ix in minutes.</p>
-</a>
-</div>
-<div class="dots" id="dots"></div>
-</div>
-</div>
-
+<p style="color:#fff">My Wallet</p></div>
 <div class="card">
-<div class="balance"><small>WALLET BALANCE</small><div id="balance">₦0</div>
-<p style="color:#cfe0ff" id="userInfo"></p></div>
-
+<p id="userLine">Loading account...</p>
+<div class="balance"><small>WALLET BALANCE</small>
+<h1 id="balance">₦0</h1><div>Available Balance</div></div>
 <div class="grid">
-<a class="action" href="/deposit.html">🏦<br>Deposit</a>
-<a class="action" href="/withdraw.html">💸<br>Withdraw</a>
-<a class="action" href="/giftcards.html">🎁<br>Sell Gift Cards</a>
-<a class="action" href="/crypto.html">₿<br>Buy / Sell Crypto</a>
-<a class="action" href="/data.html">⚡<br>Buy Data</a>
-<a class="action" href="/airtime.html">📱<br>Buy Airtime</a>
-<a class="action" href="/bills.html">💡<br>Pay Bills</a>
-<a class="action" href="/payment.html">💳<br>Pay for Order</a>
+<a class="btn" href="/deposit.html">🏦 Deposit</a>
+<a class="btn blue" href="/withdraw.html">💸 Withdraw</a>
+<a class="btn blue" href="/data.html">⚡ Buy Data</a>
+<a class="btn blue" href="/airtime.html">📱 Airtime</a>
+<a class="btn dark" href="/bills.html">💡 Pay Bills</a>
+<a class="btn dark" href="/giftcards.html">🎁 Gift Cards</a>
+<a class="btn" href="/crypto.html">₿ Crypto</a>
+<a class="btn blue" href="/">🏠 Home</a>
 </div>
-
-<h3 style="margin-top:28px">Recent Transactions</h3>
-<div id="history"><div class="row">No transaction yet</div></div>
-
-<button class="btn red" onclick="logout()">Logout</button>
+<button class="btn dark" onclick="logout()">Logout</button>
 </div>
-
-<div class="links"><a href="/">🏠 Home</a></div>
-<footer>ASAP Trade • asaptrades.com.ng</footer>
+<div class="card"><h2>Transaction History</h2>
+<div id="history"><p>Loading orders...</p></div>
+</div>
 </div>
 <script>
-var email=localStorage.getItem('asap_session');
-if(!email){location.href='/auth.html';}
-var users=JSON.parse(localStorage.getItem('asap_users')||'[]');
-var user=users.find(function(u){return u.email===email;});
-if(!user){localStorage.removeItem('asap_session');location.href='/auth.html';}
-document.getElementById('welcome').innerText='Welcome, '+user.name;
-document.getElementById('balance').innerText='₦'+Number(user.balance||0).toLocaleString();
-document.getElementById('userInfo').innerText=user.phone+' • '+user.email;
-var tx=JSON.parse(localStorage.getItem('asap_tx_'+email)||'[]');
-if(tx.length){
- document.getElementById('history').innerHTML=tx.slice().reverse().map(function(t){
-  return '<div class="row">'+t.title+'<br><span style="color:#666">'+t.date+' • '+t.status+'</span><br>₦'+Number(t.amount).toLocaleString()+'</div>';
+var SUPABASE_URL='https://eyumwtkgwhunfkhegqsn.supabase.co';
+var SUPABASE_ANON_KEY='sb_publishable_D9ukAPq_hG3uZaLbj9peVQ_-odtCGO-';
+var sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+async function loadWallet(){
+ var r=await sb.auth.getUser();
+ var user=r.data.user;
+ if(!user){location.href='/auth.html';return;}
+ localStorage.setItem('asap_session',user.email);
+ var p=await sb.from('profiles').select('*').eq('id',user.id).single();
+ if(p.error||!p.data){
+  await sb.from('profiles').insert({id:user.id,email:user.email,
+   name:(user.user_metadata||{}).name||'',phone:(user.user_metadata||{}).phone||''});
+  p=await sb.from('profiles').select('*').eq('id',user.id).single();
+ }
+ var profile=p.data||{};
+ document.getElementById('userLine').innerText=
+  'Hello '+(profile.name||'Customer')+' • '+(profile.phone||user.email);
+ document.getElementById('balance').innerText=
+  '₦'+Number(profile.balance||0).toLocaleString();
+ var o=await sb.from('orders').select('*').eq('user_id',user.id)
+  .order('created_at',{ascending:false}).limit(20);
+ var box=document.getElementById('history');
+ if(o.error||!o.data||!o.data.length){
+  box.innerHTML='<p>No transactions yet. Deposit or place an order to start.</p>';return;
+ }
+ box.innerHTML=o.data.map(function(x){
+  return '<div class="order"><b>'+x.title+'</b><br>₦'+
+   Number(x.amount||0).toLocaleString()+'<br>Order ID: '+x.id+
+   '<br><span class="status">'+x.status+'</span></div>';
  }).join('');
 }
-function logout(){localStorage.removeItem('asap_session');location.href='/auth.html';}
-
-/* Slideshow */
-var slideIndex=0;
-var slidesEl=document.getElementById('slides');
-var totalSlides=slidesEl.children.length;
-var dotsEl=document.getElementById('dots');
-for(var i=0;i<totalSlides;i++){
- var d=document.createElement('span');
- d.className='dot'+(i===0?' active':'');
- d.setAttribute('data-i',i);
- d.onclick=function(){goSlide(Number(this.getAttribute('data-i')));restart();}
- dotsEl.appendChild(d);
+async function logout(){
+ await sb.auth.signOut();
+ localStorage.removeItem('asap_session');
+ location.href='/auth.html';
 }
-function goSlide(n){
- slideIndex=(n+totalSlides)%totalSlides;
- slidesEl.style.transform='translateX(-'+(slideIndex*100)+'%)';
- document.querySelectorAll('.dot').forEach(function(x,i){x.classList.toggle('active',i===slideIndex);});
-}
-var timer=setInterval(function(){goSlide(slideIndex+1);},3500);
-function restart(){clearInterval(timer);timer=setInterval(function(){goSlide(slideIndex+1);},3500);}
-var startX=0;
-document.getElementById('slideshow').addEventListener('touchstart',function(e){startX=e.touches[0].clientX;});
-document.getElementById('slideshow').addEventListener('touchend',function(e){
- var dx=e.changedTouches[0].clientX-startX;
- if(dx<-40){goSlide(slideIndex+1);restart();}
- if(dx>40){goSlide(slideIndex-1);restart();}
-});
-</script></body></html>
+loadWallet();
 </script></body></html>
