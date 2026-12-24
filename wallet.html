@@ -5,8 +5,22 @@
 <style>
 *{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#eef2ff;color:#111}
 .wrap{max-width:620px;margin:0 auto;padding:18px 16px 60px}
-.hero{background:#0057ff;color:#fff;border-radius:28px;padding:28px 20px;text-align:center}
+.hero{background:#0057ff;color:#fff;border-radius:28px;padding:28px 20px 20px;text-align:center;overflow:hidden}
 .logo{font-size:42px;font-weight:900;font-style:italic}.trade{letter-spacing:10px;font-weight:bold}
+.slideshow{position:relative;margin-top:20px;border-radius:20px;overflow:hidden;background:#071633}
+.slides{display:flex;transition:transform .6s ease}
+.slide{min-width:100%;padding:26px 20px 34px;color:#fff;text-align:left;text-decoration:none;display:block}
+.slide h3{margin:0 0 8px;font-size:26px;line-height:1.2}
+.slide p{margin:0;color:#dbe7ff;font-size:16px;line-height:1.45}
+.slide .tag{display:inline-block;background:#16c784;color:#fff;font-weight:900;font-size:13px;padding:6px 12px;border-radius:999px;margin-bottom:12px}
+.s1{background:linear-gradient(135deg,#071633,#0057ff)}
+.s2{background:linear-gradient(135deg,#003b2f,#16c784)}
+.s3{background:linear-gradient(135deg,#3b1d00,#f7931a)}
+.s4{background:linear-gradient(135deg,#240046,#7b2ff7)}
+.s5{background:linear-gradient(135deg,#4a0000,#d60000)}
+.dots{position:absolute;left:0;right:0;bottom:12px;text-align:center}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.45);margin:0 4px;cursor:pointer}
+.dot.active{background:#fff;width:24px;border-radius:999px}
 .card{background:#fff;border-radius:28px;padding:26px 22px;margin-top:18px}
 .balance{background:#071633;color:#fff;border-radius:22px;padding:24px;text-align:center}
 .balance small{color:#cfe0ff;font-weight:bold}
@@ -20,8 +34,41 @@ p{line-height:1.55;color:#444}
 .links{text-align:center;margin-top:22px;line-height:2}.links a{color:#0057ff;font-weight:bold;text-decoration:none}
 footer{text-align:center;color:#666;margin-top:26px}
 </style></head><body><div class="wrap">
+
 <div class="hero"><div class="logo">ASAP⚡</div><div class="trade">TRADE</div>
-<p style="color:#fff" id="welcome">My Wallet</p></div>
+<p style="color:#fff" id="welcome">My Wallet</p>
+
+<div class="slideshow" id="slideshow">
+<div class="slides" id="slides">
+<a class="slide s1" href="/giftcards.html">
+<span class="tag">🎁 GIFT CARDS</span>
+<h3>Sell Gift Cards Fast</h3>
+<p>Austria iTunes best rate up to 92%. Confirm live rate and get paid to bank.</p>
+</a>
+<a class="slide s2" href="/data.html">
+<span class="tag">⚡ CHEAP DATA</span>
+<h3>Data From ₦350</h3>
+<p>MTN, Air&#116;el, Glo and 9mobile. Fast delivery after payment.</p>
+</a>
+<a class="slide s3" href="/crypto.html">
+<span class="tag">₿ CRYPTO</span>
+<h3>Buy / Sell BTC &amp; USDT</h3>
+<p>Also ETH, BNB, SOL, TRX, LTC and XRP with escrow protection.</p>
+</a>
+<a class="slide s4" href="/deposit.html">
+<span class="tag">🏦 WALLET UPDATE</span>
+<h3>Deposit &amp; Withdraw</h3>
+<p>Fund your wallet once, buy faster. Withdraw payout straight to your bank.</p>
+</a>
+<a class="slide s5" href="/bills.html">
+<span class="tag">💡 BILLS</span>
+<h3>Electricity, TV &amp; Netf&#108;ix</h3>
+<p>Pay BEDC, DSTV, GOTV, Startimes and Netf&#108;ix in minutes.</p>
+</a>
+</div>
+<div class="dots" id="dots"></div>
+</div>
+</div>
 
 <div class="card">
 <div class="balance"><small>WALLET BALANCE</small><div id="balance">₦0</div>
@@ -63,4 +110,32 @@ if(tx.length){
  }).join('');
 }
 function logout(){localStorage.removeItem('asap_session');location.href='/auth.html';}
+
+/* Slideshow */
+var slideIndex=0;
+var slidesEl=document.getElementById('slides');
+var totalSlides=slidesEl.children.length;
+var dotsEl=document.getElementById('dots');
+for(var i=0;i<totalSlides;i++){
+ var d=document.createElement('span');
+ d.className='dot'+(i===0?' active':'');
+ d.setAttribute('data-i',i);
+ d.onclick=function(){goSlide(Number(this.getAttribute('data-i')));restart();}
+ dotsEl.appendChild(d);
+}
+function goSlide(n){
+ slideIndex=(n+totalSlides)%totalSlides;
+ slidesEl.style.transform='translateX(-'+(slideIndex*100)+'%)';
+ document.querySelectorAll('.dot').forEach(function(x,i){x.classList.toggle('active',i===slideIndex);});
+}
+var timer=setInterval(function(){goSlide(slideIndex+1);},3500);
+function restart(){clearInterval(timer);timer=setInterval(function(){goSlide(slideIndex+1);},3500);}
+var startX=0;
+document.getElementById('slideshow').addEventListener('touchstart',function(e){startX=e.touches[0].clientX;});
+document.getElementById('slideshow').addEventListener('touchend',function(e){
+ var dx=e.changedTouches[0].clientX-startX;
+ if(dx<-40){goSlide(slideIndex+1);restart();}
+ if(dx>40){goSlide(slideIndex-1);restart();}
+});
+</script></body></html>
 </script></body></html>
