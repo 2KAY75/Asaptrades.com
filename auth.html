@@ -31,13 +31,13 @@ input{width:100%;padding:16px;font-size:18px;border:1px solid #d6dcf5;border-rad
 <label>Phone Number</label><input id="phone" type="tel" placeholder="e.g. 09115683624">
 <label>Email</label><input id="email" type="email" placeholder="Your email">
 <label>Password</label><input id="password" type="password" placeholder="Create password">
-<button class="btn" onclick="signUp()">👛 Create Wallet Account</button>
+<button class="btn" onclick="signUp()">Create Wallet Account</button>
 </div>
 <div id="loginBox" style="display:none">
 <h2>Welcome Back</h2>
 <label>Email</label><input id="loginEmail" type="email" placeholder="Your email">
 <label>Password</label><input id="loginPassword" type="password" placeholder="Your password">
-<button class="btn blue" onclick="login()">👤 Login to Wallet</button>
+<button class="btn blue" onclick="login()">Login to Wallet</button>
 </div>
 <div id="msg"></div>
 </div>
@@ -56,32 +56,38 @@ function showTab(t){
 function val(id){return document.getElementById(id).value.trim();}
 function setMsg(t){document.getElementById('msg').innerText=t;}
 async function saveProfile(user,name,phone){
- await sb.from('profiles').upsert({id:user.id,name:name,phone:phone,email:user.email},{onConflict:'id',ignoreDuplicates:true});
+ await sb.from('profiles').upsert(
+  {id:user.id,name:name,phone:phone,email:user.email},
+  {onConflict:'id',ignoreDuplicates:true}
+ );
 }
 async function signUp(){
  if(!val('name')||val('phone').length<11||!val('email')||val('password').length<6){
-  setMsg('Fill name, correct phone, email and password of 6+ characters.');return;
+  setMsg('Fill name, correct phone, email and password of 6+ characters.');
+  return;
  }
  setMsg('Creating account...');
- var r=await sb.auth.signUp({email:val('email'),password:val('password'),
-  options:{data:{name:val('name'),[STRIPPED]
+ var r=await sb.auth.signUp({
+  email:val('email'),
+  password:val('password'),
+  options:{data:{name:val('name'),phone:val('phone')}}
+ });
  if(r.error){setMsg(r.error.message);return;}
- if(r.data.user)await saveProfile(r.data.user,val('name'),val('phone'));
+ if(r.data.user){await saveProfile(r.data.user,val('name'),val('phone'));}
  localStorage.setItem('asap_session',val('email'));
  location.href='/wallet.html';
 }
 async function login(){
  setMsg('Logging in...');
- var r=await sb.auth.signInWithPassword({email:val('loginEmail'),password:val('loginPassword')});
+ var r=await sb.auth.signInWithPassword({
+  email:val('loginEmail'),
+  password:val('loginPassword')
+ });
  if(r.error){setMsg(r.error.message);return;}
  var u=r.data.user;
- await saveProfile(u,(u.user_metadata||{}).name||'',(u.user_metadata||{}).phone||'');
+ var meta=u.user_metadata||{};
+ await saveProfile(u,meta.name||'',meta.phone||'');
  localStorage.setItem('asap_session',u.email);
  location.href='/wallet.html';
 }
-</script></body></html>
-</script></body></html>
- }
-}
-if(localStorage.getItem('asap_session')){location.href='/wallet.html';}
 </script></body></html>
