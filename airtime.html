@@ -9,12 +9,21 @@ header{background:#0057ff;color:#fff;padding:22px 18px;text-align:center}
 .logo{font-size:42px;font-weight:900;font-style:italic;line-height:1}
 .logo span{font-size:38px}
 .trade{font-size:18px;font-weight:bold;letter-spacing:10px;margin-top:4px}
-header p{margin:12px 0 0;opacity:.95;font-size:17px}
+header p{margin:12px 0 0;opacity:.95;font-size:17px;font-weight:bold}
 .wrap{max-width:560px;margin:18px auto;padding:0 14px 30px}
 .card{background:#fff;border-radius:18px;padding:20px;box-shadow:0 8px 24px rgba(0,87,255,.12)}
-label{font-weight:bold;display:block;margin:14px 0 6px}
-input,select,button{width:100%;padding:15px;border-radius:12px;border:1px solid #c9d9f5;font-size:16px;background:#fff}
+label{font-weight:bold;display:block;margin:16px 0 8px}
+input,button{width:100%;padding:15px;border-radius:12px;border:1px solid #c9d9f5;font-size:16px;background:#fff}
 button{background:#0057ff;color:#fff;border:0;font-weight:bold;margin-top:18px;cursor:pointer}
+.netgrid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px}
+.net{border:2px solid #e1e9f7;border-radius:14px;padding:10px 2px;text-align:center;cursor:pointer;background:#fff}
+.net.active{border-color:#0057ff;background:#eef5ff}
+.netlogo{width:46px;height:46px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px}
+.mtn{background:#ffcc00;color:#000}
+.glo{background:#00a651;color:#fff}
+.【entity-airtel¦canonical_name=Airtel】{background:#e40000;color:#fff}
+.mobile9{background:#006b3f;color:#c6e86c}
+.netname{font-weight:900;font-size:15px}
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:8px}
 .amt{padding:13px 4px;border-radius:12px;border:1px solid #c9d9f5;background:#eef5ff;font-weight:bold;color:#0057ff;text-align:center;cursor:pointer}
 .amt.active{background:#0057ff;color:#fff}
@@ -30,7 +39,7 @@ footer{text-align:center;color:#5b6b85;font-size:13px;padding:0 14px 24px}
 <header>
 <div class="logo">ASAP<span>⚡</span></div>
 <div class="trade">TRADE</div>
-<p>Buy Airtime • MTN • Glo • Air&#116;el • 9mobile</p>
+<p>Buy Airtime • <b>MTN</b> • <b>Glo</b> • <b>Air&#116;el</b> • <b>9mobile</b></p>
 </header>
 
 <div class="wrap">
@@ -38,13 +47,13 @@ footer{text-align:center;color:#5b6b85;font-size:13px;padding:0 14px 24px}
 <label>Phone Number</label>
 <input id="phone" inputmode="tel" placeholder="e.g. 08031234567">
 
-<label>Network</label>
-<select id="network">
-<option>MTN</option>
-<option>Glo</option>
-<option>Air&#116;el</option>
-<option>9mobile</option>
-</select>
+<label>Select Network</label>
+<div class="netgrid">
+<div class="net active" data-net="MTN" onclick="pickNet(this)"><div class="netlogo mtn">MTN</div><div class="netname">MTN</div></div>
+<div class="net" data-net="Glo" onclick="pickNet(this)"><div class="netlogo glo">glo</div><div class="netname">Glo</div></div>
+<div class="net" data-net="Air&#116;el" onclick="pickNet(this)"><div class="netlogo 【entity-airtel¦canonical_name=Airtel】">air&#116;el</div><div class="netname">Air&#116;el</div></div>
+<div class="net" data-net="9mobile" onclick="pickNet(this)"><div class="netlogo mobile9">9m</div><div class="netname">9mobile</div></div>
+</div>
 
 <label>Select Amount</label>
 <div class="grid" id="amounts"></div>
@@ -65,12 +74,14 @@ footer{text-align:center;color:#5b6b85;font-size:13px;padding:0 14px 24px}
 
 <script>
 const WA='2349115683624';
-let selected=0;
+let selected=0, networkName='MTN';
 const presets=[100,200,300,500,1000,2000];
 function money(n){return '₦'+Number(n).toLocaleString()}
-
 amounts.innerHTML=presets.map(a=>`<div class="amt" onclick="pick(${a},this)">${money(a)}</div>`).join('');
-
+function pickNet(el){
+document.querySelectorAll('.net').forEach(x=>x.classList.remove('active'));
+el.classList.add('active');networkName=el.dataset.net;
+}
 function pick(a,el){
 selected=a;amount.value=a;
 document.querySelectorAll('.amt').forEach(x=>x.classList.remove('active'));
@@ -88,9 +99,10 @@ function order(){
 const num=phone.value.trim();
 if(num.length<10){msg.textContent='Enter correct phone number first';phone.focus();return}
 if(selected<50){msg.textContent='Minimum airtime is ₦50';return}
-const text=`Hello ASAP Trade, I want to buy airtime.\n\nNetwork: ${network.value}\nAmount: ${money(selected)}\nPhone Number: ${num}\n\nPlease send payment details.`;
+const text=`Hello ASAP Trade, I want to buy airtime.\n\nNetwork: ${networkName}\nAmount: ${money(selected)}\nPhone Number: ${num}\n\nPlease send payment details.`;
 window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(text),'_blank');
 }
 </script>
 </body>
+</html></body>
 </html>
