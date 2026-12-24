@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Order Submitted - ASAP Trade</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#eef2ff;color:#111}
 .wrap{max-width:620px;margin:0 auto;padding:18px 16px 60px}
@@ -26,17 +27,27 @@
 <p>Need help? <a href="https://wa.me/2349115683624">Chat Support</a></p>
 </div></div>
 <script>
+var SUPABASE_URL='https://eyumwtkgwhunfkhegqsn.supabase.co';
+var SUPABASE_ANON_KEY='sb_publishable_D9ukAPq_hG3uZaLbj9peVQ_-odtCGO-';
+var sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 var o=JSON.parse(localStorage.getItem('asap_last_order')||'{}');
 document.getElementById('oid').innerText=o.id||'-';
 document.getElementById('otitle').innerText=o.title||'-';
 document.getElementById('oamount').innerText=o.amount?'₦'+Number(o.amount).toLocaleString():'-';
-if(o.id && localStorage.getItem('asap_sent_'+o.id)!=='1'){
-  fetch('/api/order',{
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify(o)
-  }).then(function(r){
-    if(r.ok)localStorage.setItem('asap_sent_'+o.id,'1');
-  }).catch(function(){});
+async function saveOrder(){
+ if(!o.id)return;
+ var r=await sb.auth.getUser();
+ if(r.data.user){
+  await sb.from('orders').upsert({
+   id:o.id,user_id:r.data.user.id,title:o.title,
+   amount:o.amount,status:o.status||'Pending Confirmation'
+  },{onConflict:'id',ignoreDuplicates:true});
+ }
+ if(localStorage.getItem('asap_sent_'+o.id)!=='1'){
+  var res=await fetch('/api/order',{method:'POST',
+   headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});
+  if(res.ok)localStorage.setItem('asap_sent_'+o.id,'1');
+ }
 }
+saveOrder();
 </script></body></html>
