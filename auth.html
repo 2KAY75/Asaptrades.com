@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login / Sign Up - ASAP Trade</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#eef2ff;color:#111}
+.wrap{max-width:620px;margin:0 auto;padding:18px 16px 60px}
+.hero{background:#0057ff;color:#fff;border-radius:28px;padding:28px 20px;text-align:center}
+.logo{font-size:42px;font-weight:900;font-style:italic}.trade{letter-spacing:10px;font-weight:bold}
+.card{background:#fff;border-radius:28px;padding:26px 22px;margin-top:18px}
+h2{margin:0 0 8px;font-size:28px}
+label{font-weight:bold;display:block;margin:16px 0 8px}
+input{width:100%;padding:16px;font-size:18px;border:1px solid #d6dcf5;border-radius:14px;background:#f5f7ff}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.tab{border:2px solid #d6dcf5;background:#fff;border-radius:16px;padding:16px;text-align:center;font-weight:900;cursor:pointer}
+.tab.active{background:#0057ff;border-color:#0057ff;color:#fff}
+.btn{display:block;text-align:center;background:#16c784;color:#fff;text-decoration:none;font-weight:bold;font-size:19px;padding:18px;border-radius:16px;margin-top:20px;border:0;width:100%}
+p{line-height:1.55;color:#444}
+#msg{font-weight:bold;margin-top:16px;color:#d60000}
+.links{text-align:center;margin-top:22px;line-height:2}.links a{color:#0057ff;font-weight:bold;text-decoration:none}
+footer{text-align:center;color:#666;margin-top:26px}
+</style></head><body><div class="wrap">
+<div class="hero"><div class="logo">ASAP⚡</div><div class="trade">TRADE</div>
+<p style="color:#fff">Login / Sign Up</p></div>
+
+<div class="card"><h2 id="title">Create Account</h2>
+<p>Your ASAP Trade account for wallet, orders, deposit and withdraw.</p>
+
+<div class="tabs">
+<div class="tab active" id="signupTab" onclick="setMode('signup')">Sign Up</div>
+<div class="tab" id="loginTab" onclick="setMode('login')">Login</div>
+</div>
+
+<div id="nameBox">
+<label>Full Name</label>
+<input id="name" placeholder="Enter your full name">
+</div>
+
+<label>Phone Number</label>
+<input id="phone" type="tel" placeholder="e.g. 08012345678">
+
+<label>Email</label>
+<input id="email" type="email" placeholder="Enter your email">
+
+<label>Password</label>
+<input id="password" type="password" placeholder="Create password">
+
+<button class="btn" id="mainBtn" onclick="submitAuth()">Create Account</button>
+<div id="msg"></div>
+</div>
+
+<div class="links">
+<a href="/wallet.html">👛 My Wallet</a><br>
+<a href="/giftcards.html">🎁 Sell Gift Cards</a><br>
+<a href="/crypto.html">₿ Buy / Sell Crypto</a><br>
+<a href="/data.html">⚡ Buy Cheap Data</a><br>
+<a href="/">🏠 Home</a></div>
+<footer>ASAP Trade • asaptrades.com.ng</footer>
+</div>
+<script>
+var mode='signup';
+function setMode(m){
+ mode=m;
+ document.getElementById('signupTab').classList.toggle('active',m==='signup');
+ document.getElementById('loginTab').classList.toggle('active',m==='login');
+ document.getElementById('nameBox').style.display=m==='signup'?'block':'none';
+ document.getElementById('title').innerText=m==='signup'?'Create Account':'Welcome Back';
+ document.getElementById('mainBtn').innerText=m==='signup'?'Create Account':'Login';
+ document.getElementById('msg').innerText='';
+}
+function getUsers(){return JSON.parse(localStorage.getItem('asap_users')||'[]');}
+function saveUsers(u){localStorage.setItem('asap_users',JSON.stringify(u));}
+function submitAuth(){
+ var name=document.getElementById('name').value.trim();
+ var phone=document.getElementById('phone').value.trim();
+ var email=document.getElementById('email').value.trim().toLowerCase();
+ var password=document.getElementById('password').value;
+ var msg=document.getElementById('msg');
+ if(phone.length<10||!email.includes('@')||password.length<6){
+  msg.innerText='Enter correct phone, email and password of at least 6 characters.';return;
+ }
+ var users=getUsers();
+ if(mode==='signup'){
+  if(!name){msg.innerText='Enter your full name.';return;}
+  if(users.find(function(u){return u.email===email||u.phone===phone;})){
+   msg.innerText='Account already exists. Tap Login.';return;
+  }
+  var user={name:name,phone:phone,email:email,password:password,balance:0,created:new Date().toISOString()};
+  users.push(user);saveUsers(users);
+  localStorage.setItem('asap_session',email);
+  location.href='/wallet.html';
+ }else{
+  var found=users.find(function(u){return (u.email===email||u.phone===phone)&&u.password===password;});
+  if(!found){msg.innerText='Wrong phone/email or password. Sign up first if you are new.';return;}
+  localStorage.setItem('asap_session',found.email);
+  location.href='/wallet.html';
+ }
+}
+if(localStorage.getItem('asap_session')){location.href='/wallet.html';}
+</script></body></html>
