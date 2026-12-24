@@ -1,143 +1,72 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Buy & Sell Crypto - ASAP Trade</title>
+<title>Buy / Sell Crypto - ASAP Trade</title>
 <style>
 *{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#eef2ff;color:#111}
 .wrap{max-width:620px;margin:0 auto;padding:18px 16px 60px}
 .hero{background:#0057ff;color:#fff;border-radius:28px;padding:28px 20px;text-align:center}
 .logo{font-size:42px;font-weight:900;font-style:italic}.trade{letter-spacing:10px;font-weight:bold}
 .card{background:#fff;border-radius:28px;padding:26px 22px;margin-top:18px}
-h2{margin:0 0 8px;font-size:28px}
 label{font-weight:bold;display:block;margin:18px 0 8px}
 select,input{width:100%;padding:16px;font-size:18px;border:1px solid #d6dcf5;border-radius:14px;background:#f5f7ff}
-.coins{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
-.coin{border:2px solid #d6dcf5;background:#fff;border-radius:16px;padding:18px 8px;text-align:center;font-size:19px;font-weight:900;cursor:pointer}
-.coin.active{border-color:#0057ff;background:#eef2ff;color:#0057ff}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
-.tab{border:2px solid #d6dcf5;background:#fff;border-radius:16px;padding:16px;text-align:center;font-size:18px;font-weight:900;cursor:pointer}
-.tab.active{background:#16c784;border-color:#16c784;color:#fff}
-.total{background:#eef2ff;border-radius:16px;padding:18px;margin-top:20px;font-size:19px;font-weight:bold;line-height:1.6}
-.btn{display:block;text-align:center;background:#16c784;color:#fff;text-decoration:none;font-weight:bold;font-size:19px;padding:18px;border-radius:16px;margin-top:16px}
-.blue{background:#0057ff}
-p{line-height:1.55;color:#444}
+.btn{display:block;width:100%;text-align:center;background:#16c784;color:#fff;font-weight:bold;font-size:19px;padding:18px;border-radius:16px;margin-top:22px;border:0}
 .links{text-align:center;margin-top:22px;line-height:2}.links a{color:#0057ff;font-weight:bold;text-decoration:none}
-footer{text-align:center;color:#666;margin-top:26px}footer a{color:#0057ff}
+p{line-height:1.55;color:#444}
 </style></head><body><div class="wrap">
-
 <div class="hero"><div class="logo">ASAP⚡</div><div class="trade">TRADE</div>
-<p style="color:#fff">Buy &amp; Sell Crypto</p></div>
+<p style="color:#fff">Buy / Sell Crypto</p></div>
 
 <div class="card"><h2>₿ Crypto Trade</h2>
-<p>Buy or sell crypto fast with escrow protection. Confirm live rate on WhatsApp before sending crypto or payment.</p>
+<p>BTC, USDT, ETH, BNB, SOL, TRX, LTC and XRP with P2P escrow protection. Trade inside the website.</p>
 
 <label>I Want To</label>
-<div class="tabs">
-<div class="tab active" id="buyTab" onclick="setType('Buy')">🟢 BUY</div>
-<div class="tab" id="sellTab" onclick="setType('Sell')">🔴 SELL</div>
-</div>
+<select id="side"><option>Buy Crypto</option><option>Sell Crypto</option></select>
 
-<label>Select Coin</label>
-<div class="coins">
-<div class="coin active" onclick="setCoin('BTC',this)">₿ BTC</div>
-<div class="coin" onclick="setCoin('USDT',this)">₮ USDT</div>
-<div class="coin" onclick="setCoin('ETH',this)">◆ ETH</div>
-<div class="coin" onclick="setCoin('BNB',this)">⬢ BNB</div>
-<div class="coin" onclick="setCoin('SOL',this)">◎ SOL</div>
-<div class="coin" onclick="setCoin('TRX',this)">⬣ TRX</div>
-<div class="coin" onclick="setCoin('LTC',this)">Ł LTC</div>
-<div class="coin" onclick="setCoin('XRP',this)">✕ XRP</div>
-</div>
+<label>Crypto</label>
+<select id="coin"><option>USDT</option><option>BTC</option><option>ETH</option>
+<option>BNB</option><option>SOL</option><option>TRX</option><option>LTC</option><option>XRP</option></select>
 
 <label>Network</label>
-<select id="network" onchange="updateTotal()">
-<option>TRC20</option>
-<option>BEP20</option>
-<option>ERC20</option>
-<option>Bitcoin Network</option>
-<option>Solana Network</option>
-<option>Other / Confirm on WhatsApp</option>
-</select>
+<select id="network"><option>TRC20</option><option>BEP20</option><option>ERC20</option>
+<option>Bitcoin Network</option><option>Solana</option><option>Other</option></select>
 
-<label>Amount in USD ($)</label>
-<input id="usd" type="number" inputmode="decimal" placeholder="e.g. 100" oninput="updateTotal()">
+<label>Amount in Naira (₦)</label>
+<input id="amount" type="number" inputmode="numeric" placeholder="e.g. 50000">
 
-<label>Your Phone / WhatsApp Number</label>
-<input id="phone" type="tel" placeholder="e.g. 08012345678" oninput="updateTotal()">
+<label>Your Phone Number</label>
+<input id="phone" type="tel" inputmode="numeric" placeholder="e.g. 09115683624">
 
-<label id="walletLabel">Your Wallet Address (for Buy)</label>
-<input id="wallet" placeholder="Paste wallet address" oninput="updateTotal()">
+<label>Wallet Address (if buying) / Bank Details (if selling)</label>
+<input id="destination" placeholder="Paste wallet address or bank account details">
 
-<div class="total" id="totalBox">Enter amount to see estimate</div>
-
-<a class="btn" id="tradeBtn" href="#">Trade on WhatsApp</a>
-<a class="btn blue" href="/deposit.html">🏦 Deposit Naira</a>
-<a class="btn blue" href="/withdraw.html">💸 Withdraw Naira</a>
-
-<p><b>Important:</b> Check network well. Wrong network can cause loss. Do not send crypto until ASAP Trade confirms rate and receiving address on WhatsApp.</p>
+<button class="btn" onclick="submitCrypto()">₿ Continue Trade</button>
+<p><b>Escrow:</b> Funds are held until both sides confirm. Never release before confirmation.</p>
 </div>
 
-<div class="links">
-<a href="/data.html">⚡ Buy Cheap Data</a><br>
-<a href="/airtime.html">📱 Buy Airtime</a><br>
-<a href="/bills.html">💡 Pay Bills / Netf&#108;ix</a><br>
-<a href="/deposit.html">🏦 Deposit</a><br>
-<a href="/withdraw.html">💸 Withdraw</a><br>
-<a href="/">🏠 Home</a></div>
-
-<footer>ASAP Trade • WhatsApp: <a href="https://wa.me/2349115683624">09115683624</a></footer>
+<div class="links"><a href="/giftcards.html">🎁 Sell Gift Cards</a><br>
+<a href="/wallet.html">👛 My Wallet</a><br><a href="/">🏠 Home</a></div>
 </div>
-
 <script>
-var type='Buy';
-var coin='BTC';
-var rate=1550;
-function setType(t){
- type=t;
- document.getElementById('buyTab').classList.toggle('active',t==='Buy');
- document.getElementById('sellTab').classList.toggle('active',t==='Sell');
- document.getElementById('walletLabel').innerText=t==='Buy'?'Your Wallet Address (for Buy)':'Your Bank Details (for Sell payout)';
- document.getElementById('wallet').placeholder=t==='Buy'?'Paste wallet address':'Bank name, account number, account name';
- updateTotal();
-}
-function setCoin(c,el){
- coin=c;
- document.querySelectorAll('.coin').forEach(function(x){x.classList.remove('active')});
- el.classList.add('active');
- if(c==='BTC')document.getElementById('network').value='Bitcoin Network';
- if(c==='USDT')document.getElementById('network').value='TRC20';
- if(c==='ETH')document.getElementById('network').value='ERC20';
- if(c==='BNB')document.getElementById('network').value='BEP20';
- if(c==='SOL')document.getElementById('network').value='Solana Network';
- updateTotal();
-}
-function updateTotal(){
- var usd=parseFloat(document.getElementById('usd').value);
- var network=document.getElementById('network').value;
- var phone=document.getElementById('phone').value.trim();
- var wallet=document.getElementById('wallet').value.trim();
- if(usd){
-  var ngn=usd*rate;
-  document.getElementById('totalBox').innerHTML=
-   type+' '+coin+'<br>Amount: $'+usd.toLocaleString()+
-   '<br>Estimate: ₦'+ngn.toLocaleString()+
-   '<br><span style="font-size:15px;color:#666">Estimate rate ₦'+rate.toLocaleString()+'/$ • Confirm live rate first</span>';
- }else{
-  document.getElementById('totalBox').innerText='Enter amount to see estimate';
+function val(id){return document.getElementById(id).value.trim();}
+function submitCrypto(){
+ var a=parseFloat(val('amount'));
+ if(!a||a<5000){alert('Minimum crypto trade is ₦5,000');return;}
+ if(val('phone').length<11){alert('Enter correct phone number');return;}
+ if(!val('destination')){alert('Enter wallet address or bank details');return;}
+ var item=val('side')+' '+val('coin')+' ('+val('network')+') ₦'+a.toLocaleString()+' - '+val('phone');
+ if(val('side')==='Buy Crypto'){
+  location.href='/payment.html?item='+encodeURIComponent(item)+'&amount='+a;
+  return;
  }
- var msg='Hello ASAP Trade, I want to '+type+' '+coin+
- '\nNetwork: '+network+
- '\nAmount: '+(usd?'$'+usd.toLocaleString():'-')+
- '\nEstimate: '+(usd?'₦'+(usd*rate).toLocaleString():'-')+
- '\nPhone: '+(phone||'-')+
- '\n'+(type==='Buy'?'Wallet Address: ':'Bank Details: ')+(wallet||'-')+
- '\nPlease confirm live rate.';
- document.getElementById('tradeBtn').href='https://wa.me/2349115683624?text='+encodeURIComponent(msg);
-}
-document.getElementById('tradeBtn').addEventListener('click',function(e){
- if(!document.getElementById('usd').value||document.getElementById('phone').value.trim().length<10){
-  e.preventDefault();alert('Enter amount and correct phone number first');
+ var order={id:'ASAP'+Date.now(),title:item,amount:a,status:'Pending Confirmation',date:new Date().toLocaleString()};
+ localStorage.setItem('asap_last_order',JSON.stringify(order));
+ var email=localStorage.getItem('asap_session');
+ if(email){
+  var tx=JSON.parse(localStorage.getItem('asap_tx_'+email)||'[]');tx.push(order);
+  localStorage.setItem('asap_tx_'+email,JSON.stringify(tx));
  }
-});
-updateTotal();
+ location.href='/success.html';
+}
+</script></body></html>
 </script></body></html>
