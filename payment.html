@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pay - ASAP Trade</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#eef2ff;color:#111}
+.wrap{max-width:620px;margin:0 auto;padding:18px 16px 60px}
+.hero{background:#0057ff;color:#fff;border-radius:28px;padding:28px 20px;text-align:center}
+.logo{font-size:42px;font-weight:900;font-style:italic}.trade{letter-spacing:10px;font-weight:bold}
+.card{background:#fff;border-radius:28px;padding:26px 22px;margin-top:18px}
+h2{margin:0 0 16px;font-size:26px}
+.row{background:#eef2ff;border-radius:16px;padding:16px;margin:12px 0}
+.label{color:#666;font-size:14px;font-weight:bold}
+.value{font-size:21px;font-weight:bold;margin-top:4px;word-break:break-word}
+.copy{background:#0057ff;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:bold;margin-top:10px}
+.btn{display:block;text-align:center;background:#16c784;color:#fff;text-decoration:none;font-weight:bold;font-size:19px;padding:18px;border-radius:16px;margin-top:20px}
+.blue{background:#0057ff}
+p{line-height:1.55;color:#444}
+.links{text-align:center;margin-top:22px;line-height:2}
+.links a{color:#0057ff;font-weight:bold;text-decoration:none}
+footer{text-align:center;color:#666;margin-top:26px}
+footer a{color:#0057ff}
+</style></head><body><div class="wrap">
+
+<div class="hero">
+<div class="logo">ASAP⚡</div>
+<div class="trade">TRADE</div>
+<p style="color:#fff">Make Payment</p>
+</div>
+
+<div class="card">
+<h2>Bank Transfer</h2>
+<p>Transfer exact amount, then tap <b>I Have Paid</b> and send receipt on WhatsApp.</p>
+
+<div class="row">
+<div class="label">BANK NAME</div>
+<div class="value" id="bank">YOUR BANK NAME</div>
+<button class="copy" onclick="copyText('bank')">Copy Bank</button>
+</div>
+
+<div class="row">
+<div class="label">ACCOUNT NUMBER</div>
+<div class="value" id="account">YOUR ACCOUNT NUMBER</div>
+<button class="copy" onclick="copyText('account')">Copy Account Number</button>
+</div>
+
+<div class="row">
+<div class="label">ACCOUNT NAME</div>
+<div class="value" id="name">ASAP DATASAVE COMMUNICATIONS LTD</div>
+<button class="copy" onclick="copyText('name')">Copy Account Name</button>
+</div>
+
+<div class="row">
+<div class="label">AMOUNT TO PAY</div>
+<div class="value" id="amountText">Enter amount from your order</div>
+</div>
+
+<a class="btn" id="paidBtn" href="https://wa.me/2349115683624?text=Hello%20ASAP%20Trade%2C%20I%20have%20paid.%20Here%20is%20my%20receipt.">✅ I Have Paid</a>
+
+<p><b>Important:</b> Do not pay to any other account. Confirm account name shows ASAP DATASAVE COMMUNICATIONS LTD before sending.</p>
+</div>
+
+<div class="links">
+<a href="/data.html">⚡ Buy Cheap Data</a><br>
+<a href="/airtime.html">📱 Buy Airtime</a><br>
+<a href="/bills.html">💡 Pay Bills / 【entity-Netflix¦canonical_name=Netflix】</a><br>
+<a href="/">🏠 Home</a>
+</div>
+
+<footer>ASAP Trade • WhatsApp: <a href="https://wa.me/2349115683624">09115683624</a></footer>
+</div>
+
+<script>
+function copyText(id){
+  var text=document.getElementById(id).innerText;
+  navigator.clipboard.writeText(text);
+  alert('Copied: '+text);
+}
+var params=new URLSearchParams(window.location.search);
+var amount=params.get('amount');
+var item=params.get('item');
+if(amount){
+  document.getElementById('amountText').innerText='₦'+Number(amount).toLocaleString();
+  var msg='Hello ASAP Trade, I have paid ₦'+Number(amount).toLocaleString();
+  if(item){msg+=' for '+item;}
+  msg+='. Here is my receipt.';
+  document.getElementById('paidBtn').href='https://wa.me/2349115683624?text='+encodeURIComponent(msg);
+}
+</script>
+</body></html>
