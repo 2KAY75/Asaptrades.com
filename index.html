@@ -1,4 +1,4 @@
-<<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ASAP Trade</title>
@@ -28,11 +28,13 @@ footer{text-align:center;color:#666;line-height:1.7;padding:24px 10px;font-size:
 <div class="card hero">
 <div class="logo">ASAP<span>⚡</span></div>
 <div class="trade">TRADE</div>
-<p>Sell gift cards fast, trade with P2P escrow protection, and pay bills &amp; airtime in Nigeria.</p>
+<p>Sell gift cards fast, buy &amp; sell crypto, trade with P2P escrow protection, and pay bills &amp; airtime in Nigeria.</p>
 <a class="btn" href="/data.html">⚡ Buy Cheap Data</a>
 <a class="btn white" href="/airtime.html">📱 Buy Airtime</a>
 <a class="btn dark" href="/bills.html">💡 Pay Bills / Netf&#108;ix</a>
+<a class="btn" href="/crypto.html">₿ Buy / Sell BTC &amp; USDT</a>
 <a class="btn white" href="/deposit.html">🏦 Deposit to Wallet</a>
+<a class="btn white" href="/withdraw.html">💸 Withdraw to Bank</a>
 <a class="btn dark" href="/payment.html">💳 Pay for Order</a>
 </div>
 
@@ -78,12 +80,19 @@ footer{text-align:center;color:#666;line-height:1.7;padding:24px 10px;font-size:
 <div class="item">Rob<span></span>lox</div>
 </div></div>
 
-<div class="card"><h2>P2P Escrow Protection</h2>
+<div class="card"><h2>₿ Crypto Trade</h2>
+<p>Buy and sell BTC, USDT, ETH, BNB, SOL, TRX, LTC and XRP fast with escrow protection.</p>
+<a class="btn blue" href="/crypto.html">₿ Buy / Sell Crypto</a>
+
+<h2 style="margin-top:28px">P2P Escrow Protection</h2>
 <p>Trade safely. Funds are held in escrow until both sides confirm. No release, no loss.</p>
-<h2>Wallet &amp; Payment</h2>
-<p>Deposit to your wallet for fast checkout, or pay directly for one order by bank transfer.</p>
+
+<h2 style="margin-top:28px">Wallet, Deposit &amp; Withdraw</h2>
+<p>Deposit to your wallet for fast checkout, withdraw to your bank, or pay directly for one order.</p>
 <a class="btn blue" href="/deposit.html">🏦 Deposit to Wallet</a>
+<a class="btn blue" href="/withdraw.html">💸 Withdraw to Bank</a>
 <a class="btn blue" href="/payment.html">💳 Pay for Order</a>
+
 <h2 style="margin-top:28px">Bills &amp; Airtime</h2><p>Pay electricity, TV subscription, Netf&#108;ix, airtime and data fast.</p>
 <a class="btn blue" href="/data.html">⚡ Buy Data Now</a>
 <a class="btn blue" href="/airtime.html">📱 Buy Airtime Now</a>
@@ -99,4 +108,5 @@ footer{text-align:center;color:#666;line-height:1.7;padding:24px 10px;font-size:
 function trade(){var card=document.getElementById('card').value;var amount=parseFloat(document.getElementById('amount').value);
 if(!amount){alert('Enter amount');return;}var total=amount*1450;
 document.getElementById('result').innerHTML='You get: ₦'+total.toLocaleString()+'<br><a class="btn" href="https://wa.me/2349115683624?text='+encodeURIComponent('Hello ASAP Trade, I want to sell $'+amount+' '+card+' gift card. Calculator shows ₦'+total.toLocaleString())+'">Trade on WhatsApp</a>';}
+</script></body></html>
 </script></body></html>
