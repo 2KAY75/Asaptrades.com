@@ -8,105 +8,44 @@
 .hero{background:#0057ff;color:#fff;border-radius:28px;padding:28px 20px;text-align:center}
 .logo{font-size:42px;font-weight:900;font-style:italic}.trade{letter-spacing:10px;font-weight:bold}
 .card{background:#fff;border-radius:28px;padding:26px 22px;margin-top:18px}
-h2{margin:0 0 8px;font-size:28px}
 label{font-weight:bold;display:block;margin:18px 0 8px}
 select,input{width:100%;padding:16px;font-size:18px;border:1px solid #d6dcf5;border-radius:14px;background:#f5f7ff}
-.cats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
-.cat{border:2px solid #d6dcf5;background:#fff;border-radius:16px;padding:18px 8px;text-align:center;font-size:18px;font-weight:900;cursor:pointer}
-.cat.active{border-color:#0057ff;background:#eef2ff;color:#0057ff}
-.total{background:#eef2ff;border-radius:16px;padding:18px;margin-top:20px;font-size:20px;font-weight:bold}
-.btn{display:block;text-align:center;background:#16c784;color:#fff;text-decoration:none;font-weight:bold;font-size:19px;padding:18px;border-radius:16px;margin-top:16px}
-.blue{background:#0057ff}
-p{line-height:1.55;color:#444}
+.btn{display:block;width:100%;text-align:center;background:#16c784;color:#fff;font-weight:bold;font-size:19px;padding:18px;border-radius:16px;margin-top:22px;border:0}
 .links{text-align:center;margin-top:22px;line-height:2}.links a{color:#0057ff;font-weight:bold;text-decoration:none}
-footer{text-align:center;color:#666;margin-top:26px}footer a{color:#0057ff}
+p{line-height:1.55;color:#444}
 </style></head><body><div class="wrap">
 <div class="hero"><div class="logo">ASAP⚡</div><div class="trade">TRADE</div>
 <p style="color:#fff">Pay Bills</p></div>
-
 <div class="card"><h2>💡 Pay Bills</h2>
-<p>Select bill, enter meter / smartcard number, then pay. Token or subscription after payment confirmation.</p>
-
+<p>Electricity, TV, Netf&#108;ix and Cinema TV. Pay inside the website.</p>
 <label>Bill Type</label>
-<div class="cats">
-<div class="cat active" onclick="setCat('Electricity',this)">💡 Electricity</div>
-<div class="cat" onclick="setCat('TV',this)">📺 TV</div>
-<div class="cat" onclick="setCat('Net'+'flix',this)">🎬 Netf&#108;ix</div>
-<div class="cat" onclick="setCat('Cinema',this)">🍿 Cinema TV</div>
-</div>
-
-<label>Provider / Plan</label>
-<select id="provider" onchange="updateTotal()"></select>
-
-<label id="meterLabel">Meter Number</label>
-<input id="meter" placeholder="Enter meter number" oninput="updateTotal()">
-
-<label>Meter Type</label>
-<select id="meterType" onchange="updateTotal()">
-<option>Prepaid</option><option>Postpaid</option>
+<select id="bill">
+<option>Electricity - BEDC</option><option>Electricity - IKEDC</option>
+<option>Electricity - EKEDP</option><option>Electricity - AEDC</option>
+<option>Electricity - PHED</option><option>DSTV</option><option>GOTV</option>
+<option>Startimes</option><option>Netf&#108;ix</option><option>Cinema TV</option>
 </select>
-
+<label>Meter / Smartcard / Account Number</label>
+<input id="account" placeholder="Enter meter, smartcard or account number">
+<label>Phone Number</label>
+<input id="phone" type="tel" inputmode="numeric" placeholder="e.g. 09115683624">
 <label>Amount (₦)</label>
-<input id="amountInput" type="number" inputmode="numeric" value="5000" oninput="updateTotal()">
-
-<label>Your Phone / WhatsApp Number</label>
-<input id="phone" type="tel" placeholder="e.g. 08012345678" oninput="updateTotal()">
-
-<div class="total" id="totalBox">Total: ₦5,000</div>
-<a class="btn" id="payBtn" href="#">💳 Pay Now</a>
-<a class="btn blue" id="waBtn" href="#">Order on WhatsApp Instead</a>
-<p><b>Check meter / smartcard number well</b> before paying.</p>
+<input id="amount" type="number" inputmode="numeric" placeholder="e.g. 5000">
+<button class="btn" onclick="payBill()">💳 Proceed to Payment</button>
 </div>
-
-<div class="links">
-<a href="/data.html">⚡ Buy Cheap Data</a><br>
-<a href="/airtime.html">📱 Buy Airtime</a><br>
-<a href="/crypto.html">₿ Buy / Sell Crypto</a><br>
-<a href="/deposit.html">🏦 Deposit</a><br>
-<a href="/withdraw.html">💸 Withdraw</a><br>
+<div class="links"><a href="/data.html">⚡ Buy Data</a><br>
+<a href="/airtime.html">📱 Buy Airtime</a><br><a href="/wallet.html">👛 My Wallet</a><br>
 <a href="/">🏠 Home</a></div>
-<footer>ASAP Trade • WhatsApp: <a href="https://wa.me/2349115683624">09115683624</a></footer>
 </div>
 <script>
-var cat='Electricity';
-var providers={
- 'Electricity':['BEDC','IKEDC','EKEDP','AEDC','PHED','IBEDC','KEDCO','JED','EEDC'],
- 'TV':['DSTV','GOTV','Startimes'],
- 'Cinema':['Cinema TV']
-};
-providers['Net'+'flix']=['Net'+'flix Mobile','Net'+'flix Basic','Net'+'flix Standard','Net'+'flix Premium'];
-function setCat(c,el){
- cat=c;
- document.querySelectorAll('.cat').forEach(function(x){x.classList.remove('active')});
- el.classList.add('active');
- document.getElementById('meterLabel').innerText=
-  c==='Electricity'?'Meter Number':(c==='TV'?'Smartcard / IUC Number':'Account Email / Phone');
- document.getElementById('meter').placeholder=
-  c==='Electricity'?'Enter meter number':(c==='TV'?'Enter smartcard number':'Enter email or phone');
- loadProviders();
-}
-function loadProviders(){
- var sel=document.getElementById('provider');sel.innerHTML='';
- providers[cat].forEach(function(p){
-  var o=document.createElement('option');o.textContent=p;o.value=p;sel.appendChild(o);
- });
- updateTotal();
-}
-function updateTotal(){
- var amount=parseFloat(document.getElementById('amountInput').value)||0;
- var provider=document.getElementById('provider').value;
- var meter=document.getElementById('meter').value.trim();
- var type=document.getElementById('meterType').value;
+function payBill(){
+ var account=document.getElementById('account').value.trim();
  var phone=document.getElementById('phone').value.trim();
- document.getElementById('totalBox').innerText='Total: ₦'+amount.toLocaleString()+' • '+provider;
- var item=provider+' '+cat+(cat==='Electricity'?' '+type:'')+' ₦'+amount.toLocaleString()+(meter?' for '+meter:'')+(phone?' Phone '+phone:'');
- document.getElementById('payBtn').href='/payment.html?amount='+amount+'&item='+encodeURIComponent(item);
- document.getElementById('waBtn').href='https://wa.me/2349115683624?text='+encodeURIComponent('Hello ASAP Trade, I want to pay '+item);
+ var amount=parseFloat(document.getElementById('amount').value);
+ if(!account){alert('Enter meter / smartcard / account number');return;}
+ if(phone.length<11){alert('Enter correct phone number');return;}
+ if(!amount||amount<100){alert('Enter correct amount');return;}
+ var item=document.getElementById('bill').value+' - '+account+' - '+phone;
+ location.href='/payment.html?item='+encodeURIComponent(item)+'&amount='+amount;
 }
-document.getElementById('payBtn').addEventListener('click',function(e){
- if((parseFloat(document.getElementById('amountInput').value)||0)<100||document.getElementById('meter').value.trim().length<5||document.getElementById('phone').value.trim().length<10){
-  e.preventDefault();alert('Enter amount, meter/smartcard number and correct phone first');
- }
-});
-loadProviders();
 </script></body></html>
