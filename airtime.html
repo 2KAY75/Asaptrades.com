@@ -21,7 +21,7 @@ button{background:#0057ff;color:#fff;border:0;font-weight:bold;margin-top:18px;c
 .netlogo{width:46px;height:46px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px}
 .mtn{background:#ffcc00;color:#000}
 .glo{background:#00a651;color:#fff}
-.【entity-airtel¦canonical_name=Airtel】{background:#e40000;color:#fff}
+.rednet{background:#e40000;color:#fff}
 .mobile9{background:#006b3f;color:#c6e86c}
 .netname{font-weight:900;font-size:15px}
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:8px}
@@ -41,40 +41,30 @@ footer{text-align:center;color:#5b6b85;font-size:13px;padding:0 14px 24px}
 <div class="trade">TRADE</div>
 <p>Buy Airtime • <b>MTN</b> • <b>Glo</b> • <b>Air&#116;el</b> • <b>9mobile</b></p>
 </header>
-
-<div class="wrap">
-<div class="card">
+<div class="wrap"><div class="card">
 <label>Phone Number</label>
 <input id="phone" inputmode="tel" placeholder="e.g. 08031234567">
-
 <label>Select Network</label>
 <div class="netgrid">
 <div class="net active" data-net="MTN" onclick="pickNet(this)"><div class="netlogo mtn">MTN</div><div class="netname">MTN</div></div>
 <div class="net" data-net="Glo" onclick="pickNet(this)"><div class="netlogo glo">glo</div><div class="netname">Glo</div></div>
-<div class="net" data-net="Air&#116;el" onclick="pickNet(this)"><div class="netlogo 【entity-airtel¦canonical_name=Airtel】">air&#116;el</div><div class="netname">Air&#116;el</div></div>
+<div class="net" data-net="Air&#116;el" onclick="pickNet(this)"><div class="netlogo rednet">air&#116;el</div><div class="netname">Air&#116;el</div></div>
 <div class="net" data-net="9mobile" onclick="pickNet(this)"><div class="netlogo mobile9">9m</div><div class="netname">9mobile</div></div>
 </div>
-
 <label>Select Amount</label>
 <div class="grid" id="amounts"></div>
-
 <label>Or Enter Amount (₦)</label>
 <input id="amount" type="number" inputmode="numeric" placeholder="e.g. 500" oninput="customAmount()">
-
 <div class="price" id="priceBox">Select amount</div>
-
 <button onclick="order()">Order on WhatsApp</button>
 <div id="msg"></div>
 <p class="note">Tap Order, send the WhatsApp message, then make payment as directed. Airtime is delivered after payment confirmation.</p>
 <div class="links"><a href="/data.html">⚡ Buy Cheap Data Instead</a></div>
-</div>
-</div>
-
+</div></div>
 <footer>ASAP Trade • WhatsApp: 09115683624</footer>
-
 <script>
 const WA='2349115683624';
-let selected=0, networkName='MTN';
+let selected=0,networkName='MTN';
 const presets=[100,200,300,500,1000,2000];
 function money(n){return '₦'+Number(n).toLocaleString()}
 amounts.innerHTML=presets.map(a=>`<div class="amt" onclick="pick(${a},this)">${money(a)}</div>`).join('');
@@ -104,5 +94,4 @@ window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(text),'_blank');
 }
 </script>
 </body>
-</html></body>
 </html>
