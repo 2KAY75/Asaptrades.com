@@ -17,8 +17,12 @@ export default async function handler(req, res) {
     const code = String(Math.floor(100000 + Math.random() * 900000));
     const expires_at = new Date(Date.now() + 10 * 60 * 1000).toISOString();
 
-    const baseUrl = String(process.env.SUPABASE_URL || '').replace(/\/$/, '');
-    const key = String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+    const baseUrl = String(process.env.SUPABASE_URL || '')
+      .replace(/\s/g, '')
+      .replace(/\/rest\/v1.*$/, '')
+      .replace(/\/$/, '');
+
+    const key = String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').replace(/\s/g, '');
 
     const headers = {
       apikey: key,
@@ -43,6 +47,32 @@ export default async function handler(req, res) {
       });
     }
 
+    const sms = await fetch('https://api.ng.termii.com/api/sms/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        api_key: String(process.env.TERMII_API_KEY || '').replace(/\s/g, ''),
+        to,
+        from: String(process.env.TERMII_SENDER_ID || 'Asaptrade').trim(),
+        sms: `Your ASAP Trade verification code is ${code}. This code expires in 10 minutes. Do not share with anyone.`,
+        type: 'plain',
+        channel: 'generic'
+      })
+    });
+
+    const data = await sms.json().catch(() => ({}));
+
+    if (!sms.ok) {
+      return res.status(502).json({
+        error: data.message || 'SMS could not be sent yet. Sender ID may still be in review.'
+      });
+    }
+
+    return res.status(200).json({ success: true, message: 'OTP sent' });
+  } catch (e) {
+    return res.status(500).json({ error: e.message || 'Server error' });
+  }
+}
     const sms = await fetch('https://api.ng.termii.com/api/sms/send', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
