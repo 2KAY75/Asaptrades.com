@@ -17,18 +17,31 @@ export default async function handler(req, res) {
     const code = String(Math.floor(100000 + Math.random() * 900000));
     const expires_at = new Date(Date.now() + 10 * 60 * 1000).toISOString();
 
-    const supa = await fetch(`${process.env.SUPABASE_URL}/rest/v1/otp_codes`, {
+    const baseUrl = String(process.env.SUPABASE_URL || '').replace(/\/$/, '');
+    const key = String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+
+    const headers = {
+      apikey: key,
+      'Content-Type': 'application/json',
+      Prefer: 'return=minimal'
+    };
+
+    if (!key.startsWith('sb_')) {
+      headers.Authorization = `Bearer ${key}`;
+    }
+
+    const supa = await fetch(`${baseUrl}/rest/v1/otp_codes`, {
       method: 'POST',
-      headers: {
-        apikey: process.env.SUPABASE_SERVICE_ROLE_KEY,
-        Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}`,
-        'Content-Type': 'application/json',
-        Prefer: 'return=minimal'
-      },
+      headers,
       body: JSON.stringify({ phone: to, code, expires_at })
     });
 
-    if (!supa.ok) throw new Error('Could not save OTP');
+    if (!supa.ok) {
+      const detail = await supa.text();
+      return res.status(500).json({
+        error: 'Could not save OTP: ' + supa.status + ' ' + detail.slice(0, 200)
+      });
+    }
 
     const sms = await fetch('https://api.ng.termii.com/api/sms/send', {
       method: 'POST',
