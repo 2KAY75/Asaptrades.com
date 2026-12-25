@@ -1,68 +1,88 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Buy Data - ASAP Trade</title>
-<style>
-*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#eef2ff;color:#111}
-.wrap{max-width:620px;margin:0 auto;padding:18px 16px 60px}
-.hero{background:#0057ff;color:#fff;border-radius:28px;padding:28px 20px;text-align:center}
-.logo{font-size:42px;font-weight:900;font-style:italic}.trade{letter-spacing:10px;font-weight:bold}
-.card{background:#fff;border-radius:28px;padding:26px 22px;margin-top:18px}
-label{font-weight:bold;display:block;margin:18px 0 8px}
-select,input{width:100%;padding:16px;font-size:18px;border:1px solid #d6dcf5;border-radius:14px;background:#f5f7ff}
-.btn{display:block;width:100%;text-align:center;background:#16c784;color:#fff;font-weight:bold;font-size:19px;padding:18px;border-radius:16px;margin-top:22px;border:0}
-#total{font-size:24px;font-weight:bold;margin-top:18px;color:#0a7a42}
-.links{text-align:center;margin-top:22px;line-height:2}.links a{color:#0057ff;font-weight:bold;text-decoration:none}
-p{line-height:1.55;color:#444}
-</style></head><body><div class="wrap">
-<div class="hero"><div class="logo">ASAP⚡</div><div class="trade">TRADE</div>
-<p style="color:#fff">Buy Cheap Data</p></div>
-<div class="card"><h2>⚡ Buy Data</h2>
-<p>Select network and plan, enter phone number, then pay inside the website.</p>
-<label>Network</label>
-<select id="network" onchange="loadPlans()">
-<option>MTN</option><option>Air&#116;el</option><option>Glo</option><option>9mobile</option>
-</select>
-<label>Data Plan</label>
-<select id="plan" onchange="showTotal()"></select>
-<label>Phone Number</label>
-<input id="phone" type="tel" inputmode="numeric" placeholder="e.g. 09115683624">
-<div id="total"></div>
-<button class="btn" onclick="buyData()">💳 Proceed to Payment</button>
-</div>
-<div class="links"><a href="/airtime.html">📱 Buy Airtime</a><br>
-<a href="/bills.html">💡 Pay Bills</a><br><a href="/wallet.html">👛 My Wallet</a><br>
-<a href="/">🏠 Home</a></div>
-</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-var plans={
-"MTN":[["1GB - 30 Days",350],["2GB - 30 Days",700],["3GB - 30 Days",1050],["5GB - 30 Days",1750],["10GB - 30 Days",3500]],
-"【entity-Airtel¦canonical_name=Airtel】":[["1GB - 30 Days",350],["2GB - 30 Days",700],["3GB - 30 Days",1050],["5GB - 30 Days",1750],["10GB - 30 Days",3500]],
-"Glo":[["1GB - 30 Days",350],["2GB - 30 Days",700],["3GB - 30 Days",1050],["5GB - 30 Days",1750],["10GB - 30 Days",3500]],
-"9mobile":[["1GB - 30 Days",350],["2GB - 30 Days",700],["3GB - 30 Days",1050],["5GB - 30 Days",1750],["10GB - 30 Days",3500]]
-};
-function loadPlans(){
- var n=document.getElementById('network').value;
- var p=document.getElementById('plan');p.innerHTML='';
- plans[n].forEach(function(x){
-  var o=document.createElement('option');
-  o.value=x[1];o.text=x[0]+' - ₦'+x[1].toLocaleString();o.setAttribute('data-name',x[0]);
-  p.appendChild(o);
- });showTotal();
+const asapDb = window.supabase.createClient(
+  "https://eyumwtkgwhunfkhegqsn.supabase.co",
+  "sb_publishable_D9ukAPq_hG3uZaLbj9peVQ_-odtCGO-"
+);
+
+const networkEl = document.getElementById("networkSelect");
+const phoneEl = document.getElementById("phoneInput");
+const planEl = document.getElementById("planSelect");
+const buyBtn = document.getElementById("buyBtn");
+const msgEl = document.getElementById("msg");
+
+function showMsg(text, ok=false){
+  if(msgEl){
+    msgEl.textContent = text;
+    msgEl.style.color = ok ? "green" : "red";
+    msgEl.style.fontWeight = "700";
+  } else alert(text);
 }
-function showTotal(){
- var a=Number(document.getElementById('plan').value||0);
- document.getElementById('total').innerText='Total: ₦'+a.toLocaleString();
+
+async function loadPlans(){
+  const network = networkEl.value.toLowerCase().replace("9mobile","t2mobile");
+  planEl.innerHTML = "<option>Loading plans...</option>";
+  try{
+    const res = await fetch("/api/vtu-plans?network=" + encodeURIComponent(network));
+    const data = await res.json();
+    const plans = data.plans || [];
+    planEl.innerHTML = "";
+    plans.forEach(p=>{
+      const amount = p.amount?.raw ?? p.amount ?? p.price ?? "";
+      const opt = document.createElement("option");
+      opt.value = p.variation_code || p.code || p.id;
+      opt.textContent = `${p.name} - ₦${Number(amount).toLocaleString()}`;
+      planEl.appendChild(opt);
+    });
+    if(!plans.length) planEl.innerHTML = "<option>No plans available</option>";
+  }catch(e){
+    planEl.innerHTML = "<option>Could not load plans</option>";
+  }
 }
-function buyData(){
- var phone=document.getElementById('phone').value.trim();
- if(phone.length<11){alert('Enter correct phone number');return;}
- var n=document.getElementById('network').value;
- var p=document.getElementById('plan');
- var name=p.options[p.selectedIndex].getAttribute('data-name');
- var amount=p.value;
- var item=n+' Data '+name+' for '+phone;
- location.href='/payment.html?item='+encodeURIComponent(item)+'&amount='+amount;
+
+networkEl.addEventListener("change", loadPlans);
+loadPlans();
+
+buyBtn.addEventListener("click", async ()=>{
+  const { data:{ session } } = await asapDb.auth.getSession();
+  if(!session){ location.href = "auth.html"; return; }
+
+  const phone = phoneEl.value.trim();
+  if(!phone){ showMsg("Enter phone number"); return; }
+  if(!planEl.value){ showMsg("Select a data plan"); return; }
+
+  buyBtn.disabled = true;
+  buyBtn.textContent = "Delivering...";
+  showMsg("Processing, do not tap again...", true);
+
+  try{
+    const res = await fetch("/api/vtu-buy", {
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "Authorization":"Bearer " + session.access_token
+      },
+      body: JSON.stringify({
+        type:"data",
+        network: networkEl.value,
+        phone,
+        variation_code: planEl.value
+      })
+    });
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.error || "Purchase failed");
+
+    showMsg(`${data.message}. New wallet balance: ₦${Number(data.balance).toLocaleString()}`, true);
+    alert("✅ " + data.title + "\nReference: " + data.reference);
+  }catch(e){
+    showMsg(e.message);
+    alert("❌ " + e.message);
+  }finally{
+    buyBtn.disabled = false;
+    buyBtn.textContent = "Buy Data";
+  }
+});
+</script>
 }
 loadPlans();
 </script></body></html>
