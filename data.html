@@ -66,6 +66,17 @@ function getSession(){
   try { return JSON.parse(localStorage.getItem("asap_session") || "null"); }
   catch(e){ return null; }
 }
+function showError(text){
+  msg.textContent = text;
+  msg.style.color = "#d32f2f";
+  msg.style.fontWeight = "bold";
+}
+function showSuccess(){
+  msg.textContent = "✅ Delivered Successfully";
+  msg.style.color = "#00a651";
+  msg.style.fontWeight = "bold";
+  msg.style.fontSize = "20px";
+}
 
 async function loadWallet(){
   const session = getSession();
@@ -90,7 +101,7 @@ async function loadWallet(){
     if(profile?.phone) document.getElementById("phone").value = profile.phone;
   }catch(e){
     balanceEl.textContent = "₦0";
-    msg.textContent = e.message;
+    showError(e.message);
   }
 }
 
@@ -107,6 +118,7 @@ function planAmount(p){
 async function loadPlans(){
   const network = networkEl.value;
   planEl.innerHTML = '<option value="">Loading plans...</option>';
+  msg.style.color = "#b26a00";
   msg.textContent = "Loading " + network + " plans...";
   try{
     const res = await fetch("/api/vtu-plans?network=" + encodeURIComponent(network));
@@ -116,7 +128,7 @@ async function loadPlans(){
     plans = data.plans || data.data || data.variations || data.items || (Array.isArray(data) ? data : []);
     if(!Array.isArray(plans) || plans.length === 0){
       planEl.innerHTML = '<option value="">No plans available</option>';
-      msg.textContent = "No plans returned for " + network;
+      showError("No plans returned for " + network);
       return;
     }
 
@@ -131,7 +143,7 @@ async function loadPlans(){
     msg.textContent = "Ready";
   }catch(e){
     planEl.innerHTML = '<option value="">Could not load plans</option>';
-    msg.textContent = e.message;
+    showError(e.message);
   }
 }
 
@@ -143,16 +155,17 @@ buyBtn.addEventListener("click", async () => {
   const phone = document.getElementById("phone").value.trim();
   const selected = plans[Number(planEl.value)];
 
-  if(!session?.user){ msg.textContent = "Login first"; return; }
-  if(!phone || phone.length < 10){ msg.textContent = "Enter correct phone number"; return; }
-  if(!selected){ msg.textContent = "Select a data plan"; return; }
+  if(!session?.user){ showError("Login first"); return; }
+  if(!phone || phone.length < 10){ showError("Enter correct phone number"); return; }
+  if(!selected){ showError("Select a data plan"); return; }
 
   const amount = planAmount(selected);
   const id = planId(selected);
-  if(amount && amount > walletBalance){ msg.textContent = "Insufficient wallet balance"; return; }
+  if(amount && amount > walletBalance){ showError("Insufficient wallet balance"); return; }
   if(!confirm("Buy " + planName(selected) + " for " + phone + "?")) return;
 
   buyBtn.disabled = true;
+  msg.style.color = "#b26a00";
   msg.textContent = "Processing data...";
 
   try{
@@ -183,10 +196,10 @@ buyBtn.addEventListener("click", async () => {
     if(!res.ok || data.success === false){
       throw new Error(data.message || data.error || ("Purchase failed: " + res.status));
     }
-    msg.textContent = data.message || "Data delivered successfully";
+    showSuccess();
     await loadWallet();
   }catch(e){
-    msg.textContent = e.message;
+    showError(e.message);
   }finally{
     buyBtn.disabled = false;
   }
