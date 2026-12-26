@@ -13,7 +13,7 @@ body{margin:0;background:#eef3ff;color:#111;padding:18px}
 .hero .trade{letter-spacing:12px;font-weight:bold;margin-top:4px}
 .hero p{margin:22px 0 0;font-size:20px}
 .card{background:#fff;border-radius:26px;padding:22px;margin-top:18px}
-.hello{font-size:19px;color:#333;word-break:break-word}
+.hello{font-size:19px;color:#333;word-break:break-word;line-height:1.5}
 .balance{background:#071426;color:#fff;border-radius:22px;padding:28px 16px;text-align:center;margin:18px 0}
 .balance small{letter-spacing:4px;color:#b9c9e6;font-weight:bold}
 .balance h2{font-size:54px;margin:12px 0}
@@ -22,8 +22,10 @@ a.btn,button{display:block;text-align:center;text-decoration:none;border:0;borde
 .deposit{background:#16c784}
 .withdraw{background:#075cff}
 .service{background:#12365e}
+.history{background:#5b3df5;grid-column:1/-1}
+.admin{background:#071426;grid-column:1/-1;display:none}
 .logout{background:#d32f2f;width:100%;margin-top:14px}
-#msg{text-align:center;color:#b26a00;margin-top:14px;min-height:22px}
+#msg{text-align:center;color:#b26a00;margin-top:14px;min-height:22px;word-break:break-word}
 </style>
 </head>
 <body>
@@ -45,17 +47,21 @@ a.btn,button{display:block;text-align:center;text-decoration:none;border:0;borde
 <a class="btn withdraw" href="withdraw.html">💸 Withdraw</a>
 <a class="btn service" href="data.html">📶 Buy Data</a>
 <a class="btn service" href="airtime.html">📱 Buy Airtime</a>
+<a class="btn history" href="history.html">🧾 Transaction History</a>
+<a class="btn admin" id="adminBtn" href="admin.html">🛡️ Admin Approvals</a>
 </div>
-<button class="logout" id="logoutBtn">Logout</button>
+<button class="logout" id="logoutBtn" type="button">Logout</button>
 <div id="msg"></div>
 </div>
 </div>
 <script>
 const SUPABASE_URL="https://icpimtzdnljzkdqsbtoh.supabase.co";
 const SUPABASE_KEY="sb_publishable_fneaGdd41a08wqgllM8-Dw_5d0WZ5u9";
+const ADMIN_EMAIL="adminasaptradeng@gmail.com";
 const hello=document.getElementById("hello");
 const balanceEl=document.getElementById("balance");
 const msg=document.getElementById("msg");
+const adminBtn=document.getElementById("adminBtn");
 
 function storedSession(){
 try{return JSON.parse(localStorage.getItem("asap_session")||"null")}
@@ -92,6 +98,9 @@ setTimeout(()=>location.href="auth.html",900);
 return;
 }
 hello.textContent="Hello "+(session.user.email||"Customer");
+if(String(session.user.email||"").toLowerCase()===ADMIN_EMAIL){
+adminBtn.style.display="block";
+}
 try{
 const url=SUPABASE_URL+"/rest/v1/profiles?id=eq."+encodeURIComponent(session.user.id)+"&select=email,phone,balance";
 const res=await fetch(url,{headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token}});
