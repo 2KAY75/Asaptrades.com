@@ -23,190 +23,91 @@ select,input{width:100%;padding:18px;border:1px solid #c9d8f5;border-radius:16px
 </head>
 <body>
 <div class="header">
-  <a href="wallet.html">← Wallet</a>
-  <h1>Buy Data</h1>
-  <p>Instant delivery from your wallet</p>
+<a href="wallet.html">← Wallet</a>
+<h1>Buy Data</h1>
+<p>Instant delivery from your wallet</p>
 </div>
-
 <div class="card">
-  <div class="wallet">Wallet Balance <span id="balance">₦...</span></div>
-
-  <label>Network</label>
-  <select id="network">
-    <option value="AIRTEL" selected>Airtel</option>
-    <option value="MTN">MTN</option>
-    <option value="GLO">Glo</option>
-    <option value="9MOBILE">9mobile</option>
-  </select>
-
-  <label>Phone Number</label>
-  <input id="phone" type="tel" placeholder="08012345678">
-
-  <label>Data Plan</label>
-  <select id="plan">
-    <option value="">Loading plans...</option>
-  </select>
-
-  <button class="buy" id="buyBtn" type="button">Buy Data</button>
-  <div id="msg">Ready</div>
+<div class="wallet">Wallet Balance <span id="balance">₦...</span></div>
+<label>Network</label>
+<select id="network">
+<option value="AIRTEL" selected>&#65;irtel</option>
+<option value="MTN">MTN</option>
+<option value="GLO">Glo</option>
+<option value="9MOBILE">9mobile</option>
+</select>
+<label>Phone Number</label>
+<input id="phone" type="tel" placeholder="08012345678">
+<label>Data Plan</label>
+<select id="plan"><option value="">Loading plans...</option></select>
+<button class="buy" id="buyBtn" type="button">Buy Data</button>
+<div id="msg">Ready</div>
 </div>
-
 <script>
-const SUPABASE_URL = "https://icpimtzdnljzkdqsbtoh.supabase.co";
-const SUPABASE_KEY = "sb_publishable_fneaGdd41a08wqgllM8-Dw_5d0WZ5u9";
-const balanceEl = document.getElementById("balance");
-const msg = document.getElementById("msg");
-const buyBtn = document.getElementById("buyBtn");
-const networkEl = document.getElementById("network");
-const planEl = document.getElementById("plan");
-let walletBalance = 0;
-let plans = [];
-
-function getSession(){
-  try { return JSON.parse(localStorage.getItem("asap_session") || "null"); }
-  catch(e){ return null; }
-}
-function showError(text){
-  msg.textContent = text;
-  msg.style.color = "#d32f2f";
-  msg.style.fontWeight = "bold";
-}
-function showSuccess(){
-  msg.textContent = "✅ Delivered Successfully";
-  msg.style.color = "#00a651";
-  msg.style.fontWeight = "bold";
-  msg.style.fontSize = "20px";
-}
-
+const SUPABASE_URL="https://icpimtzdnljzkdqsbtoh.supabase.co";
+const SUPABASE_KEY="sb_publishable_fneaGdd41a08wqgllM8-Dw_5d0WZ5u9";
+const balanceEl=document.getElementById("balance");
+const msg=document.getElementById("msg");
+const buyBtn=document.getElementById("buyBtn");
+const networkEl=document.getElementById("network");
+const planEl=document.getElementById("plan");
+let walletBalance=0;let plans=[];
+function getSession(){try{return JSON.parse(localStorage.getItem("asap_session")||"null")}catch(e){return null}}
+function showError(t){msg.textContent=t;msg.style.color="#d32f2f";msg.style.fontWeight="bold"}
+function showSuccess(){msg.textContent="✅ Delivered Successfully";msg.style.color="#00a651";msg.style.fontWeight="bold";msg.style.fontSize="20px"}
 async function loadWallet(){
-  const session = getSession();
-  if(!session || !session.access_token || !session.user){
-    msg.textContent = "Login first. Opening login...";
-    setTimeout(()=>location.href="auth.html", 900);
-    return;
-  }
-  try{
-    const url = SUPABASE_URL + "/rest/v1/profiles?id=eq." + encodeURIComponent(session.user.id) + "&select=phone,balance";
-    const res = await fetch(url, {
-      headers: {
-        "apikey": SUPABASE_KEY,
-        "Authorization": "Bearer " + session.access_token
-      }
-    });
-    const rows = await res.json();
-    if(!res.ok) throw new Error(rows.message || "Could not load wallet");
-    const profile = rows && rows[0];
-    walletBalance = Number(profile?.balance || 0);
-    balanceEl.textContent = "₦" + walletBalance.toLocaleString();
-    if(profile?.phone) document.getElementById("phone").value = profile.phone;
-  }catch(e){
-    balanceEl.textContent = "₦0";
-    showError(e.message);
-  }
+const session=getSession();
+if(!session||!session.access_token||!session.user){msg.textContent="Login first. Opening login...";setTimeout(()=>location.href="auth.html",900);return}
+try{
+const url=SUPABASE_URL+"/rest/v1/profiles?id=eq."+encodeURIComponent(session.user.id)+"&select=phone,balance";
+const res=await fetch(url,{headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token}});
+const rows=await res.json();
+if(!res.ok)throw new Error(rows.message||"Could not load wallet");
+const profile=rows&&rows[0];
+walletBalance=Number(profile?.balance||0);
+balanceEl.textContent="₦"+walletBalance.toLocaleString();
+if(profile?.phone)document.getElementById("phone").value=profile.phone;
+}catch(e){balanceEl.textContent="₦0";showError(e.message)}
 }
-
-function planId(p){
-  return p.id || p.plan_id || p.planId || p.code || p.variation_code || p.service_id || p.value || "";
-}
-function planName(p){
-  return p.name || p.plan_name || p.plan || p.title || p.description || p.variation_name || "Data Plan";
-}
-function planAmount(p){
-  return Number(p.amount || p.price || p.cost || p.selling_price || p.variation_amount || 0);
-}
-
+function planId(p){return p.id||p.plan_id||p.planId||p.code||p.variation_code||p.service_id||p.value||""}
+function planName(p){return p.name||p.plan_name||p.plan||p.title||p.description||p.variation_name||"Data Plan"}
+function planAmount(p){return Number(p.amount||p.price||p.cost||p.selling_price||p.variation_amount||0)}
 async function loadPlans(){
-  const network = networkEl.value;
-  planEl.innerHTML = '<option value="">Loading plans...</option>';
-  msg.style.color = "#b26a00";
-  msg.textContent = "Loading " + network + " plans...";
-  try{
-    const res = await fetch("/api/vtu-plans?network=" + encodeURIComponent(network));
-    const data = await res.json().catch(()=>({}));
-    if(!res.ok) throw new Error(data.message || data.error || ("Plans failed: " + res.status));
-
-    plans = data.plans || data.data || data.variations || data.items || (Array.isArray(data) ? data : []);
-    if(!Array.isArray(plans) || plans.length === 0){
-      planEl.innerHTML = '<option value="">No plans available</option>';
-      showError("No plans returned for " + network);
-      return;
-    }
-
-    planEl.innerHTML = "";
-    plans.forEach((p, i) => {
-      const opt = document.createElement("option");
-      opt.value = i;
-      const amt = planAmount(p);
-      opt.textContent = planName(p) + (amt ? " - ₦" + amt.toLocaleString() : "");
-      planEl.appendChild(opt);
-    });
-    msg.textContent = "Ready";
-  }catch(e){
-    planEl.innerHTML = '<option value="">Could not load plans</option>';
-    showError(e.message);
-  }
+const network=networkEl.value.trim();
+planEl.innerHTML='<option value="">Loading plans...</option>';
+msg.style.color="#b26a00";msg.textContent="Loading "+network+" plans...";
+try{
+const res=await fetch("/api/vtu-plans?network="+encodeURIComponent(network));
+const data=await res.json().catch(()=>({}));
+if(!res.ok)throw new Error(data.message||data.error||("Plans failed: "+res.status));
+plans=data.plans||data.data||data.variations||data.items||(Array.isArray(data)?data:[STRIPPED]
+if(!Array.isArray(plans)||plans.length===0){planEl.innerHTML='<option value="">No plans available</option>';showError("No plans returned for "+network);return}
+planEl.innerHTML="";
+plans.forEach((p,i)=>{const opt=document.createElement("option");opt.value=i;const amt=planAmount(p);opt.textContent=planName(p)+(amt?" - ₦"+amt.toLocaleString():"");planEl.appendChild(opt)});
+msg.textContent="Ready";
+}catch(e){planEl.innerHTML='<option value="">Could not load plans</option>';showError(e.message)}
 }
-
-networkEl.addEventListener("change", loadPlans);
-
-buyBtn.addEventListener("click", async () => {
-  const session = getSession();
-  const network = networkEl.value;
-  const phone = document.getElementById("phone").value.trim();
-  const selected = plans[Number(planEl.value)];
-
-  if(!session?.user){ showError("Login first"); return; }
-  if(!phone || phone.length < 10){ showError("Enter correct phone number"); return; }
-  if(!selected){ showError("Select a data plan"); return; }
-
-  const amount = planAmount(selected);
-  const id = planId(selected);
-  if(amount && amount > walletBalance){ showError("Insufficient wallet balance"); return; }
-  if(!confirm("Buy " + planName(selected) + " for " + phone + "?")) return;
-
-  buyBtn.disabled = true;
-  msg.style.color = "#b26a00";
-  msg.textContent = "Processing data...";
-
-  try{
-    const res = await fetch("/api/vtu-buy", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + session.access_token
-      },
-      body: JSON.stringify({
-        type: "data",
-        service: "data",
-        network: network,
-        phone: phone,
-        phone_number: phone,
-        amount: amount,
-        plan_id: id,
-        planId: id,
-        variation_code: id,
-        code: id,
-        plan_name: planName(selected),
-        user_id: session.user.id,
-        email: session.user.email,
-        access_token: session.access_token
-      })
-    });
-    const data = await res.json().catch(()=>({}));
-    if(!res.ok || data.success === false){
-      throw new Error(data.message || data.error || ("Purchase failed: " + res.status));
-    }
-    showSuccess();
-    await loadWallet();
-  }catch(e){
-    showError(e.message);
-  }finally{
-    buyBtn.disabled = false;
-  }
+networkEl.addEventListener("change",loadPlans);
+buyBtn.addEventListener("click",async()=>{
+const session=getSession();
+const network=networkEl.value.trim();
+const phone=document.getElementById("phone").value.trim();
+const selected=plans[Number(planEl.value)];
+if(!session?.user){showError("Login first");return}
+if(!phone||phone.length<10){showError("Enter correct phone number");return}
+if(!selected){showError("Select a data plan");return}
+const amount=planAmount(selected);const id=planId(selected);
+if(amount&&amount>walletBalance){showError("Insufficient wallet balance");return}
+if(!confirm("Buy "+planName(selected)+" for "+phone+"?"))return;
+buyBtn.disabled=true;msg.style.color="#b26a00";msg.textContent="Processing data...";
+try{
+const res=await fetch("/api/vtu-buy",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({type:"data",service:"data",network:network,phone:phone,phone_number:phone,amount:amount,plan_id:id,planId:id,variation_code:id,code:id,plan_name:planName(selected),user_id:session.user.id,email:session.user.email,access_token:session.access_token})});
+const data=await res.json().catch(()=>({}));
+if(!res.ok||data.success===false)throw new Error(data.message||data.error||("Purchase failed: "+res.status));
+showSuccess();await loadWallet();
+}catch(e){showError(e.message)}finally{buyBtn.disabled=false}
 });
-
-loadWallet();
-loadPlans();
+loadWallet();loadPlans();
 </script>
 </body>
 </html>
