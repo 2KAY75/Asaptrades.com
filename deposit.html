@@ -39,17 +39,14 @@ input{width:100%;padding:17px;border:1px solid #c9d8f5;border-radius:15px;backgr
 <div class="trade">TRADE</div>
 <p>Deposit to Wallet</p>
 </div>
-
 <div class="card">
 <div class="wallet">
 <div>WALLET BALANCE</div>
 <h2 id="balance">₦...</h2>
 <div id="email">Loading...</div>
 </div>
-
 <h2>Fund Your Wallet</h2>
 <p>Select deposit method, transfer, enter amount, then tap I Have Deposited. Wallet credited after confirmation.</p>
-
 <label>Deposit Method</label>
 <div class="methods">
 <button type="button" class="method active" data-method="bank">🏦 Bank Transfer</button>
@@ -57,60 +54,50 @@ input{width:100%;padding:17px;border:1px solid #c9d8f5;border-radius:15px;backgr
 <button type="button" class="method" data-method="palmpay">🟣 Palm&#80;ay</button>
 <button type="button" class="method" disabled>💳 Card / USSD<br><small>Coming Soon</small></button>
 </div>
-
 <div class="box">
 <small id="bankLabel">BANK NAME</small>
 <b id="bank">M&#79;NIEPOINT MFB</b>
 <button class="copy" type="button" onclick="copyText('bank')">Copy</button>
 </div>
-
 <div class="box">
 <small>ACCOUNT NUMBER</small>
 <b id="acct">9115683624</b>
 <button class="copy" type="button" onclick="copyText('acct')">Copy Account Number</button>
 </div>
-
 <div class="box">
 <small>ACCOUNT NAME</small>
 <b id="acctName">AUSTINE KULETIMI</b>
 <button class="copy" type="button" onclick="copyText('acctName')">Copy Account Name</button>
 </div>
-
 <label>Deposit Amount (₦)</label>
 <input id="amount" type="number" placeholder="e.g. 5000" min="500">
-
 <label>Sender Name</label>
 <input id="sender" type="text" placeholder="Name used for transfer">
-
 <button class="submit" id="submitBtn" type="button">✅ I Have Deposited</button>
 <div id="msg">Ready</div>
-
 <p><b>Important:</b> Confirm account name shows AUSTINE KULETIMI before sending. Minimum deposit ₦500.</p>
 </div>
-
 <div class="links">
 <a href="wallet.html">👛 My Wallet</a><br>
 <a href="withdraw.html">💸 Withdraw</a><br>
 <a href="index.html">🏠 Home</a>
 </div>
 </div>
-
 <script>
 const SUPABASE_URL="https://icpimtzdnljzkdqsbtoh.supabase.co";
 const SUPABASE_KEY="sb_publishable_fneaGdd41a08wqgllM8-Dw_5d0WZ5u9";
 const msg=document.getElementById("msg");
 const submitBtn=document.getElementById("submitBtn");
 let selectedMethod="bank";
-
 const methods={
 bank:{label:"BANK NAME",name:"MONIE"+"POINT MFB",acct:"9115683624"},
 opay:{label:"WALLET",name:"O"+"Pay",acct:"09115683624"},
 palmpay:{label:"WALLET",name:"Palm"+"Pay",acct:"09115683624"}
 };
 
-document.querySelectorAll(".method[data-method]").forEach(btn=>{
-btn.addEventListener("click",()=>{
-document.querySelectorAll(".method").forEach(b=>b.classList.remove("active"));
+document.querySelectorAll(".method[data-method]").forEach(function(btn){
+btn.addEventListener("click",function(){
+document.querySelectorAll(".method").forEach(function(b){b.classList.remove("active")});
 btn.classList.add("active");
 selectedMethod=btn.dataset.method;
 const m=methods[selectedMethod];
@@ -122,9 +109,29 @@ msg.textContent="Selected: "+m.name;
 });
 });
 
-function getSession(){
+function storedSession(){
 try{return JSON.parse(localStorage.getItem("asap_session")||"null")}
 catch(e){return null}
+}
+async function getSession(){
+let session=storedSession();
+if(!session)return null;
+const expiresAt=Number(session.expires_at||0)*1000;
+if(expiresAt && expiresAt>Date.now()+60000)return session;
+if(!session.refresh_token)return session;
+try{
+const res=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=refresh_token",{
+method:"POST",
+headers:{"apikey":SUPABASE_KEY,"Content-Type":"application/json"},
+body:JSON.stringify({refresh_token:session.refresh_token})
+});
+const data=await res.json().catch(()=>({}));
+if(res.ok && data.access_token){
+localStorage.setItem("asap_session",JSON.stringify(data));
+return data;
+}
+}catch(e){}
+return session;
 }
 function showError(t){msg.textContent=t;msg.style.color="#d32f2f";msg.style.fontWeight="bold"}
 function showSuccess(t){msg.textContent=t;msg.style.color="#00a651";msg.style.fontWeight="bold"}
@@ -138,7 +145,7 @@ showSuccess("Copied: "+text);
 }
 
 async function loadWallet(){
-const session=getSession();
+const session=await getSession();
 if(!session||!session.access_token||!session.user){
 msg.textContent="Login first. Opening login...";
 setTimeout(()=>location.href="auth.html",900);
@@ -158,23 +165,19 @@ showError(e.message);
 }
 }
 
-submitBtn.addEventListener("click",async()=>{
-const session=getSession();
+submitBtn.addEventListener("click",async function(){
+const session=await getSession();
 const amount=Number(document.getElementById("amount").value);
 const sender=document.getElementById("sender").value.trim();
 const m=methods[selectedMethod];
-
-if(!session?.user){showError("Login first");return}
+if(!session||!session.user){showError("Login first");return}
 if(!amount||amount<500){showError("Minimum deposit is ₦500");return}
 if(!sender){showError("Enter sender name used for transfer");return}
 if(!confirm("Submit ₦"+amount.toLocaleString()+" "+m.name+" deposit for confirmation?"))return;
-
 submitBtn.disabled=true;
 msg.style.color="#b26a00";
 msg.textContent="Submitting deposit...";
-
 const reference="DEP-"+Date.now();
-
 try{
 const res=await fetch(SUPABASE_URL+"/rest/v1/orders",{
 method:"POST",
@@ -203,7 +206,6 @@ account_name:"AUSTINE KULETIMI"
 });
 const data=await res.json().catch(()=>({}));
 if(!res.ok)throw new Error(data.message||data.details||data.hint||("Submit failed: "+res.status));
-
 showSuccess("✅ Deposit submitted. Reference: "+reference+". Wallet will be credited after confirmation.");
 document.getElementById("amount").value="";
 document.getElementById("sender").value="";
