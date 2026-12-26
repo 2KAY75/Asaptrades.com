@@ -3,229 +3,143 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Login / Sign Up - ASAP Trade</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<title>Login - ASAP Trade</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#07122e;color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-.card{width:100%;max-width:430px;background:#0d1d42;border:1px solid #1e3a7a;border-radius:20px;padding:28px}
-.logo{text-align:center;font-size:32px;font-weight:900;color:#00e676}
-.sub{text-align:center;color:#b9c6e8;margin:6px 0 24px}
-.tabs{display:flex;gap:10px;margin-bottom:20px}
-.tabs button{flex:1;padding:12px;border:0;border-radius:12px;background:#16295c;color:#fff;font-weight:bold}
-.tabs button.active{background:#00c853}
-label{display:block;margin:14px 0 6px;color:#dbe6ff;font-size:14px}
-input{width:100%;padding:14px;border-radius:12px;border:1px solid #2b4a8f;background:#081737;color:#fff;font-size:16px}
-.btn{width:100%;padding:15px;margin-top:20px;border:0;border-radius:12px;background:#00c853;color:#fff;font-size:16px;font-weight:bold}
-.btn:disabled{opacity:.6}
-.msg{margin-top:16px;padding:12px;border-radius:12px;display:none;line-height:1.5}
-.ok{background:#073d22;color:#8dffb8}
-.err{background:#4a1010;color:#ffb3b3}
-.hidden{display:none}
-a{color:#00e676;text-decoration:none}
-.home{display:block;text-align:center;margin-top:18px}
+body{margin:0;background:#071633;color:#fff;padding:18px}
+.card{max-width:560px;margin:20px auto;background:#0b214d;border:1px solid #173a7a;border-radius:26px;padding:26px}
+h1{color:#00e676;text-align:center;margin:5px 0}
+.sub{text-align:center;color:#c7d6f5;line-height:1.5}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0}
+.tabs button{padding:14px;border:0;border-radius:14px;font-weight:800;background:#122c63;color:#fff}
+.tabs button.active{background:#00a651}
+label{font-weight:700;display:block;margin:16px 0 7px}
+input{width:100%;padding:16px;border-radius:14px;border:1px solid #2b4c8f;background:#071633;color:#fff;font-size:16px}
+#mainBtn{width:100%;margin-top:22px;padding:17px;border:0;border-radius:16px;background:#00a651;color:#fff;font-size:17px;font-weight:800}
+#mainBtn:disabled{opacity:.6}
+#msg{font-weight:700;line-height:1.5;min-height:24px}
+.note{background:#10295c;padding:14px;border-radius:14px;color:#c7d6f5;line-height:1.5}
+a{color:#35a7ff;font-weight:700;text-decoration:none}
+.center{text-align:center;margin-top:16px}
 </style>
 </head>
 <body>
 <div class="card">
-  <div class="logo">ASAP TRADE</div>
-  <div class="sub">Trade inside the website. No WhatsApp redirect.</div>
+<h1>ASAP TRADE</h1>
+<p class="sub">Trade inside the website. No WhatsApp redirect.</p>
 
-  <div id="authBox">
-    <div class="tabs">
-      <button id="loginTab" class="active" onclick="showTab('login')">Login</button>
-      <button id="signupTab" onclick="showTab('signup')">Sign Up</button>
-    </div>
-
-    <label>Email</label>
-    <input id="email" type="email" placeholder="you@example.com" autocomplete="email">
-
-    <label>Password</label>
-    <input id="password" type="password" placeholder="Enter password" autocomplete="current-password">
-
-    <div id="phoneWrap" class="hidden">
-      <label>Phone Number</label>
-      <input id="phone" type="tel" placeholder="09115683624" autocomplete="tel">
-    </div>
-
-    <button id="authBtn" class="btn" onclick="handleAuth()">Login</button>
-  </div>
-
-  <div id="otpBox" class="hidden">
-    <h3>Verify Phone Number</h3>
-    <p style="color:#b9c6e8;line-height:1.6">Enter your Nigerian phone number. We will send a 6-digit SMS code from <b>Asaptrade</b>.</p>
-
-    <label>Phone Number</label>
-    <input id="otpPhone" type="tel" placeholder="09115683624">
-
-    <button id="sendOtpBtn" class="btn" onclick="sendOtp()">Send OTP Code</button>
-
-    <div id="codeWrap" class="hidden">
-      <label>Enter 6-Digit Code</label>
-      <input id="otpCode" type="number" inputmode="numeric" placeholder="123456">
-      <button id="verifyBtn" class="btn" onclick="verifyOtp()">Verify & Open Wallet</button>
-    </div>
-  </div>
-
-  <div id="msg" class="msg"></div>
-  <a class="home" href="index.html">← Back to Home</a>
+<div class="tabs">
+<button id="loginTab" class="active" type="button">Login</button>
+<button id="signupTab" type="button">Sign Up</button>
 </div>
 
+<label>Email</label>
+<input id="email" type="email" placeholder="you@example.com" autocomplete="email">
+
+<label>Password</label>
+<input id="password" type="password" placeholder="Your password" autocomplete="current-password">
+
+<p id="msg"></p>
+<button id="mainBtn" type="button">Login</button>
+
+<p class="note">Phone verification is temporarily off while SMS Sender ID approval is pending. Email login is working.</p>
+<p class="center"><a href="index.html">← Back Home</a></p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL = 'https://eyumwtkgwhunfkhegqsn.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_D9ukAPq_hG3uZaLbj9peVQ_-odtCGO-';
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.supabase.createClient(
+"https://eyumwtkgwhunfkhegqsn.supabase.co",
+"sb_publishable_D9ukAPq_hG3uZaLbj9peVQ_-odtCGO-"
+);
 
-let mode = 'login';
-let currentUser = null;
+let mode = "login";
+const msg = document.getElementById("msg");
+const btn = document.getElementById("mainBtn");
+const loginTab = document.getElementById("loginTab");
+const signupTab = document.getElementById("signupTab");
 
-function showMsg(text, ok=false){
-  const m = document.getElementById('msg');
-  m.textContent = text;
-  m.className = 'msg ' + (ok ? 'ok' : 'err');
-  m.style.display = 'block';
+function setMode(newMode){
+mode = newMode;
+loginTab.classList.toggle("active", mode === "login");
+signupTab.classList.toggle("active", mode === "signup");
+btn.textContent = mode === "login" ? "Login" : "Create Account";
+msg.textContent = "";
+}
+loginTab.onclick = function(){ setMode("login"); };
+signupTab.onclick = function(){ setMode("signup"); };
+
+async function ensureProfile(user){
+if(!user) return;
+await db.from("profiles").upsert(
+{ id:user.id, email:user.email, balance:0 },
+{ onConflict:"id", ignoreDuplicates:true }
+);
 }
 
-function showTab(tab){
-  mode = tab;
-  document.getElementById('loginTab').classList.toggle('active', tab==='login');
-  document.getElementById('signupTab').classList.toggle('active', tab==='signup');
-  document.getElementById('phoneWrap').classList.toggle('hidden', tab==='login');
-  document.getElementById('authBtn').textContent = tab==='login' ? 'Login' : 'Create Account';
-  document.getElementById('msg').style.display = 'none';
+btn.onclick = async function(){
+const email = document.getElementById("email").value.trim().toLowerCase();
+const password = document.getElementById("password").value;
+
+if(!email || !password){
+msg.style.color = "#ff8a80";
+msg.textContent = "Enter email and password.";
+return;
+}
+if(password.length < 6){
+msg.style.color = "#ff8a80";
+msg.textContent = "Password must be at least 6 characters.";
+return;
 }
 
-async function checkPhoneVerified(user){
-  const { data } = await supabaseClient
-    .from('profiles')
-    .select('phone, phone_verified')
-    .eq('id', user.id)
-    .maybeSingle();
+btn.disabled = true;
+btn.textContent = mode === "login" ? "Logging in..." : "Creating account...";
+msg.style.color = "#c7d6f5";
+msg.textContent = "Please wait...";
 
-  if(data && data.phone_verified){
-    window.location.href = 'wallet.html';
-    return;
-  }
-
-  currentUser = user;
-  document.getElementById('authBox').classList.add('hidden');
-  document.getElementById('otpBox').classList.remove('hidden');
-
-  const savedPhone = data?.phone || localStorage.getItem('asap_phone') || '';
-  if(savedPhone) document.getElementById('otpPhone').value = savedPhone;
+try{
+let result;
+if(mode === "login"){
+result = await db.auth.signInWithPassword({ email:email, password:password });
+}else{
+result = await db.auth.signUp({ email:email, password:password });
 }
 
-async function handleAuth(){
-  const email = document.getElementById('email').value.trim();
-  const password = document.getElementById('password').value;
-  const phone = document.getElementById('phone').value.trim();
-  const btn = document.getElementById('authBtn');
+if(result.error) throw result.error;
 
-  if(!email || !password) return showMsg('Enter email and password.');
-  if(mode==='signup' && !phone) return showMsg('Enter your phone number.');
+const user = result.data.user;
+const session = result.data.session;
 
-  btn.disabled = true;
-  btn.textContent = 'Please wait...';
-
-  try{
-    if(mode==='signup'){
-      localStorage.setItem('asap_phone', phone);
-      const { data, error } = await supabaseClient.auth.signUp({
-        email,
-        password,
-        options:{ emailRedirectTo:'https://asaptrades.com.ng/auth.html' }
-      });
-      if(error) throw error;
-
-      if(data.user){
-        await supabaseClient.from('profiles').upsert({
-          id:data.user.id,
-          email,
-          phone,
-          phone_verified:false
-        });
-      }
-
-      showMsg('Account created. Check your email and click the confirmation link, then come back and Login.', true);
-      showTab('login');
-    }else{
-      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if(error) throw error;
-      showMsg('Login successful. Checking phone verification...', true);
-      await checkPhoneVerified(data.user);
-    }
-  }catch(e){
-    showMsg(e.message || 'Something went wrong.');
-  }finally{
-    btn.disabled = false;
-    btn.textContent = mode==='login' ? 'Login' : 'Create Account';
-  }
+if(user && session){
+await ensureProfile(user);
+msg.style.color = "#69f0ae";
+msg.textContent = "✅ Success. Opening wallet...";
+setTimeout(function(){ location.href = "wallet.html"; }, 700);
+return;
 }
 
-async function sendOtp(){
-  const phone = document.getElementById('otpPhone').value.trim();
-  const btn = document.getElementById('sendOtpBtn');
-  if(!phone) return showMsg('Enter your phone number.');
-
-  btn.disabled = true;
-  btn.textContent = 'Sending...';
-
-  try{
-    const r = await fetch('/api/send-otp', {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({ phone })
-    });
-    const data = await r.json().catch(()=>({}));
-    if(!r.ok) throw new Error(data.error || 'Could not send OTP');
-
-    localStorage.setItem('asap_phone', phone);
-    document.getElementById('codeWrap').classList.remove('hidden');
-    showMsg('OTP sent by SMS. Enter the 6-digit code.', true);
-  }catch(e){
-    showMsg(e.message);
-  }finally{
-    btn.disabled = false;
-    btn.textContent = 'Send OTP Code';
-  }
+msg.style.color = "#69f0ae";
+msg.textContent = "✅ Account created. Check your email to confirm, then login.";
+setMode("login");
+}catch(e){
+msg.style.color = "#ff8a80";
+msg.textContent = "❌ " + e.message;
 }
 
-async function verifyOtp(){
-  const phone = document.getElementById('otpPhone').value.trim();
-  const code = document.getElementById('otpCode').value.trim();
-  const btn = document.getElementById('verifyBtn');
+btn.disabled = false;
+btn.textContent = mode === "login" ? "Login" : "Create Account";
+};
 
-  if(!code) return showMsg('Enter the OTP code.');
-
-  btn.disabled = true;
-  btn.textContent = 'Verifying...';
-
-  try{
-    const r = await fetch('/api/verify-otp', {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({ phone, code, user_id: currentUser?.id })
-    });
-    const data = await r.json().catch(()=>({}));
-    if(!r.ok) throw new Error(data.error || 'Invalid code');
-
-    showMsg('Phone verified. Opening wallet...', true);
-    setTimeout(()=> window.location.href='wallet.html', 800);
-  }catch(e){
-    showMsg(e.message);
-  }finally{
-    btn.disabled = false;
-    btn.textContent = 'Verify & Open Wallet';
-  }
+db.auth.getSession().then(async function(result){
+const session = result.data.session;
+if(session && session.user){
+await ensureProfile(session.user);
+msg.style.color = "#69f0ae";
+msg.textContent = "✅ Already logged in as " + session.user.email;
+btn.textContent = "Open My Wallet";
+btn.onclick = function(){ location.href = "wallet.html"; };
 }
-
-supabaseClient.auth.getSession().then(async ({data})=>{
-  if(data.session?.user){
-    await checkPhoneVerified(data.session.user);
-  }
 });
 </script>
 </body>
 </html>
-}
-</script></body></html>
