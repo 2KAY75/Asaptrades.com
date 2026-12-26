@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - ASAP Trade</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#eef3ff;color:#111;padding:18px}
+.wrap{max-width:680px;margin:auto}
+.hero{background:#071426;color:#fff;border-radius:26px;padding:30px 18px;text-align:center}
+.hero h1{margin:0;font-size:40px;font-style:italic}
+.hero .trade{letter-spacing:12px;font-weight:bold}
+.hero p{font-size:20px}
+.card{background:#fff;border-radius:26px;padding:22px;margin-top:18px}
+.filters{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.filters button{padding:14px 4px;border:0;border-radius:14px;background:#edf3ff;color:#075cff;font-weight:bold}
+.filters button.active{background:#075cff;color:#fff}
+.item{border:1px solid #d7e5ff;border-radius:18px;padding:17px;margin:12px 0;background:#f7faff}
+.top{display:flex;justify-content:space-between;gap:12px}
+.title{font-size:20px;font-weight:bold;text-transform:capitalize}
+.amount{font-size:22px;font-weight:bold;color:#075cff;white-space:nowrap}
+.meta{color:#444;line-height:1.6;margin-top:8px;word-break:break-word}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
+.approve,.reject{padding:16px;border:0;border-radius:14px;color:#fff;font-weight:bold;font-size:17px}
+.approve{background:#00a651}
+.reject{background:#d32f2f}
+.approve:disabled,.reject:disabled{opacity:.55}
+#msg{text-align:center;color:#b26a00;min-height:24px;margin:14px 0;word-break:break-word}
+.refresh{width:100%;padding:17px;border:0;border-radius:16px;background:#075cff;color:#fff;font-size:18px;font-weight:bold}
+.empty{text-align:center;color:#666;padding:28px 10px;font-size:18px}
+.links{text-align:center;margin-top:20px;line-height:2}
+.links a{color:#075cff;font-weight:bold;text-decoration:none;font-size:19px}
+.warn{background:#fff3cd;border-radius:16px;padding:16px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hero">
+<h1>ASAP⚡</h1>
+<div class="trade">TRADE</div>
+<p>Admin Approvals</p>
+</div>
+<div class="card">
+<div class="warn"><b>Admin only.</b> Confirm you received the bank transfer before approving a deposit. Send bank payment yourself before approving a withdrawal.</div>
+<div class="filters">
+<button type="button" class="active" data-filter="pending">Pending</button>
+<button type="button" data-filter="deposit">Deposits</button>
+<button type="button" data-filter="withdrawal">Withdrawals</button>
+</div>
+<div id="msg">Loading admin...</div>
+<div id="list"></div>
+<button class="refresh" id="refreshBtn" type="button">↻ Refresh</button>
+</div>
+<div class="links">
+<a href="wallet.html">👛 Wallet</a> • <a href="history.html">🧾 History</a><br>
+<a href="index.html">🏠 Home</a>
+</div>
+</div>
+<script>
+const SUPABASE_URL="https://icpimtzdnljzkdqsbtoh.supabase.co";
+const SUPABASE_KEY="sb_publishable_fneaGdd41a08wqgllM8-Dw_5d0WZ5u9";
+const ADMIN_EMAIL="adminasaptradeng@gmail.com";
+const msg=document.getElementById("msg");
+const list=document.getElementById("list");
+let orders=[];
+let filter="pending";
+
+function storedSession(){
+try{return JSON.parse(localStorage.getItem("asap_session")||"null")}
+catch(e){return null}
+}
+async function getSession(){
+let session=storedSession();
+if(!session)return null;
+const expiresAt=Number(session.expires_at||0)*1000;
+if(expiresAt && expiresAt>Date.now()+60000)return session;
+if(!session.refresh_token)return session;
+try{
+const res=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=refresh_token",{
+method:"POST",
+headers:{"apikey":SUPABASE_KEY,"Content-Type":"application/json"},
+body:JSON.stringify({refresh_token:session.refresh_token})
+});
+const data=await res.json().catch(()=>({}));
+if(res.ok && data.access_token){
+localStorage.setItem("asap_session",JSON.stringify(data));
+return data;
+}
+}catch(e){}
+return session;
+}
+function esc(v){
+return String(v??"").replace(/[&<>"']/g,function(c){
+return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+});
+}
+function detailLines(o){
+const d=o.details||{};
+const lines=[];
+if(d.email)lines.push("Email: "+d.email);
+if(d.phone)lines.push("Phone: "+d.phone);
+if(d.method_name)lines.push("Method: "+d.method_name);
+if(d.sender_name)lines.push("Sender: "+d.sender_name);
+if(d.bank)lines.push("Bank: "+d.bank);
+if(d.account_number)lines.push("Account: "+d.account_number);
+if(d.account_name)lines.push("Name: "+d.account_name);
+return lines;
+}
+function render(){
+let rows=orders.slice();
+if(filter==="pending"){
+rows=rows.filter(function(o){
+return String(o.status||"").toLowerCase()==="pending" &&
+["deposit","withdrawal"].includes(String(o.type||"").toLowerCase());
+});
+}else{
+rows=rows.filter(function(o){return String(o.type||"").toLowerCase()===filter});
+}
+if(rows.length===0){
+list.innerHTML='<div class="empty">No orders here.</div>';
+msg.textContent="";
+return;
+}
+list.innerHTML=rows.map(function(o){
+const pending=String(o.status||"").toLowerCase()==="pending";
+const date=o.created_at?new Date(o.created_at).toLocaleString("en-NG"):"";
+const lines=detailLines(o).map(function(x){return '<div class="meta">'+esc(x)+'</div>'}).join("");
+return '<div class="item">'
++'<div class="top"><div class="title">'+(o.type==="deposit"?"🏦 Deposit":"💸 Withdrawal")+'</div>'
++'<div class="amount">₦'+Number(o.amount||0).toLocaleString()+'</div></div>'
++'<div class="meta">Status: <b>'+esc(o.status||"pending")+'</b></div>'
++lines
++(o.reference?'<div class="meta">Ref: '+esc(o.reference)+'</div>':"")
++(date?'<div class="meta">'+esc(date)+'</div>':"")
++(pending?'<div class="actions">'
++'<button class="approve" type="button" onclick="approveOrder(\''+o.id+'\',\''+o.type+'\',this)">✅ Approve</button>'
++'<button class="reject" type="button" onclick="rejectOrder(\''+o.id+'\',this)">❌ Reject</button>'
++'</div>':"")
++'</div>';
+}).join("");
+msg.textContent=rows.length+" order"+(rows.length===1?"":"s");
+msg.style.color="#555";
+}
+
+async function rpc(name,orderId){
+const session=await getSession();
+const res=await fetch(SUPABASE_URL+"/rest/v1/rpc/"+name,{
+method:"POST",
+headers:{
+"apikey":SUPABASE_KEY,
+"Authorization":"Bearer "+session.access_token,
+"Content-Type":"application/json"
+},
+body:JSON.stringify({p_order_id:orderId})
+});
+const data=await res.json().catch(()=>null);
+if(!res.ok)throw new Error((data&&(data.message||data.details||data.hint))||("Failed: "+res.status));
+return data;
+}
+async function approveOrder(id,type,btn){
+const action=type==="deposit"?"credit this user wallet":"debit this user wallet";
+if(!confirm("Approve and "+action+"?"))return;
+btn.disabled=true;
+msg.style.color="#b26a00";
+msg.textContent="Approving...";
+try{
+const result=await rpc(type==="deposit"?"approve_deposit":"approve_withdrawal",id);
+msg.textContent="✅ "+result;
+msg.style.color="#00a651";
+await loadOrders();
+}catch(e){
+msg.textContent=e.message;
+msg.style.color="#d32f2f";
+btn.disabled=false;
+}
+}
+async function rejectOrder(id,btn){
+if(!confirm("Reject this pending order?"))return;
+btn.disabled=true;
+msg.style.color="#b26a00";
+msg.textContent="Rejecting...";
+try{
+const result=await rpc("reject_order",id);
+msg.textContent="✅ "+result;
+msg.style.color="#00a651";
+await loadOrders();
+}catch(e){
+msg.textContent=e.message;
+msg.style.color="#d32f2f";
+btn.disabled=false;
+}
+}
+
+async function loadOrders(){
+const session=await getSession();
+if(!session||!session.access_token||!session.user){
+msg.textContent="Login first. Opening login...";
+setTimeout(()=>location.href="auth.html",900);
+return;
+}
+if(String(session.user.email||"").toLowerCase()!==ADMIN_EMAIL){
+list.innerHTML='<div class="empty">⛔ Admin only</div>';
+msg.textContent="This account is not admin.";
+msg.style.color="#d32f2f";
+return;
+}
+msg.style.color="#b26a00";
+msg.textContent="Loading orders...";
+try{
+const url=SUPABASE_URL+"/rest/v1/orders?select=*&type=in.(deposit,withdrawal)&order=created_at.desc&limit=100";
+const res=await fetch(url,{headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token}});
+const rows=await res.json().catch(()=>[]);
+if(!res.ok)throw new Error(rows.message||rows.details||"Could not load orders");
+orders=Array.isArray(rows)?rows:[];
+render();
+}catch(e){
+msg.textContent=e.message;
+msg.style.color="#d32f2f";
+}
+}
+
+document.querySelectorAll(".filters button").forEach(function(btn){
+btn.addEventListener("click",function(){
+document.querySelectorAll(".filters button").forEach(function(b){b.classList.remove("active")});
+btn.classList.add("active");
+filter=btn.dataset.filter;
+render();
+});
+});
+document.getElementById("refreshBtn").addEventListener("click",loadOrders);
+loadOrders();
+</script>
+</body>
+</html>
