@@ -19,23 +19,43 @@ export default async function handler(req, res) {
 
     const category = String(req.query.category || "").trim().toLowerCase();
     const provider = String(req.query.provider || "").trim().toLowerCase();
+    const serviceType = String(req.query.service_type || "").trim().toLowerCase();
 
     let path = "";
 
     if (category === "cable") {
       if (!["dstv", "gotv", "startimes"].includes(provider)) {
-        return res.status(400).json({ success: false, message: "Select DStv, GOtv, or StarTimes" });
+        return res.status(400).json({
+          success: false,
+          message: "Select DStv, GOtv, or StarTimes"
+        });
       }
+
       path = "/bills/cable-packages?provider=" + encodeURIComponent(provider);
     } else if (category === "exam" || category === "education") {
       if (!["waec", "jamb"].includes(provider)) {
-        return res.status(400).json({ success: false, message: "Select WAEC or JAMB" });
+        return res.status(400).json({
+          success: false,
+          message: "Select WAEC or JAMB"
+        });
       }
-      path = "/bills/education-plans?provider=" + encodeURIComponent(provider);
+
+      const type =
+        serviceType ||
+        (provider === "waec" ? "result_checker" : "jamb");
+
+      path =
+        "/bills/education-plans?provider=" +
+        encodeURIComponent(provider) +
+        "&service_type=" +
+        encodeURIComponent(type);
     } else if (category === "electricity") {
       path = "/bills/catalog?type=electricity";
     } else {
-      return res.status(400).json({ success: false, message: "Unknown bill category" });
+      return res.status(400).json({
+        success: false,
+        message: "Unknown bill category"
+      });
     }
 
     const vtuRes = await fetch("https://api.vtu.ng/v1" + path, {
@@ -48,11 +68,14 @@ export default async function handler(req, res) {
     const data = await vtuRes.json().catch(() => ({}));
 
     if (!vtuRes.ok) {
-      const message =
-        data?.error?.message ||
-        data?.message ||
-        "VTU.ng could not load packages";
-      return res.status(vtuRes.status).json({ success: false, message });
+      return res.status(vtuRes.status).json({
+        success: false,
+        code: data?.error?.code || "",
+        message:
+          data?.error?.message ||
+          data?.message ||
+          "VTU.ng could not load packages"
+      });
     }
 
     const rawPlans =
@@ -64,12 +87,15 @@ export default async function handler(req, res) {
       [];
 
     const plans = Array.isArray(rawPlans)
-      ? rawPlans.map((plan) => ({
-          id: plan.variation_code || plan.code || plan.id || "",
-          variation_code: plan.variation_code || plan.code || plan.id || "",
-          name: plan.name || plan.plan_name || plan.title || "Package",
-          amount: Number(plan.amount || plan.price || plan.cost || 0)
-        })).filter((plan) => plan.id)
+      ? rawPlans
+          .map((plan) => ({
+            id: plan.variation_code || plan.code || plan.id || "",
+            variation_code:
+              plan.variation_code || plan.code || plan.id || "",
+            name: plan.name || plan.plan_name || plan.title || "Package",
+            amount: Number(plan.amount || plan.price || plan.cost || 0)
+          }))
+          .filter((plan) => plan.id)
       : [];
 
     return res.status(200).json({
