@@ -1,82 +1,116 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My Wallet - ASAP Trade</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASAP Trade Wallet</title>
 <style>
-*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#eef2ff;color:#111}
-.wrap{max-width:620px;margin:0 auto;padding:18px 16px 60px}
-.hero{background:#0057ff;color:#fff;border-radius:28px;padding:28px 20px;text-align:center}
-.logo{font-size:42px;font-weight:900;font-style:italic}.trade{letter-spacing:10px;font-weight:bold}
-.card{background:#fff;border-radius:28px;padding:26px 22px;margin-top:18px}
-.balance{background:#071633;color:#fff;border-radius:22px;padding:24px;text-align:center}
-.balance small{color:#bcd2ff;font-weight:bold;letter-spacing:2px}
-.balance h1{font-size:42px;margin:8px 0}
-.btn{display:block;text-align:center;background:#16c784;color:#fff;text-decoration:none;font-weight:bold;font-size:19px;padding:18px;border-radius:16px;margin-top:14px;border:0;width:100%}
-.blue{background:#0057ff}.dark{background:#071633}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.order{background:#eef2ff;border-radius:16px;padding:16px;margin:12px 0;line-height:1.5}
-.order b{word-break:break-word}.status{color:#b26a00;font-weight:bold}
-p{line-height:1.55;color:#444}
-</style></head><body><div class="wrap">
-<div class="hero"><div class="logo">ASAP⚡</div><div class="trade">TRADE</div>
-<p style="color:#fff">My Wallet</p></div>
-<div class="card">
-<p id="userLine">Loading account...</p>
-<div class="balance"><small>WALLET BALANCE</small>
-<h1 id="balance">₦0</h1><div>Available Balance</div></div>
-<div class="grid">
-<a class="btn" href="/deposit.html">🏦 Deposit</a>
-<a class="btn blue" href="/withdraw.html">💸 Withdraw</a>
-<a class="btn blue" href="/data.html">⚡ Buy Data</a>
-<a class="btn blue" href="/airtime.html">📱 Airtime</a>
-<a class="btn dark" href="/bills.html">💡 Pay Bills</a>
-<a class="btn dark" href="/giftcards.html">🎁 Gift Cards</a>
-<a class="btn" href="/crypto.html">₿ Crypto</a>
-<a class="btn blue" href="/">🏠 Home</a>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#eef3ff;color:#111;padding:18px}
+.wrap{max-width:520px;margin:auto}
+.hero{background:#075cff;color:#fff;border-radius:26px;padding:34px 20px;text-align:center}
+.hero h1{margin:0;font-size:44px;font-style:italic}
+.hero .trade{letter-spacing:12px;font-weight:bold;margin-top:4px}
+.hero p{margin:22px 0 0;font-size:20px}
+.card{background:#fff;border-radius:26px;padding:22px;margin-top:18px}
+.hello{font-size:19px;color:#333;word-break:break-word}
+.balance{background:#071426;color:#fff;border-radius:22px;padding:28px 16px;text-align:center;margin:18px 0}
+.balance small{letter-spacing:4px;color:#b9c9e6;font-weight:bold}
+.balance h2{font-size:54px;margin:12px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+a.btn,button{display:block;text-align:center;text-decoration:none;border:0;border-radius:18px;padding:20px 10px;font-size:19px;font-weight:bold;color:#fff;cursor:pointer}
+.deposit{background:#16c784}
+.withdraw{background:#075cff}
+.service{background:#12365e}
+.logout{background:#d32f2f;width:100%;margin-top:14px}
+#msg{text-align:center;color:#b26a00;margin-top:14px;min-height:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>ASAP⚡</h1>
+    <div class="trade">TRADE</div>
+    <p>My Wallet</p>
+  </div>
+
+  <div class="card">
+    <div class="hello" id="hello">Loading account...</div>
+
+    <div class="balance">
+      <small>WALLET BALANCE</small>
+      <h2 id="balance">₦...</h2>
+      <div>Available Balance</div>
+    </div>
+
+    <div class="grid">
+      <a class="btn deposit" href="deposit.html">🏦 Deposit</a>
+      <a class="btn withdraw" href="withdraw.html">💸 Withdraw</a>
+      <a class="btn service" href="data.html">📶 Buy Data</a>
+      <a class="btn service" href="airtime.html">📱 Buy Airtime</a>
+    </div>
+
+    <button class="logout" id="logoutBtn">Logout</button>
+    <div id="msg"></div>
+  </div>
 </div>
-<button class="btn dark" onclick="logout()">Logout</button>
-</div>
-<div class="card"><h2>Transaction History</h2>
-<div id="history"><p>Loading orders...</p></div>
-</div>
-</div>
+
 <script>
-var SUPABASE_URL='https://eyumwtkgwhunfkhegqsn.supabase.co';
-var SUPABASE_ANON_KEY='sb_publishable_D9ukAPq_hG3uZaLbj9peVQ_-odtCGO-';
-var sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const SUPABASE_URL = "https://icpimtzdnljzkdqsbtoh.supabase.co";
+const SUPABASE_KEY = "sb_publishable_fneaGdd41a08wqgllM8-Dw_5d0WZ5u9";
+const hello = document.getElementById("hello");
+const balanceEl = document.getElementById("balance");
+const msg = document.getElementById("msg");
+
+function getSession(){
+  try { return JSON.parse(localStorage.getItem("asap_session") || "null"); }
+  catch(e){ return null; }
+}
+
 async function loadWallet(){
- var r=await sb.auth.getUser();
- var user=r.data.user;
- if(!user){location.href='/auth.html';return;}
- localStorage.setItem('asap_session',user.email);
- var p=await sb.from('profiles').select('*').eq('id',user.id).single();
- if(p.error||!p.data){
-  await sb.from('profiles').insert({id:user.id,email:user.email,
-   name:(user.user_metadata||{}).name||'',phone:(user.user_metadata||{}).phone||''});
-  p=await sb.from('profiles').select('*').eq('id',user.id).single();
- }
- var profile=p.data||{};
- document.getElementById('userLine').innerText=
-  'Hello '+(profile.name||'Customer')+' • '+(profile.phone||user.email);
- document.getElementById('balance').innerText=
-  '₦'+Number(profile.balance||0).toLocaleString();
- var o=await sb.from('orders').select('*').eq('user_id',user.id)
-  .order('created_at',{ascending:false}).limit(20);
- var box=document.getElementById('history');
- if(o.error||!o.data||!o.data.length){
-  box.innerHTML='<p>No transactions yet. Deposit or place an order to start.</p>';return;
- }
- box.innerHTML=o.data.map(function(x){
-  return '<div class="order"><b>'+x.title+'</b><br>₦'+
-   Number(x.amount||0).toLocaleString()+'<br>Order ID: '+x.id+
-   '<br><span class="status">'+x.status+'</span></div>';
- }).join('');
+  const session = getSession();
+  if(!session || !session.access_token || !session.user){
+    hello.textContent = "Not logged in";
+    balanceEl.textContent = "₦0";
+    msg.textContent = "Opening login...";
+    setTimeout(()=>location.href="auth.html", 900);
+    return;
+  }
+
+  hello.textContent = "Hello " + (session.user.email || "Customer");
+
+  try{
+    const url = SUPABASE_URL + "/rest/v1/profiles?id=eq." + encodeURIComponent(session.user.id) + "&select=email,phone,balance";
+    const res = await fetch(url, {
+      headers: {
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + session.access_token
+      }
+    });
+    const rows = await res.json();
+    if(!res.ok) throw new Error(rows.message || "Could not load wallet");
+    const profile = rows && rows[0];
+    if(!profile){
+      balanceEl.textContent = "₦0";
+      msg.textContent = "Wallet profile not found. Logout and login again.";
+      return;
+    }
+    hello.textContent = "Hello Customer" + (profile.phone ? " • " + profile.phone : "") + " • " + profile.email;
+    balanceEl.textContent = "₦" + Number(profile.balance || 0).toLocaleString();
+    msg.textContent = "";
+  }catch(e){
+    balanceEl.textContent = "₦0";
+    msg.textContent = e.message;
+  }
 }
-async function logout(){
- await sb.auth.signOut();
- localStorage.removeItem('asap_session');
- location.href='/auth.html';
-}
+
+document.getElementById("logoutBtn").addEventListener("click", () => {
+  localStorage.removeItem("asap_session");
+  localStorage.removeItem("supabase.auth.token");
+  location.href = "auth.html";
+});
+
 loadWallet();
-</script></body></html>
+</script>
+</body>
+</html>
