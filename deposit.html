@@ -15,6 +15,10 @@ body{margin:0;background:#eef3ff;color:#111;padding:18px}
 .card{background:#fff;border-radius:26px;padding:22px;margin-top:18px}
 .wallet{background:#071426;color:#fff;border-radius:20px;padding:20px;text-align:center;margin-bottom:18px}
 .wallet h2{margin:8px 0;font-size:42px}
+.methods{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.method{border:2px solid #d7e5ff;background:#f7faff;border-radius:16px;padding:16px 8px;font-weight:bold;font-size:16px}
+.method.active{border-color:#00c853;background:#eafff3;color:#007a3d}
+.method:disabled{opacity:.55}
 .box{background:#edf3ff;border-radius:18px;padding:18px;margin:14px 0}
 .box small{color:#555;font-weight:bold;letter-spacing:1px}
 .box b{display:block;font-size:24px;margin:8px 0;word-break:break-word}
@@ -44,12 +48,20 @@ input{width:100%;padding:17px;border:1px solid #c9d8f5;border-radius:15px;backgr
 </div>
 
 <h2>Fund Your Wallet</h2>
-<p>Transfer to the account below, enter amount, then tap I Have Deposited. Wallet credited after confirmation.</p>
+<p>Select deposit method, transfer, enter amount, then tap I Have Deposited. Wallet credited after confirmation.</p>
+
+<label>Deposit Method</label>
+<div class="methods">
+<button type="button" class="method active" data-method="bank">🏦 Bank Transfer</button>
+<button type="button" class="method" data-method="opay">🟢 O&#80;ay</button>
+<button type="button" class="method" data-method="palmpay">🟣 Palm&#80;ay</button>
+<button type="button" class="method" disabled>💳 Card / USSD<br><small>Coming Soon</small></button>
+</div>
 
 <div class="box">
-<small>BANK NAME</small>
+<small id="bankLabel">BANK NAME</small>
 <b id="bank">M&#79;NIEPOINT MFB</b>
-<button class="copy" type="button" onclick="copyText('bank')">Copy Bank</button>
+<button class="copy" type="button" onclick="copyText('bank')">Copy</button>
 </div>
 
 <div class="box">
@@ -73,7 +85,7 @@ input{width:100%;padding:17px;border:1px solid #c9d8f5;border-radius:15px;backgr
 <button class="submit" id="submitBtn" type="button">✅ I Have Deposited</button>
 <div id="msg">Ready</div>
 
-<p><b>Important:</b> Confirm account name shows AUSTINE KULETIMI. Minimum deposit ₦500.</p>
+<p><b>Important:</b> Confirm account name shows AUSTINE KULETIMI before sending. Minimum deposit ₦500.</p>
 </div>
 
 <div class="links">
@@ -88,6 +100,27 @@ const SUPABASE_URL="https://icpimtzdnljzkdqsbtoh.supabase.co";
 const SUPABASE_KEY="sb_publishable_fneaGdd41a08wqgllM8-Dw_5d0WZ5u9";
 const msg=document.getElementById("msg");
 const submitBtn=document.getElementById("submitBtn");
+let selectedMethod="bank";
+
+const methods={
+bank:{label:"BANK NAME",name:"MONIE"+"POINT MFB",acct:"9115683624"},
+opay:{label:"WALLET",name:"O"+"Pay",acct:"09115683624"},
+palmpay:{label:"WALLET",name:"Palm"+"Pay",acct:"09115683624"}
+};
+
+document.querySelectorAll(".method[data-method]").forEach(btn=>{
+btn.addEventListener("click",()=>{
+document.querySelectorAll(".method").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
+selectedMethod=btn.dataset.method;
+const m=methods[selectedMethod];
+document.getElementById("bankLabel").textContent=m.label;
+document.getElementById("bank").textContent=m.name;
+document.getElementById("acct").textContent=m.acct;
+msg.style.color="#b26a00";
+msg.textContent="Selected: "+m.name;
+});
+});
 
 function getSession(){
 try{return JSON.parse(localStorage.getItem("asap_session")||"null")}
@@ -101,9 +134,7 @@ const text=document.getElementById(id).textContent.trim();
 try{
 await navigator.clipboard.writeText(text);
 showSuccess("Copied: "+text);
-}catch(e){
-msg.textContent=text;
-}
+}catch(e){msg.textContent=text}
 }
 
 async function loadWallet(){
@@ -131,11 +162,12 @@ submitBtn.addEventListener("click",async()=>{
 const session=getSession();
 const amount=Number(document.getElementById("amount").value);
 const sender=document.getElementById("sender").value.trim();
+const m=methods[selectedMethod];
 
 if(!session?.user){showError("Login first");return}
 if(!amount||amount<500){showError("Minimum deposit is ₦500");return}
 if(!sender){showError("Enter sender name used for transfer");return}
-if(!confirm("Submit ₦"+amount.toLocaleString()+" deposit for confirmation?"))return;
+if(!confirm("Submit ₦"+amount.toLocaleString()+" "+m.name+" deposit for confirmation?"))return;
 
 submitBtn.disabled=true;
 msg.style.color="#b26a00";
@@ -159,10 +191,12 @@ amount:amount,
 status:"pending",
 reference:reference,
 details:{
+method:selectedMethod,
+method_name:m.name,
 email:session.user.email,
 sender_name:sender,
-bank:"MONIEPOINT MFB",
-account_number:"9115683624",
+bank:m.name,
+account_number:m.acct,
 account_name:"AUSTINE KULETIMI"
 }
 })
