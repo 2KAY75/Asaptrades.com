@@ -1,88 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buy Data - ASAP Trade</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#eef3ff;color:#111}
+header{background:linear-gradient(135deg,#0b5cff,#35a7ff);color:#fff;padding:22px;text-align:center}
+header a{color:#fff;text-decoration:none;font-weight:700;float:left}
+.card{background:#fff;max-width:560px;margin:22px auto;padding:22px;border-radius:22px;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+label{font-weight:700;display:block;margin:16px 0 7px}
+select,input{width:100%;padding:15px;border:1px solid #d7e0f5;border-radius:14px;font-size:16px;background:#f7f9ff}
+.balance{background:#eef4ff;padding:16px;border-radius:16px;font-weight:700}
+.balance span{color:#0b5cff;font-size:22px}
+#buyBtn{width:100%;margin-top:22px;padding:17px;border:0;border-radius:16px;background:#00a651;color:#fff;font-size:17px;font-weight:800}
+#buyBtn:disabled{opacity:.6}
+#msg{font-weight:700;line-height:1.5}
+.links{text-align:center;margin-top:16px}
+.links a{color:#0b5cff;font-weight:700;text-decoration:none;margin:0 8px}
+</style>
+</head>
+<body>
+
+<header>
+<a href="index.html">← Home</a>
+<h2>Buy Data</h2>
+<p>Instant delivery from your wallet</p>
+</header>
+
+<div class="card">
+<div class="balance">Wallet Balance<br><span id="walletBalance">Loading...</span></div>
+
+<label>Network</label>
+<select id="networkSelect">
+<option value="mtn">MTN</option>
+<option value="airtel">Airtel</option>
+<option value="glo">Glo</option>
+<option value="t2mobile">T2</option>
+</select>
+
+<label>Phone Number</label>
+<input id="phoneInput" type="tel" placeholder="08012345678">
+
+<label>Data Plan</label>
+<select id="planSelect"><option>Loading plans...</option></select>
+
+<p id="msg"></p>
+<button id="buyBtn" type="button">Buy Data from Wallet</button>
+
+<div class="links">
+<a href="wallet.html">My Wallet</a>
+<a href="deposit.html">Fund Wallet</a>
+<a href="airtime.html">Buy Airtime</a>
+</div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const asapDb = window.supabase.createClient(
-  "https://eyumwtkgwhunfkhegqsn.supabase.co",
-  "sb_publishable_D9ukAPq_hG3uZaLbj9peVQ_-odtCGO-"
+"https://eyumwtkgwhunfkhegqsn.supabase.co",
+"sb_publishable_D9ukAPq_hG3uZaLbj9peVQ_-odtCGO-"
 );
 
-const networkEl = document.getElementById("networkSelect");
-const phoneEl = document.getElementById("phoneInput");
-const planEl = document.getElementById("planSelect");
+const msg = document.getElementById("msg");
 const buyBtn = document.getElementById("buyBtn");
-const msgEl = document.getElementById("msg");
+const networkEl = document.getElementById("networkSelect");
+const planEl = document.getElementById("planSelect");
+let session = null;
 
-function showMsg(text, ok=false){
-  if(msgEl){
-    msgEl.textContent = text;
-    msgEl.style.color = ok ? "green" : "red";
-    msgEl.style.fontWeight = "700";
-  } else alert(text);
+function money(v){
+return "₦" + Number(v || 0).toLocaleString();
+}
+
+async function loadWallet(){
+const result = await asapDb.auth.getSession();
+session = result.data.session;
+
+if(!session){
+document.getElementById("walletBalance").textContent = "Login required";
+buyBtn.textContent = "Login to Buy Data";
+return;
+}
+
+const res = await asapDb
+.from("profiles")
+.select("balance")
+.eq("id", session.user.id)
+.single();
+
+document.getElementById("walletBalance").textContent =
+money(res.data ? res.data.balance : 0);
 }
 
 async function loadPlans(){
-  const network = networkEl.value.toLowerCase().replace("9mobile","t2mobile");
-  planEl.innerHTML = "<option>Loading plans...</option>";
-  try{
-    const res = await fetch("/api/vtu-plans?network=" + encodeURIComponent(network));
-    const data = await res.json();
-    const plans = data.plans || [];
-    planEl.innerHTML = "";
-    plans.forEach(p=>{
-      const amount = p.amount?.raw ?? p.amount ?? p.price ?? "";
-      const opt = document.createElement("option");
-      opt.value = p.variation_code || p.code || p.id;
-      opt.textContent = `${p.name} - ₦${Number(amount).toLocaleString()}`;
-      planEl.appendChild(opt);
-    });
-    if(!plans.length) planEl.innerHTML = "<option>No plans available</option>";
-  }catch(e){
-    planEl.innerHTML = "<option>Could not load plans</option>";
-  }
+planEl.innerHTML = "<option>Loading plans...</option>";
+
+try{
+const res = await fetch(
+"/api/vtu-plans?network=" + encodeURIComponent(networkEl.value)
+);
+const data = await res.json();
+let plans = data.plans || [];
+if(!Array.isArray(plans)) plans = Object.values(plans);
+
+plans.sort(function(a,b){
+const av = Number((a.amount && a.amount.raw) || a.amount || a.price || 0);
+const bv = Number((b.amount && b.amount.raw) || b.amount || b.price || 0);
+return av - bv;
+});
+
+planEl.innerHTML = "";
+
+plans.forEach(function(p){
+const amount = (p.amount && p.amount.raw) || p.amount || p.price || 0;
+const opt = document.createElement("option");
+opt.value = p.variation_code || p.code || p.id;
+opt.textContent = p.name + " - " + money(amount);
+planEl.appendChild(opt);
+});
+
+if(!plans.length){
+planEl.innerHTML = "<option value=''>No plans available</option>";
+}
+}catch(e){
+planEl.innerHTML = "<option value=''>Could not load plans</option>";
+}
 }
 
 networkEl.addEventListener("change", loadPlans);
+loadWallet();
 loadPlans();
 
-buyBtn.addEventListener("click", async ()=>{
-  const { data:{ session } } = await asapDb.auth.getSession();
-  if(!session){ location.href = "auth.html"; return; }
+buyBtn.addEventListener("click", async function(){
+if(!session){
+location.href = "auth.html";
+return;
+}
 
-  const phone = phoneEl.value.trim();
-  if(!phone){ showMsg("Enter phone number"); return; }
-  if(!planEl.value){ showMsg("Select a data plan"); return; }
+const phone = document.getElementById("phoneInput").value.trim();
+const planText = planEl.options[planEl.selectedIndex]
+? planEl.options[planEl.selectedIndex].textContent
+: "Data";
 
-  buyBtn.disabled = true;
-  buyBtn.textContent = "Delivering...";
-  showMsg("Processing, do not tap again...", true);
+if(!phone){
+msg.style.color = "red";
+msg.textContent = "Enter phone number.";
+return;
+}
 
-  try{
-    const res = await fetch("/api/vtu-buy", {
-      method:"POST",
-      headers:{
-        "Content-Type":"application/json",
-        "Authorization":"Bearer " + session.access_token
-      },
-      body: JSON.stringify({
-        type:"data",
-        network: networkEl.value,
-        phone,
-        variation_code: planEl.value
-      })
-    });
-    const data = await res.json();
-    if(!res.ok) throw new Error(data.error || "Purchase failed");
+if(!planEl.value){
+msg.style.color = "red";
+msg.textContent = "Select a data plan.";
+return;
+}
 
-    showMsg(`${data.message}. New wallet balance: ₦${Number(data.balance).toLocaleString()}`, true);
-    alert("✅ " + data.title + "\nReference: " + data.reference);
-  }catch(e){
-    showMsg(e.message);
-    alert("❌ " + e.message);
-  }finally{
-    buyBtn.disabled = false;
-    buyBtn.textContent = "Buy Data";
-  }
+if(!confirm("Buy " + planText + " for " + phone + "?\nYour wallet will be debited.")){
+return;
+}
+
+buyBtn.disabled = true;
+buyBtn.textContent = "Delivering...";
+msg.style.color = "#0b5cff";
+msg.textContent = "Processing, do not tap again...";
+
+try{
+const res = await fetch("/api/vtu-buy", {
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"Authorization":"Bearer " + session.access_token
+},
+body:JSON.stringify({
+type:"data",
+network:networkEl.value,
+phone:phone,
+variation_code:planEl.value
+})
+});
+
+const data = await res.json();
+if(!res.ok) throw new Error(data.error || "Purchase failed");
+
+document.getElementById("walletBalance").textContent = money(data.balance);
+msg.style.color = "green";
+msg.textContent = "✅ " + data.title + ". " + data.message + ". Reference: " + data.reference;
+alert("✅ Data delivered/processing\nReference: " + data.reference);
+}catch(e){
+msg.style.color = "red";
+msg.textContent = "❌ " + e.message;
+alert("❌ " + e.message);
+}
+
+buyBtn.disabled = false;
+buyBtn.textContent = "Buy Data from Wallet";
 });
 </script>
-}
-loadPlans();
-</script></body></html>
+</body>
+</html>
