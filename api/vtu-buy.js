@@ -28,6 +28,8 @@ function findPlans(data) {
   if (Array.isArray(data?.data)) return data.data;
   if (Array.isArray(data?.plans)) return data.plans;
   if (Array.isArray(data?.data?.plans)) return data.data.plans;
+  if (Array.isArray(data?.data?.packages)) return data.data.packages;
+  if (Array.isArray(data?.packages)) return data.packages;
   return [];
 }
 
@@ -39,7 +41,7 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: "Server keys missing in Vercel" });
   }
 
-  const token = String(req.headers.authorization || "").replace("Bearer ", "");
+  const token = String(req.headers.authorization || "").replace("Bearer ", "").trim();
   if (!token) return res.status(401).json({ error: "Please login first" });
 
   const userRes = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
@@ -50,43 +52,96 @@ export default async function handler(req, res) {
     return res.status(401).json({ error: "Session expired, login again" });
   }
 
-  const type = String(req.body?.type || "").toLowerCase();
-  const network = String(req.body?.network || "").toLowerCase().replace("9mobile", "t2mobile");
-  const phone = String(req.body?.phone || "").replace(/\s+/g, "");
-  const variationCode = String(req.body?.variation_code || "");
-  let amount = Number(req.body?.amount || 0);
-  let planName = "";
+  const b = req.body || {};
+  const category = String(b.category || b.type || "").toLowerCase();
+  const provider = String(b.provider || "").toLowerCase().trim();
+  const variationCode = String(b.variation_code || b.code || b.plan_id || b.id || "");
+  const account = String(
+    b.smartcard_number || b.iuc_number || b.meter_number ||
+    b.account_number || b.customer_id || b.phone || ""
+  ).replace(/\s+/g, "");
+  const disco = String(b.disco_slug || b.disco || provider || "").toLowerCase().trim();
+  const meterType = String(b.meter_type || "prepaid").toLowerCase();
+  let amount = Number(b.amount || 0);
+  let planName = String(b.plan_name || b.name || "");
 
-  if (!["airtime", "data"].includes(type)) {
-    return res.status(400).json({ error: "Invalid type" });
-  }
-  if (!["mtn", "airtel", "glo", "t2mobile"].includes(network)) {
-    return res.status(400).json({ error: "Invalid network" });
-  }
-  if (!/^(\+234|0)[789][01]\d{8}$/.test(phone)) {
-    return res.status(400).json({ error: "Enter a correct Nigerian phone number" });
-  }
+  let endpoint = "";
+  let payload = {};
+  let title = "";
 
-  if (type === "airtime") {
-    if (!amount || amount < 50 || amount > 50000) {
-      return res.status(400).json({ error: "Airtime amount must be ₦50 to ₦50,000" });
+  if (category === "cable") {
+    if (!["【entity-dstv¦canonical_name=DStv】", "gotv", "startimes"].includes(provider)) {
+      return res.status(400).json({ error: "Select 【entity-DStv¦canonical_name=DStv】, GOtv, or StarTimes" });
     }
-  } else {
-    if (!variationCode) return res.status(400).json({ error: "Select a data plan" });
+    if (!account) return res.status(400).json({ error: "Enter smartcard / IUC number" });
+    if (!variationCode) return res.status(400).json({ error: "Select a package" });
 
     const planRes = await fetch(
-      `https://api.vtu.ng/v1/bills/data-plans?network=${encodeURIComponent(network)}`,
+      `https://api.vtu.ng/v1/bills/cable-packages?provider=${encodeURIComponent(provider)}`,
       { headers: { Authorization: `Bearer ${VTU_KEY}` } }
     );
     const planData = await planRes.json().catch(() => ({}));
     const plan = findPlans(planData).find(
       (p) => String(p.variation_code || p.code || p.id) === variationCode
     );
-    if (!plan) return res.status(400).json({ error: "Data plan not available, refresh plans" });
+    if (!plan) return res.status(400).json({ error: "Package not available, reload packages" });
 
-    amount = Number(plan.amount?.raw ?? plan.amount ?? plan.price ?? 0);
-    planName = String(plan.name || variationCode);
-    if (!amount) return res.status(400).json({ error: "Could not confirm plan price" });
+    amount = Number(plan.amount ?? plan.price ?? plan.cost ?? 0);
+    planName = plan.name || plan.plan_name || planName;
+    if (!amount) return res.status(400).json({ error: "Could not confirm package price" });
+
+    endpoint = "https://api.vtu.ng/v1/bills/cable-tv";
+    payload = { provider, smartcard_number: account, variation_code: variationCode };
+    title = `${provider.toUpperCase()} ${planName} to ${account}`;
+
+  } else if (category === "electricity") {
+    if (!disco) return res.status(400).json({ error: "Select your DisCo" });
+    if (!account) return res.status(400).json({ error: "Enter meter number" });
+    if (!["prepaid", "postpaid"].includes(meterType)) {
+      return res.status(400).json({ error: "Select prepaid or postpaid" });
+    }
+    if (!amount || amount < 500 || amount > 200000) {
+      return res.status(400).json({ error: "Electricity amount must be ₦500 to ₦200,000" });
+    }
+    endpoint = "https://api.vtu.ng/v1/bills/electricity";
+    payload = { disco_slug: disco, meter_number: account, meter_type: meterType, amount };
+    title = `${disco.toUpperCase()} Electricity ₦${amount} to ${account}`;
+
+  } else if (category === "exam" || category === "education") {
+    if (!["waec", "jamb"].includes(provider)) {
+      return res.status(400).json({ error: "Select WAEC or JAMB" });
+    }
+    if (!variationCode) return res.status(400).json({ error: "Select a package" });
+
+    const serviceType = String(
+      b.service_type || (provider === "waec" ? "result_checker" : "jamb")
+    ).toLowerCase();
+
+    const planRes = await fetch(
+      `https://api.vtu.ng/v1/bills/education-plans?provider=${encodeURIComponent(provider)}&service_type=${encodeURIComponent(serviceType)}`,
+      { headers: { Authorization: `Bearer ${VTU_KEY}` } }
+    );
+    const planData = await planRes.json().catch(() => ({}));
+    if (!planRes.ok) {
+      return res.status(400).json({
+        error: planData?.error?.message || "Education service temporarily unavailable",
+      });
+    }
+    const plan = findPlans(planData).find(
+      (p) => String(p.variation_code || p.code || p.id) === variationCode
+    );
+    if (!plan) return res.status(400).json({ error: "Package not available" });
+
+    amount = Number(plan.amount ?? plan.price ?? plan.cost ?? 0);
+    planName = plan.name || plan.plan_name || planName;
+    if (!amount) return res.status(400).json({ error: "Could not confirm package price" });
+
+    endpoint = "https://api.vtu.ng/v1/bills/education";
+    payload = { provider, service_type: serviceType, variation_code: variationCode, phone: account };
+    title = `${provider.toUpperCase()} ${planName}`;
+
+  } else {
+    return res.status(400).json({ error: "Invalid bill type" });
   }
 
   const debit = await rpc("debit_wallet", { p_user_id: user.id, p_amount: amount });
@@ -97,22 +152,13 @@ export default async function handler(req, res) {
     });
   }
   const balanceAfterDebit = Number(debit.data);
-
   const orderId = "ASAP" + Date.now();
-  const title =
-    type === "airtime"
-      ? `${network.toUpperCase()} Airtime ₦${amount} to ${phone}`
-      : `${network.toUpperCase()} Data ${planName} to ${phone}`;
 
   await supabase("/rest/v1/orders", {
     method: "POST",
     headers: { Prefer: "return=minimal" },
     body: JSON.stringify({
-      id: orderId,
-      user_id: user.id,
-      title,
-      amount,
-      status: "processing",
+      id: orderId, user_id: user.id, title, amount, status: "processing",
     }),
   }).catch(() => null);
 
@@ -127,81 +173,57 @@ export default async function handler(req, res) {
   };
 
   try {
-    const endpoint =
-      type === "airtime"
-        ? "https://api.vtu.ng/v1/bills/airtime"
-        : "https://api.vtu.ng/v1/bills/data";
-
-    const payload =
-      type === "airtime"
-        ? { network, phone, amount }
-        : { network, phone, variation_code: variationCode };
-
     const vtuRes = await fetch(endpoint, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${VTU_KEY}`,
         "Content-Type": "application/json",
-        "Idempotency-Key": crypto.randomUUID(),
+        "Idempotency-Key": orderId,
       },
       body: JSON.stringify(payload),
     });
-    const vtu = await vtuRes.json().catch(() => ({}));
+    const data = await vtuRes.json().catch(() => ({}));
+    const d = data?.data || data || {};
 
-    if (!vtuRes.ok) {
+    if (!vtuRes.ok || data?.success === false || data?.error) {
       const balance = await refund();
       return res.status(400).json({
-        error: vtu?.error?.message || "Delivery failed, wallet refunded",
-        refunded: true,
+        error: data?.error?.message || data?.message || "Bill payment failed, wallet refunded",
         balance,
+        amount,
       });
     }
 
-    const reference = vtu?.transaction?.reference || orderId;
-    let status = vtu?.transaction?.status?.value || "processing";
-
-    for (let i = 0; i < 3 && status === "processing"; i++) {
-      await new Promise((r) => setTimeout(r, 2000));
-      const check = await fetch(
-        `https://api.vtu.ng/v1/transactions/${encodeURIComponent(reference)}`,
-        { headers: { Authorization: `Bearer ${VTU_KEY}` } }
-      );
-      const checked = await check.json().catch(() => ({}));
-      status = checked?.transaction?.status?.value || status;
-    }
-
-    if (status === "failed" || status === "refunded" || status === "cancelled") {
-      const balance = await refund();
-      return res.status(400).json({
-        error: "Delivery failed, wallet refunded",
-        refunded: true,
-        balance,
-        reference,
-      });
-    }
+    const tokenPin = d.token || d.pin || d.voucher || d.code || "";
+    const reference = d.reference || d.transaction_id || d.id || orderId;
 
     await supabase(`/rest/v1/orders?id=eq.${encodeURIComponent(orderId)}`, {
       method: "PATCH",
       headers: { Prefer: "return=minimal" },
-      body: JSON.stringify({ status }),
+      body: JSON.stringify({
+        status: "delivered",
+        title: tokenPin ? `${title} | Token/PIN: ${tokenPin}` : title,
+      }),
     }).catch(() => null);
 
     return res.status(200).json({
       success: true,
-      message:
-        status === "completed"
-          ? "Delivered successfully"
-          : "Purchase processing, delivery in progress",
-      reference,
-      order_id: orderId,
-      amount,
+      message: "Delivered Successfully",
       balance: balanceAfterDebit,
-      status,
-      title,
+      amount,
+      reference,
+      token: tokenPin,
+      pin: tokenPin,
     });
-  } catch (error) {
+  } catch (e) {
     const balance = await refund();
     return res.status(500).json({
+      error: "Bill payment failed, wallet refunded",
+      balance,
+      amount,
+    });
+  }
+}
       error: "Network error, wallet refunded",
       refunded: true,
       balance,
