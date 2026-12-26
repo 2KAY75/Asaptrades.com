@@ -28,86 +28,94 @@ a.btn,button{display:block;text-align:center;text-decoration:none;border:0;borde
 </head>
 <body>
 <div class="wrap">
-  <div class="hero">
-    <h1>ASAP⚡</h1>
-    <div class="trade">TRADE</div>
-    <p>My Wallet</p>
-  </div>
-
-  <div class="card">
-    <div class="hello" id="hello">Loading account...</div>
-
-    <div class="balance">
-      <small>WALLET BALANCE</small>
-      <h2 id="balance">₦...</h2>
-      <div>Available Balance</div>
-    </div>
-
-    <div class="grid">
-      <a class="btn deposit" href="deposit.html">🏦 Deposit</a>
-      <a class="btn withdraw" href="withdraw.html">💸 Withdraw</a>
-      <a class="btn service" href="data.html">📶 Buy Data</a>
-      <a class="btn service" href="airtime.html">📱 Buy Airtime</a>
-    </div>
-
-    <button class="logout" id="logoutBtn">Logout</button>
-    <div id="msg"></div>
-  </div>
+<div class="hero">
+<h1>ASAP⚡</h1>
+<div class="trade">TRADE</div>
+<p>My Wallet</p>
 </div>
-
+<div class="card">
+<div class="hello" id="hello">Loading account...</div>
+<div class="balance">
+<small>WALLET BALANCE</small>
+<h2 id="balance">₦...</h2>
+<div>Available Balance</div>
+</div>
+<div class="grid">
+<a class="btn deposit" href="deposit.html">🏦 Deposit</a>
+<a class="btn withdraw" href="withdraw.html">💸 Withdraw</a>
+<a class="btn service" href="data.html">📶 Buy Data</a>
+<a class="btn service" href="airtime.html">📱 Buy Airtime</a>
+</div>
+<button class="logout" id="logoutBtn">Logout</button>
+<div id="msg"></div>
+</div>
+</div>
 <script>
-const SUPABASE_URL = "https://icpimtzdnljzkdqsbtoh.supabase.co";
-const SUPABASE_KEY = "sb_publishable_fneaGdd41a08wqgllM8-Dw_5d0WZ5u9";
-const hello = document.getElementById("hello");
-const balanceEl = document.getElementById("balance");
-const msg = document.getElementById("msg");
+const SUPABASE_URL="https://icpimtzdnljzkdqsbtoh.supabase.co";
+const SUPABASE_KEY="sb_publishable_fneaGdd41a08wqgllM8-Dw_5d0WZ5u9";
+const hello=document.getElementById("hello");
+const balanceEl=document.getElementById("balance");
+const msg=document.getElementById("msg");
 
-function getSession(){
-  try { return JSON.parse(localStorage.getItem("asap_session") || "null"); }
-  catch(e){ return null; }
+function storedSession(){
+try{return JSON.parse(localStorage.getItem("asap_session")||"null")}
+catch(e){return null}
+}
+async function getSession(){
+let session=storedSession();
+if(!session)return null;
+const expiresAt=Number(session.expires_at||0)*1000;
+if(expiresAt && expiresAt>Date.now()+60000)return session;
+if(!session.refresh_token)return session;
+try{
+const res=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=refresh_token",{
+method:"POST",
+headers:{"apikey":SUPABASE_KEY,"Content-Type":"application/json"},
+body:JSON.stringify({refresh_token:session.refresh_token})
+});
+const data=await res.json().catch(()=>({}));
+if(res.ok && data.access_token){
+localStorage.setItem("asap_session",JSON.stringify(data));
+return data;
+}
+}catch(e){}
+return session;
 }
 
 async function loadWallet(){
-  const session = getSession();
-  if(!session || !session.access_token || !session.user){
-    hello.textContent = "Not logged in";
-    balanceEl.textContent = "₦0";
-    msg.textContent = "Opening login...";
-    setTimeout(()=>location.href="auth.html", 900);
-    return;
-  }
-
-  hello.textContent = "Hello " + (session.user.email || "Customer");
-
-  try{
-    const url = SUPABASE_URL + "/rest/v1/profiles?id=eq." + encodeURIComponent(session.user.id) + "&select=email,phone,balance";
-    const res = await fetch(url, {
-      headers: {
-        "apikey": SUPABASE_KEY,
-        "Authorization": "Bearer " + session.access_token
-      }
-    });
-    const rows = await res.json();
-    if(!res.ok) throw new Error(rows.message || "Could not load wallet");
-    const profile = rows && rows[0];
-    if(!profile){
-      balanceEl.textContent = "₦0";
-      msg.textContent = "Wallet profile not found. Logout and login again.";
-      return;
-    }
-    hello.textContent = "Hello Customer" + (profile.phone ? " • " + profile.phone : "") + " • " + profile.email;
-    balanceEl.textContent = "₦" + Number(profile.balance || 0).toLocaleString();
-    msg.textContent = "";
-  }catch(e){
-    balanceEl.textContent = "₦0";
-    msg.textContent = e.message;
-  }
+const session=await getSession();
+if(!session||!session.access_token||!session.user){
+hello.textContent="Not logged in";
+balanceEl.textContent="₦0";
+msg.textContent="Opening login...";
+setTimeout(()=>location.href="auth.html",900);
+return;
+}
+hello.textContent="Hello "+(session.user.email||"Customer");
+try{
+const url=SUPABASE_URL+"/rest/v1/profiles?id=eq."+encodeURIComponent(session.user.id)+"&select=email,phone,balance";
+const res=await fetch(url,{headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token}});
+const rows=await res.json();
+if(!res.ok)throw new Error(rows.message||"Could not load wallet");
+const profile=rows&&rows[0];
+if(!profile){
+balanceEl.textContent="₦0";
+msg.textContent="Wallet profile not found. Logout and login again.";
+return;
+}
+hello.textContent="Hello Customer"+(profile.phone?" • "+profile.phone:"")+" • "+profile.email;
+balanceEl.textContent="₦"+Number(profile.balance||0).toLocaleString();
+msg.textContent="";
+}catch(e){
+balanceEl.textContent="₦0";
+msg.textContent=e.message;
+}
 }
 
-document.getElementById("logoutBtn").addEventListener("click", () => {
-  localStorage.removeItem("asap_session");
-  localStorage.removeItem("supabase.auth.token");
-  location.href = "auth.html";
+document.getElementById("logoutBtn").addEventListener("click",function(){
+localStorage.removeItem("asap_session");
+localStorage.removeItem("supabase.auth.token");
+location.href="auth.html";
 });
 
 loadWallet();
