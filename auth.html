@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ASAP Trade Login</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 body{margin:0;background:#07111f;color:#fff;display:flex;justify-content:center;padding:24px}
@@ -13,9 +12,13 @@ h1{text-align:center;margin:0 0 6px}
 p{text-align:center;color:#9fb3c8}
 label{display:block;margin:14px 0 6px;font-size:14px}
 input{width:100%;padding:14px;border-radius:12px;border:1px solid #294766;background:#081426;color:#fff;font-size:16px}
+.password-box{position:relative}
+.password-box input{padding-right:76px}
+#togglePassword{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:auto;margin:0;padding:8px 10px;border-radius:9px;background:#12365e;color:#fff;font-size:13px;font-weight:bold}
 button{width:100%;padding:15px;border:0;border-radius:12px;background:#00c853;color:#fff;font-size:16px;font-weight:bold;margin-top:18px}
 button.secondary{background:#12365e}
-#msg{text-align:center;margin-top:14px;color:#ffd54f;min-height:22px}
+button:disabled{opacity:.6}
+#msg{text-align:center;margin-top:14px;color:#ffd54f;min-height:24px;word-break:break-word}
 </style>
 </head>
 <body>
@@ -24,28 +27,117 @@ button.secondary{background:#12365e}
 <p>Login or create your wallet account</p>
 
 <label>Email</label>
-<input id="email" type="email" placeholder="adminasaptradeng@gmail.com">
+<input id="email" type="email" value="adminasaptradeng@gmail.com">
 
 <label>Phone Number</label>
-<input id="phone" type="tel" placeholder="09115683624">
+<input id="phone" type="tel" value="09115683624">
 
 <label>Password</label>
+<div class="password-box">
 <input id="password" type="password" placeholder="Your password">
+<button type="button" id="togglePassword">Show</button>
+</div>
 
-<button onclick="signUp()">Create Account</button>
-<button class="secondary" onclick="signIn()">Login</button>
-<div id="msg"></div>
+<button type="button" id="createBtn">Create Account</button>
+<button type="button" id="loginBtn" class="secondary">Login</button>
+<div id="msg">Ready</div>
 </div>
 
 <script>
 const SUPABASE_URL = "https://icpimtzdnljzkdqsbtoh.supabase.co";
 const SUPABASE_KEY = "sb_publishable_fneaGdd41a08wqgllM8-Dw_5d0WZ5u9";
-const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const msg = document.getElementById("msg");
+const createBtn = document.getElementById("createBtn");
+const loginBtn = document.getElementById("loginBtn");
+const passwordInput = document.getElementById("password");
+const togglePassword = document.getElementById("togglePassword");
 
-async function saveProfile(user){
+togglePassword.addEventListener("click", () => {
+  const isHidden = passwordInput.type === "password";
+  passwordInput.type = isHidden ? "text" : "password";
+  togglePassword.textContent = isHidden ? "Hide" : "Show";
+  passwordInput.focus();
+});
+
+function setBusy(busy, text){
+  createBtn.disabled = busy;
+  loginBtn.disabled = busy;
+  if(text) msg.textContent = text;
+}
+
+async function saveProfile(session){
+  if(!session || !session.access_token || !session.user) return;
   const phone = document.getElementById("phone").value.trim();
-  await db.from("profiles").upsert({
-    id: user.id,
-    email: user.email,
-    phone: phone
+  await fetch(SUPABASE_URL + "/rest/v1/profiles?on_conflict=id", {
+    method: "POST",
+    headers: {
+      "apikey": SUPABASE_KEY,
+      "Authorization": "Bearer " + session.access_token,
+      "Content-Type": "application/json",
+      "Prefer": "resolution=merge-duplicates"
+    },
+    body: JSON.stringify({
+      id: session.user.id,
+      email: session.user.email,
+      phone: phone || null
+    })
+  });
+}
+
+async function authRequest(path){
+  const email = document.getElementById("email").value.trim();
+  const password = passwordInput.value;
+  if(!email || !password){
+    msg.textContent = "Enter email and password";
+    return null;
+  }
+  const res = await fetch(SUPABASE_URL + path, {
+    method: "POST",
+    headers: {
+      "apikey": SUPABASE_KEY,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ email, password })
+  });
+  const data = await res.json().catch(()=>({}));
+  if(!res.ok){
+    throw new Error(data.msg || data.message || data.error_description || data.error || ("Error " + res.status));
+  }
+  return data;
+}
+
+createBtn.addEventListener("click", async () => {
+  try{
+    setBusy(true, "Creating account...");
+    const data = await authRequest("/auth/v1/signup");
+    if(data && data.access_token){
+      localStorage.setItem("asap_session", JSON.stringify(data));
+      await saveProfile(data);
+      msg.textContent = "Account created. Opening wallet...";
+      setTimeout(()=>location.href="wallet.html", 800);
+    } else {
+      msg.textContent = "Account created. Check email to confirm, or turn Confirm email OFF in Supabase, then tap Login.";
+      setBusy(false);
+    }
+  }catch(e){
+    msg.textContent = e.message;
+    setBusy(false);
+  }
+});
+
+loginBtn.addEventListener("click", async () => {
+  try{
+    setBusy(true, "Logging in...");
+    const data = await authRequest("/auth/v1/token?grant_type=password");
+    localStorage.setItem("asap_session", JSON.stringify(data));
+    await saveProfile(data);
+    msg.textContent = "Login successful. Opening wallet...";
+    setTimeout(()=>location.href="wallet.html", 800);
+  }catch(e){
+    msg.textContent = e.message;
+    setBusy(false);
+  }
+});
+</script>
+</body>
+</html>
