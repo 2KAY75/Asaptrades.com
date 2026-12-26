@@ -1,52 +1,186 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Deposit - ASAP Trade</title>
 <style>
-*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#eef2ff;color:#111}
-.wrap{max-width:620px;margin:0 auto;padding:18px 16px 60px}
-.hero{background:#0057ff;color:#fff;border-radius:28px;padding:28px 20px;text-align:center}
-.logo{font-size:42px;font-weight:900;font-style:italic}.trade{letter-spacing:10px;font-weight:bold}
-.card{background:#fff;border-radius:28px;padding:26px 22px;margin-top:18px}
-.row{background:#eef2ff;border-radius:16px;padding:16px;margin:12px 0}
-.label{color:#666;font-size:14px;font-weight:bold}.value{font-size:21px;font-weight:bold;margin-top:4px}
-input{width:100%;padding:16px;font-size:18px;border:1px solid #d6dcf5;border-radius:14px;margin-top:8px;background:#fff}
-.copy{background:#0057ff;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:bold;margin-top:10px}
-.btn{display:block;width:100%;text-align:center;background:#16c784;color:#fff;font-weight:bold;font-size:19px;padding:18px;border-radius:16px;margin-top:20px;border:0}
-p{line-height:1.55;color:#444}.links{text-align:center;margin-top:22px;line-height:2}.links a{color:#0057ff;font-weight:bold;text-decoration:none}
-</style></head><body><div class="wrap">
-<div class="hero"><div class="logo">ASAP⚡</div><div class="trade">TRADE</div>
-<p style="color:#fff">Deposit to Wallet</p></div>
-<div class="card"><h2>Fund Your Wallet</h2>
-<p id="userLine"></p>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#eef3ff;color:#111;padding:18px}
+.wrap{max-width:560px;margin:auto}
+.hero{background:#075cff;color:#fff;border-radius:26px;padding:30px 18px;text-align:center}
+.hero h1{margin:0;font-size:42px;font-style:italic}
+.hero .trade{letter-spacing:12px;font-weight:bold}
+.hero p{font-size:20px}
+.card{background:#fff;border-radius:26px;padding:22px;margin-top:18px}
+.wallet{background:#071426;color:#fff;border-radius:20px;padding:20px;text-align:center;margin-bottom:18px}
+.wallet h2{margin:8px 0;font-size:42px}
+.box{background:#edf3ff;border-radius:18px;padding:18px;margin:14px 0}
+.box small{color:#555;font-weight:bold;letter-spacing:1px}
+.box b{display:block;font-size:24px;margin:8px 0;word-break:break-word}
+.copy{border:0;background:#075cff;color:#fff;border-radius:10px;padding:10px 14px;font-weight:bold}
+label{display:block;font-weight:bold;margin:18px 0 8px}
+input{width:100%;padding:17px;border:1px solid #c9d8f5;border-radius:15px;background:#f7faff;font-size:19px}
+.submit{width:100%;margin-top:22px;padding:19px;border:0;border-radius:16px;background:#00c853;color:#fff;font-size:20px;font-weight:bold}
+.submit:disabled{opacity:.6}
+#msg{text-align:center;margin-top:15px;color:#b26a00;min-height:24px;word-break:break-word}
+.links{text-align:center;margin-top:20px;line-height:2}
+.links a{color:#075cff;font-weight:bold;text-decoration:none;font-size:19px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hero">
+<h1>ASAP⚡</h1>
+<div class="trade">TRADE</div>
+<p>Deposit to Wallet</p>
+</div>
+
+<div class="card">
+<div class="wallet">
+<div>WALLET BALANCE</div>
+<h2 id="balance">₦...</h2>
+<div id="email">Loading...</div>
+</div>
+
+<h2>Fund Your Wallet</h2>
 <p>Transfer to the account below, enter amount, then tap I Have Deposited. Wallet credited after confirmation.</p>
-<div class="row"><div class="label">BANK NAME</div><div class="value" id="bank">MONIEPO&#73;NT MFB</div>
-<button class="copy" onclick="copyText('bank')">Copy Bank</button></div>
-<div class="row"><div class="label">ACCOUNT NUMBER</div><div class="value" id="account">9115683624</div>
-<button class="copy" onclick="copyText('account')">Copy Account Number</button></div>
-<div class="row"><div class="label">ACCOUNT NAME</div><div class="value" id="name">AUSTINE KULETIMI</div>
-<button class="copy" onclick="copyText('name')">Copy Account Name</button></div>
-<div class="row"><div class="label">DEPOSIT AMOUNT (₦)</div>
-<input id="amountInput" type="number" inputmode="numeric" placeholder="e.g. 5000"></div>
-<button class="btn" onclick="submitDeposit()">✅ I Have Deposited</button>
+
+<div class="box">
+<small>BANK NAME</small>
+<b id="bank">M&#79;NIEPOINT MFB</b>
+<button class="copy" type="button" onclick="copyText('bank')">Copy Bank</button>
+</div>
+
+<div class="box">
+<small>ACCOUNT NUMBER</small>
+<b id="acct">9115683624</b>
+<button class="copy" type="button" onclick="copyText('acct')">Copy Account Number</button>
+</div>
+
+<div class="box">
+<small>ACCOUNT NAME</small>
+<b id="acctName">AUSTINE KULETIMI</b>
+<button class="copy" type="button" onclick="copyText('acctName')">Copy Account Name</button>
+</div>
+
+<label>Deposit Amount (₦)</label>
+<input id="amount" type="number" placeholder="e.g. 5000" min="500">
+
+<label>Sender Name</label>
+<input id="sender" type="text" placeholder="Name used for transfer">
+
+<button class="submit" id="submitBtn" type="button">✅ I Have Deposited</button>
+<div id="msg">Ready</div>
+
 <p><b>Important:</b> Confirm account name shows AUSTINE KULETIMI. Minimum deposit ₦500.</p>
 </div>
-<div class="links"><a href="/wallet.html">👛 My Wallet</a><br><a href="/withdraw.html">💸 Withdraw</a><br><a href="/">🏠 Home</a></div>
+
+<div class="links">
+<a href="wallet.html">👛 My Wallet</a><br>
+<a href="withdraw.html">💸 Withdraw</a><br>
+<a href="index.html">🏠 Home</a>
 </div>
+</div>
+
 <script>
-var email=localStorage.getItem('asap_session');
-if(!email){location.href='/auth.html';}
-var users=JSON.parse(localStorage.getItem('asap_users')||'[]');
-var user=users.find(function(u){return u.email===email;});
-if(user)document.getElementById('userLine').innerText='Account: '+user.name+' • '+user.phone;
-function copyText(id){var t=document.getElementById(id).innerText;navigator.clipboard.writeText(t);alert('Copied: '+t);}
-function submitDeposit(){
- var a=parseFloat(document.getElementById('amountInput').value);
- if(!a||a<500){alert('Minimum deposit is ₦500');return;}
- var order={id:'ASAP'+Date.now(),title:'Wallet Deposit',amount:a,status:'Pending Confirmation',date:new Date().toLocaleString()};
- localStorage.setItem('asap_last_order',JSON.stringify(order));
- var tx=JSON.parse(localStorage.getItem('asap_tx_'+email)||'[]');tx.push(order);
- localStorage.setItem('asap_tx_'+email,JSON.stringify(tx));
- location.href='/success.html';
+const SUPABASE_URL="https://icpimtzdnljzkdqsbtoh.supabase.co";
+const SUPABASE_KEY="sb_publishable_fneaGdd41a08wqgllM8-Dw_5d0WZ5u9";
+const msg=document.getElementById("msg");
+const submitBtn=document.getElementById("submitBtn");
+
+function getSession(){
+try{return JSON.parse(localStorage.getItem("asap_session")||"null")}
+catch(e){return null}
 }
-</script></body></html>
+function showError(t){msg.textContent=t;msg.style.color="#d32f2f";msg.style.fontWeight="bold"}
+function showSuccess(t){msg.textContent=t;msg.style.color="#00a651";msg.style.fontWeight="bold"}
+
+async function copyText(id){
+const text=document.getElementById(id).textContent.trim();
+try{
+await navigator.clipboard.writeText(text);
+showSuccess("Copied: "+text);
+}catch(e){
+msg.textContent=text;
+}
+}
+
+async function loadWallet(){
+const session=getSession();
+if(!session||!session.access_token||!session.user){
+msg.textContent="Login first. Opening login...";
+setTimeout(()=>location.href="auth.html",900);
+return;
+}
+document.getElementById("email").textContent=session.user.email||"";
+try{
+const url=SUPABASE_URL+"/rest/v1/profiles?id=eq."+encodeURIComponent(session.user.id)+"&select=balance,email,phone";
+const res=await fetch(url,{headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token}});
+const rows=await res.json();
+if(!res.ok)throw new Error(rows.message||"Could not load wallet");
+const profile=rows&&rows[0];
+document.getElementById("balance").textContent="₦"+Number(profile?.balance||0).toLocaleString();
+}catch(e){
+document.getElementById("balance").textContent="₦0";
+showError(e.message);
+}
+}
+
+submitBtn.addEventListener("click",async()=>{
+const session=getSession();
+const amount=Number(document.getElementById("amount").value);
+const sender=document.getElementById("sender").value.trim();
+
+if(!session?.user){showError("Login first");return}
+if(!amount||amount<500){showError("Minimum deposit is ₦500");return}
+if(!sender){showError("Enter sender name used for transfer");return}
+if(!confirm("Submit ₦"+amount.toLocaleString()+" deposit for confirmation?"))return;
+
+submitBtn.disabled=true;
+msg.style.color="#b26a00";
+msg.textContent="Submitting deposit...";
+
+const reference="DEP-"+Date.now();
+
+try{
+const res=await fetch(SUPABASE_URL+"/rest/v1/orders",{
+method:"POST",
+headers:{
+"apikey":SUPABASE_KEY,
+"Authorization":"Bearer "+session.access_token,
+"Content-Type":"application/json",
+"Prefer":"return=representation"
+},
+body:JSON.stringify({
+user_id:session.user.id,
+type:"deposit",
+amount:amount,
+status:"pending",
+reference:reference,
+details:{
+email:session.user.email,
+sender_name:sender,
+bank:"MONIEPOINT MFB",
+account_number:"9115683624",
+account_name:"AUSTINE KULETIMI"
+}
+})
+});
+const data=await res.json().catch(()=>({}));
+if(!res.ok)throw new Error(data.message||data.details||data.hint||("Submit failed: "+res.status));
+
+showSuccess("✅ Deposit submitted. Reference: "+reference+". Wallet will be credited after confirmation.");
+document.getElementById("amount").value="";
+document.getElementById("sender").value="";
+}catch(e){
+showError(e.message);
+}finally{
+submitBtn.disabled=false;
+}
+});
+
+loadWallet();
+</script>
+</body>
+</html>
