@@ -35,8 +35,8 @@ select,input{width:100%;padding:18px;border:1px solid #c9d8f5;border-radius:16px
 
   <label>Network</label>
   <select id="network">
+    <option value="【entity-AIRTEL¦canonical_name=Airtel】" selected>【entity-Airtel¦canonical_name=Airtel】</option>
     <option value="MTN">MTN</option>
-    <option value="AIRTEL">Airtel</option>
     <option value="GLO">Glo</option>
     <option value="9MOBILE">9mobile</option>
   </select>
@@ -72,6 +72,18 @@ function getSession(){
 }
 function setAmount(v){ document.getElementById("amount").value = v; }
 
+function showError(text){
+  msg.textContent = text;
+  msg.style.color = "#d32f2f";
+  msg.style.fontWeight = "bold";
+}
+function showSuccess(){
+  msg.textContent = "✅ Delivered Successfully";
+  msg.style.color = "#00a651";
+  msg.style.fontWeight = "bold";
+  msg.style.fontSize = "20px";
+}
+
 async function loadWallet(){
   const session = getSession();
   if(!session || !session.access_token || !session.user){
@@ -95,7 +107,7 @@ async function loadWallet(){
     if(profile?.phone) document.getElementById("phone").value = profile.phone;
   }catch(e){
     balanceEl.textContent = "₦0";
-    msg.textContent = e.message;
+    showError(e.message);
   }
 }
 
@@ -105,13 +117,14 @@ buyBtn.addEventListener("click", async () => {
   const phone = document.getElementById("phone").value.trim();
   const amount = Number(document.getElementById("amount").value);
 
-  if(!session?.user){ msg.textContent = "Login first"; return; }
-  if(!phone || phone.length < 10){ msg.textContent = "Enter correct phone number"; return; }
-  if(!amount || amount < 50){ msg.textContent = "Enter amount, minimum ₦50"; return; }
-  if(amount > walletBalance){ msg.textContent = "Insufficient wallet balance"; return; }
+  if(!session?.user){ showError("Login first"); return; }
+  if(!phone || phone.length < 10){ showError("Enter correct phone number"); return; }
+  if(!amount || amount < 50){ showError("Enter amount, minimum ₦50"); return; }
+  if(amount > walletBalance){ showError("Insufficient wallet balance"); return; }
   if(!confirm("Buy ₦" + amount + " " + network + " airtime for " + phone + "?")) return;
 
   buyBtn.disabled = true;
+  msg.style.color = "#b26a00";
   msg.textContent = "Processing airtime...";
 
   try{
@@ -137,10 +150,10 @@ buyBtn.addEventListener("click", async () => {
     if(!res.ok || data.success === false){
       throw new Error(data.message || data.error || ("Purchase failed: " + res.status));
     }
-    msg.textContent = data.message || "Airtime delivered successfully";
+    showSuccess();
     await loadWallet();
   }catch(e){
-    msg.textContent = e.message;
+    showError(e.message);
   }finally{
     buyBtn.disabled = false;
   }
