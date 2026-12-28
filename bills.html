@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -213,7 +213,7 @@ async function loadPlans(){
     const d = await r.json();
     const plans = d.plans || [];
     if(!plans.length){
-      $("msg").textContent = d.message || "No plans available now.";
+      $("msg").textContent = d.message || (typeof d.error === "string" ? d.error : d.error?.message) || "No plans available now.";
       return;
     }
     $("msg").textContent = "Select a package below.";
@@ -287,15 +287,21 @@ $("payBtn").onclick = async () => {
       body:JSON.stringify({
         category:category,
         provider:provider(),
+        disco:provider(),
+        disco_slug:provider(),
         variation_code:code,
+        variationCode:code,
         plan_code:code,
         code:code,
         amount:amount,
         phone:phone,
+        account:customer,
         customer_id:customer,
         smartcard_number:$("smartcard").value.trim(),
+        meter:$("meter").value.trim(),
         meter_number:$("meter").value.trim(),
         meter_type:$("meterType").value,
+        meterType:$("meterType").value,
         service_type:$("serviceType").value,
         access_token:accessToken
       })
@@ -308,7 +314,7 @@ $("payBtn").onclick = async () => {
         (token ? "<br><b>Token/PIN:</b> " + token : "");
       await loadUser();
     }else{
-      $("msg").textContent = "❌ " + (d.message || d.error?.message || "Payment failed. Wallet refunded if debited.");
+      $("msg").textContent = "❌ " + (d.message || (typeof d.error === "string" ? d.error : d.error?.message) || "Payment failed. Wallet refunded if debited.");
       await loadUser();
     }
   }catch(e){
