@@ -46,7 +46,12 @@ function descriptionFor(name, category, provider, serviceType) {
     if (n.includes("access") || n.includes("starter")) return "Starter channels • Monthly subscription";
     return "Monthly cable subscription • Instant activation";
   }
-  if (provider === "jamb") return "Registration service • Profile ID required";
+  if (provider === "jamb") {
+    if (n.includes("mock only")) return "Mock exam only • Profile ID required";
+    if (n.includes("with mock")) return "UTME registration with mock • Profile ID required";
+    if (n.includes("without mock")) return "UTME registration without mock • Profile ID required";
+    return "UTME registration PIN • Profile ID required";
+  }
   if (serviceType === "registration") return "Registration PIN • Instant delivery";
   return "Result checker PIN • Instant delivery";
 }
@@ -141,7 +146,9 @@ export default async function handler(req, res) {
 
     const seen = new Set();
     plans = plans.filter((p) => {
-      const key = p.variation_code + "|" + p.service_type;
+      const key = isExam
+        ? p.name.toLowerCase() + "|" + p.amount
+        : p.variation_code;
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
