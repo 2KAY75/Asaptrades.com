@@ -1,117 +1,162 @@
-export default async function handler(req, res) {
-  if (req.method !== "GET") {
-    return res.status(405).json({ success: false, message: "Method not allowed" });
+const VTU_KEY =
+  process.env.VTU_NG_API_KEY ||
+  process.env.VTU_API_KEY ||
+  process.env.VTUNG_API_KEY ||
+  process.env.VTU_SECRET_KEY ||
+  process.env.VTU_NG_SECRET_KEY ||
+  process.env.VTUNG_SECRET_KEY ||
+  process.env.VTU_KEY;
+
+function findArray(obj) {
+  if (Array.isArray(obj)) return obj;
+  if (!obj || typeof obj !== "object") return [];
+  for (const key of ["plans", "packages", "items", "data", "results", "variations"]) {
+    const found = findArray(obj[key]);
+    if (found.length) return found;
   }
+  for (const value of Object.values(obj)) {
+    const found = findArray(value);
+    if (found.length) return found;
+  }
+  return [];
+}
+
+function amountValue(p) {
+  const raw = p.amount ?? p.price ?? p.cost ?? p.fee ?? 0;
+  if (raw && typeof raw === "object") {
+    return Number(raw.raw ?? raw.value ?? raw.amount ?? 0);
+  }
+  return Number(String(raw).replace(/[^0-9.]/g, ""));
+}
+
+function cleanName(name) {
+  return String(name || "Plan").replace(/\s*-\s*[\d,]+$/, "").trim();
+}
+
+function descriptionFor(name, category, provider, serviceType) {
+  const n = name.toLowerCase();
+  if (category === "cable") {
+    if (n.includes("add-on") || n.includes("addon")) return "Add-on service • Instant activation";
+    if (n.includes("streaming")) return "Streaming subscription • Watch on supported devices";
+    if (n.includes("french")) return "French channels included • Monthly subscription";
+    if (n.includes("sport")) return "Live sports channels • Monthly subscription";
+    if (n.includes("premium")) return "Premium channels and movies • Monthly subscription";
+    if (n.includes("compact")) return "Family entertainment channels • Monthly subscription";
+    if (n.includes("family")) return "Family channels • Monthly subscription";
+    if (n.includes("access") || n.includes("starter")) return "Starter channels • Monthly subscription";
+    return "Monthly cable subscription • Instant activation";
+  }
+  if (provider === "jamb") return "Registration service • Profile ID required";
+  if (serviceType === "registration") return "Registration PIN • Instant delivery";
+  return "Result checker PIN • Instant delivery";
+}
+
+function normalize(list, category, provider, serviceType) {
+  return list.map((p) => {
+    const name = cleanName(p.name || p.title || p.plan_name || p.description);
+    const amount = amountValue(p);
+    return {
+      name,
+      description: p.purpose || p.details ||
+        descriptionFor(name, category, provider, p.service_type || serviceType),
+      amount,
+      variation_code: String(
+        p.variation_code || p.variationCode || p.plan_code ||
+        p.package_code || p.service_code || p.code || p.slug || p.id || ""
+      ),
+      service_type: p.service_type || p.serviceType || serviceType || "",
+      image: p.image || p.image_url || p.icon || "",
+    };
+  }).filter((p) =>
+    p.amount > 0 &&
+    p.variation_code &&
+    !(category === "cable" && p.amount > 150000)
+  );
+}
+
+async function fetchVtu(url) {
+  const res = await fetch(url, {
+    headers: {
+      Authorization: `Bearer ${VTU_KEY}`,
+      "Content-Type": "application/json",
+    },
+  });
+  const data = await res.json().catch(() => ({}));
+  return { ok: res.ok, status: res.status, data };
+}
+
+export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
 
   try {
-    const apiKey =
-      process.env.VTU_NG_API_KEY ||
-      process.env.VTU_SECRET_KEY ||
-      process.env.VTU_API_KEY ||
-      "";
-
-    if (!apiKey) {
-      return res.status(500).json({
-        success: false,
-        message: "VTU API key missing",
-      });
+    if (req.method !== "GET") {
+      return res.status(405).json({ success: false, error: "Method not allowed", plans: [] });
+    }
+    if (!VTU_KEY) {
+      return res.status(500).json({ success: false, error: "VTU key not configured", plans: [] });
     }
 
-    const category = String(req.query.category || "").toLowerCase();
-    const provider = String(req.query.provider || "").toLowerCase();
-    const serviceType = String(req.query.service_type || "");
+    const category = String(req.query.category || req.query.type || "cable").toLowerCase().trim();
+    const provider = String(req.query.provider || "dstv").toLowerCase().trim();
+    const isExam = category === "exam" || category === "education";
 
-    let path = "";
-
-    if (category === "cable") {
-      if (!["ds" + "tv", "go" + "tv", "startimes"].includes(provider)) {
-        return res.status(400).json({
-          success: false,
-          message: "Select cable provider",
-        });
-      }
-      path = "/bills/cable-packages?provider=" + encodeURIComponent(provider);
-    } else if (category === "exam") {
-      if (!["waec", "jamb"].includes(provider)) {
-        return res.status(400).json({
-          success: false,
-          message: "Select WAEC or JAMB",
-        });
-      }
-
-      const type =
-        serviceType ||
-        (provider === "waec" ? "result_checker" : "utme");
-
-      path =
-        "/bills/education-plans?provider=" +
-        encodeURIComponent(provider) +
-        "&service_type=" +
-        encodeURIComponent(type);
-    } else if (category === "electricity") {
-      path = "/bills/catalog?type=electricity";
+    let requests = [];
+    if (isExam && provider === "jamb") {
+      requests = ["jamb", "registration", "result_checker", ""].map((serviceType) => ({
+        serviceType,
+        url: "https://api.vtu.ng/v1/bills/education-plans?provider=jamb" +
+          (serviceType ? `&service_type=${serviceType}` : ""),
+      }));
+    } else if (isExam) {
+      requests = ["result_checker", "registration", ""].map((serviceType) => ({
+        serviceType,
+        url: `https://api.vtu.ng/v1/bills/education-plans?provider=${provider}` +
+          (serviceType ? `&service_type=${serviceType}` : ""),
+      }));
     } else {
-      return res.status(400).json({
-        success: false,
-        message: "Unknown bill type",
-      });
+      requests = [{
+        serviceType: "",
+        url: `https://api.vtu.ng/v1/bills/cable-packages?provider=${provider}`,
+      }];
     }
 
-    const vtuRes = await fetch("https://api.vtu.ng/v1" + path, {
-      headers: {
-        Authorization: "Bearer " + apiKey,
-        Accept: "application/json",
-      },
-    });
+    let plans = [];
+    let statuses = [];
+    let lastError = "";
 
-    const data = await vtuRes.json().catch(() => null);
-
-    if (!vtuRes.ok) {
-      return res.status(vtuRes.status).json({
-        success: false,
-        code: data?.error?.code || "",
-        message:
-          data?.error?.message ||
-          data?.message ||
-          "VTU.ng could not load plans",
-        raw: data,
-      });
+    for (const request of requests) {
+      const r = await fetchVtu(request.url);
+      statuses.push(r.status);
+      if (r.ok) {
+        plans.push(...normalize(
+          findArray(r.data),
+          isExam ? "exam" : "cable",
+          provider,
+          request.serviceType
+        ));
+      } else {
+        lastError = r.data?.error?.message || r.data?.message || `VTU error ${r.status}`;
+      }
     }
 
-    function findPlans(obj) {
-      if (Array.isArray(obj)) return obj;
-      if (Array.isArray(obj?.data)) return obj.data;
-      if (Array.isArray(obj?.plans)) return obj.plans;
-      if (Array.isArray(obj?.packages)) return obj.packages;
-      if (Array.isArray(obj?.variations)) return obj.variations;
-      if (Array.isArray(obj?.data?.plans)) return obj.data.plans;
-      if (Array.isArray(obj?.data?.packages)) return obj.data.packages;
-      if (Array.isArray(obj?.data?.variations)) return obj.data.variations;
-      if (Array.isArray(obj?.data?.providers)) return obj.data.providers;
-      if (Array.isArray(obj?.providers)) return obj.providers;
-      return [];
-    }
-
-    const plans = findPlans(data).map((p) => ({
-      ...p,
-      variation_code: String(
-        p.variation_code || p.code || p.slug || p.id || ""
-      ),
-      name: p.name || p.title || p.package_name || "",
-      amount: Number(p.amount || p.price || 0),
-    }));
+    const seen = new Set();
+    plans = plans.filter((p) => {
+      const key = p.variation_code + "|" + p.service_type;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }).sort((a, b) => a.amount - b.amount);
 
     return res.status(200).json({
-      success: true,
-      category,
+      success: plans.length > 0,
+      category: isExam ? "exam" : category,
       provider,
       plans,
-      raw: category === "electricity" ? data : undefined,
+      error: plans.length
+        ? ""
+        : (lastError || `Provider returned no plans (${statuses.join("/")})`),
     });
   } catch (e) {
-    return res.status(500).json({
-      success: false,
-      message: "Server error loading plans",
-    });
+    return res.status(500).json({ success: false, error: "Could not load plans", plans: [] });
   }
 }
