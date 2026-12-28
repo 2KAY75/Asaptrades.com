@@ -14,42 +14,63 @@ function tokenOf(text) {
   return m ? m[0] : "";
 }
 
-function normalize(row, table) {
-  const rawType = String(row.type || row.category || row.service_type || "").toLowerCase();
-  let type = rawType;
-
-  if (table.includes("deposit")) type = "deposit";
-  else if (table.includes("withdraw")) type = "withdrawal";
-  else if (table.includes("bill")) type = "bill";
-  else if (table.includes("airtime")) type = "airtime";
-  else if (table.includes("data")) type = "data";
-  else if (rawType.includes("deposit") || rawType === "credit") type = "deposit";
-  else if (rawType.includes("withdraw")) type = "withdrawal";
-  else if (rawType.includes("airtime")) type = "airtime";
-  else if (rawType.includes("data")) type = "data";
-  else if (rawType.includes("electric") || rawType.includes("cable") || rawType.includes("exam") || rawType === "debit") type = "bill";
-  if (!type) type = "bill";
-
-  const title = row.title || row.description || row.plan_name || row.service || row.network ||
-    (type === "deposit" ? "Deposit" : type === "withdrawal" ? "Withdrawal" :
-     type === "airtime" ? "Airtime" : type === "data" ? "Data" : "Bill Payment");
-
-  const details = [
+function detailsOf(row) {
+  const parts = [
     row.bank_name, row.bank, row.account_number, row.account_name,
     row.sender_name ? "Sender: " + row.sender_name : "",
     row.sender ? "Sender: " + row.sender : "",
     row.depositor_name ? "Sender: " + row.depositor_name : "",
-    row.phone, row.phone_number, row.meter_number, row.smartcard_number
-  ].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(" • ");
+    row.phone, row.phone_number, row.meter_number, row.smartcard_number,
+    row.note,
+  ];
+
+  for (const key of ["details", "metadata", "meta", "extra", "data"]) {
+    const v = row[key];
+    if (!v) continue;
+    if (typeof v === "string") {
+      parts.push(v);
+    } else if (typeof v === "object") {
+      for (const [k, val] of Object.entries(v)) {
+        if (val === null || val === undefined || typeof val === "object") continue;
+        if (["id", "user_id", "token"].includes(k)) continue;
+        parts.push(String(val));
+      }
+    }
+  }
+
+  return parts
+    .filter(Boolean)
+    .map(String)
+    .filter((v, i, a) => a.indexOf(v) === i)
+    .join(" • ");
+}
+
+function normalize(row, table) {
+  const rawType = String(row.type || row.category || row.service_type || "").toLowerCase();
+  let type = "bill";
+
+  if (table === "bill_history") type = "bill";
+  else if (rawType.includes("deposit") || rawType === "credit" || rawType.includes("fund")) type = "deposit";
+  else if (rawType.includes("withdraw")) type = "withdrawal";
+  else if (rawType.includes("airtime")) type = "airtime";
+  else if (rawType.includes("data")) type = "data";
+  else if (rawType) type = rawType;
+
+  const title = row.title || row.description || row.plan_name || row.service ||
+    row.product || row.network ||
+    (type === "deposit" ? "Deposit" :
+     type === "withdrawal" ? "Withdrawal" :
+     type === "airtime" ? "Airtime" :
+     type === "data" ? "Data" : "Bill Payment");
 
   return {
     id: String(row.id || ""),
     type,
     title: String(title),
-    details,
-    amount: Number(row.amount || row.value || row.deposit_amount || 0),
+    details: detailsOf(row),
+    amount: Number(row.amount || row.price || row.total || row.value || 0),
     status: String(row.status || row.state || "success").toLowerCase(),
-    reference: String(row.reference || row.ref || row.transaction_reference || row.payment_reference || ""),
+    reference: String(row.reference || row.ref || row.order_ref || row.transaction_reference || ""),
     token: tokenOf(row.token || title),
     created_at: row.created_at || row.createdAt || row.submitted_at || row.date || row.updated_at || new Date().toISOString(),
   };
@@ -78,38 +99,13 @@ export default async function handler(req, res) {
     const prof = await supabase(`/rest/v1/profiles?id=eq.${user.id}&select=balance`);
     const balance = Number((Array.isArray(prof.data) && prof.data[0]?.balance) || 0);
 
-    const tables = [
-      "bill_history", "transactions", "wallet_transactions", "history",
-      "deposits", "deposit_requests", "wallet_deposits", "manual_deposits",
-      "withdrawals", "withdrawal_requests", "wallet_withdrawals",
-      "airtime_orders", "airtime_transactions",
-      "data_orders", "data_transactions",
-      "vtu_orders", "bills", "bill_payments", "bill_transactions"
-    ];
-
-    const identityPairs = [
-      ["user_id", user.id],
-      ["user_id", user.email],
-      ["email", user.email],
-      ["user_email", user.email],
-      ["profile_id", user.id],
-      ["customer_id", user.id],
-      ["account_id", user.id],
-      ["owner_id", user.id],
-      ["uid", user.id],
-      ["created_by", user.id],
-    ].filter(([, v]) => v);
-
     let items = [];
-
-    for (const table of tables) {
-      for (const [col, val] of identityPairs) {
-        const r = await supabase(
-          `/rest/v1/${table}?${col}=eq.${encodeURIComponent(val)}&select=*&limit=200`
-        );
-        if (r.ok && Array.isArray(r.data) && r.data.length) {
-          items.push(...r.data.map((row) => normalize(row, table)));
-        }
+    for (const table of ["bill_history", "orders"]) {
+      const r = await supabase(
+        `/rest/v1/${table}?user_id=eq.${user.id}&select=*&order=created_at.desc&limit=200`
+      );
+      if (r.ok && Array.isArray(r.data)) {
+        items.push(...r.data.map((row) => normalize(row, table)));
       }
     }
 
