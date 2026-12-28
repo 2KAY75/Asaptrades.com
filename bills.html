@@ -21,7 +21,7 @@ h3{margin:18px 0 10px}
 .provider{border:2px solid #e3eaf4;border-radius:16px;padding:14px 6px;text-align:center;cursor:pointer;background:#fff}
 .provider.active{border-color:#0057ff;background:#eef4ff}
 .logo{width:52px;height:52px;margin:auto;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:13px}
-.dstv{background:linear-gradient(135deg,#0033a0,#00a3e0)}
+.【entity-dstv¦canonical_name=DStv】{background:linear-gradient(135deg,#0033a0,#00a3e0)}
 .gotv{background:linear-gradient(135deg,#009444,#8dc63f)}
 .startimes{background:linear-gradient(135deg,#f26522,#ffc20e);color:#571f00}
 .waec{background:linear-gradient(135deg,#006b3f,#00a651)}
@@ -61,16 +61,16 @@ input,select{width:100%;padding:14px;border:1px solid #ccd6e4;border-radius:12px
 <div class="card">
 <h3 style="margin-top:0">Bill Type</h3>
 <div class="tabs">
-<button class="tab" data-cat="electricity" onclick="setCat('electricity',this)">💡 Electricity</button>
-<button class="tab active" data-cat="cable" onclick="setCat('cable',this)">📺 Cable TV</button>
-<button class="tab" data-cat="exam" onclick="setCat('exam',this)">🎓 Exam Pin</button>
+<button class="tab" onclick="setCat('electricity',this)">💡 Electricity</button>
+<button class="tab active" onclick="setCat('cable',this)">📺 Cable TV</button>
+<button class="tab" onclick="setCat('exam',this)">🎓 Exam Pin</button>
 </div>
 
 <div id="cableBox">
 <h3>Cable Provider</h3>
 <div class="providers">
-<div class="provider active" onclick="setProvider('dstv',this)"><div class="logo dstv">DStv</div><b>DStv</b><span>Premium TV</span></div>
-<div class="provider" onclick="setProvider('gotv',this)"><div class="logo gotv">GOtv</div><b>GOtv</b><span>Family TV</span></div>
+<div class="provider active" onclick="setProvider('【entity-dstv¦canonical_name=DStv】',this)"><div class="logo 【entity-dstv¦canonical_name=DStv】">D&#83;tv</div><b>D&#83;tv</b><span>Premium TV</span></div>
+<div class="provider" onclick="setProvider('gotv',this)"><div class="logo gotv">GO&#116;v</div><b>GO&#116;v</b><span>Family TV</span></div>
 <div class="provider" onclick="setProvider('startimes',this)"><div class="logo startimes">STAR</div><b>StarTimes</b><span>Value TV</span></div>
 </div>
 <h3>Choose Package</h3>
@@ -114,7 +114,7 @@ input,select{width:100%;padding:14px;border:1px solid #ccd6e4;border-radius:12px
 <label>Phone Number</label>
 <input id="phone" inputmode="tel" placeholder="08012345678">
 <label>Amount (₦)</label>
-<input id="amount" inputmode="numeric" placeholder="Select a package first">
+<input id="amount" inputmode="numeric" placeholder="Select a package first" readonly>
 
 <button class="pay" id="payBtn" onclick="payBill()">Pay Cable TV</button>
 <p id="msg"></p>
@@ -142,14 +142,14 @@ const money=n=>"₦"+Number(n||0).toLocaleString();
 
 function describe(name){
   const n=name.toLowerCase();
-  if(n.includes("premium")) return "📺 Full premium channels, movies, sports and entertainment.";
-  if(n.includes("sport")) return "⚽ Live football and sports channels package.";
-  if(n.includes("compact")) return "🎬 Movies, series, kids and family entertainment.";
-  if(n.includes("family")) return "👨‍👩‍👧 Family channels for everybody at home.";
-  if(n.includes("access")||n.includes("starter")||n.includes("wall")) return "✅ Affordable starter channels for daily viewing.";
-  if(n.includes("waec")) return "🎓 WAEC result checker PIN, delivered instantly.";
-  if(n.includes("jamb")) return "🎓 JAMB registration PIN, delivered instantly.";
-  return "📺 Quality TV channels package, instant activation.";
+  if(n.includes("premium")) return "Full premium channels, movies, sports and entertainment.";
+  if(n.includes("sport")) return "Live football and sports channels package.";
+  if(n.includes("compact")) return "Movies, series, kids and family entertainment.";
+  if(n.includes("family")) return "Family channels for everybody at home.";
+  if(n.includes("access")||n.includes("starter")||n.includes("wall")) return "Affordable starter channels for daily viewing.";
+  if(n.includes("waec")) return "WAEC result checker PIN, delivered instantly.";
+  if(n.includes("jamb")) return "JAMB registration PIN, delivered instantly.";
+  return "Quality TV channels package, instant activation.";
 }
 function icon(name){
   const n=name.toLowerCase();
@@ -160,14 +160,34 @@ function icon(name){
   return "📺";
 }
 
+function storedSession(){
+  for(let i=0;i<localStorage.length;i++){
+    const key=localStorage.key(i);
+    try{
+      const val=JSON.parse(localStorage.getItem(key));
+      const token=val?.access_token || val?.currentSession?.access_token || val?.session?.access_token;
+      if(token){
+        const payload=JSON.parse(atob(token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));
+        return {access_token:token,user:{id:payload.sub,email:payload.email||""}};
+      }
+    }catch(e){}
+  }
+  return null;
+}
+
 async function init(){
-  const {data}=await sb.auth.getSession();
-  session=data.session;
-  if(!session){ location.href="/auth.html"; return; }
+  loadPlans();
+  try{
+    const {data}=await sb.auth.getSession();
+    session=data.session || storedSession();
+  }catch(e){ session=storedSession(); }
+  if(!session){
+    $("email").innerHTML='Please <a href="/auth.html" style="color:#fff;font-weight:bold">login first</a>';
+    return;
+  }
   $("email").textContent=session.user.email;
   const {data:profile}=await sb.from("profiles").select("*").eq("id",session.user.id).single();
   if(profile) $("balance").textContent=money(profile.wallet_balance ?? profile.balance ?? profile.amount ?? 0);
-  loadPlans();
 }
 
 function setCat(cat,btn){
@@ -221,6 +241,7 @@ async function loadPlans(){
 
 async function payBill(){
   const msg=$("msg"); msg.style.color="#c00"; msg.textContent="";
+  if(!session){ msg.textContent="Please login first"; return; }
   let body={category,provider,phone:$("phone").value.trim(),amount:Number($("amount").value||0)};
 
   if(category==="cable"){
@@ -260,7 +281,5 @@ async function payBill(){
 }
 init();
 </script>
-</body>
-</html>
 </body>
 </html>
