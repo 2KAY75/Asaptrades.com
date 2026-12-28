@@ -106,8 +106,7 @@ export default async function handler(req, res) {
       if (!variationCode) return res.status(400).json({ success: false, error: "Select a package first" });
 
       const planRes = await fetch(
-        `https://api.vtu.ng/v1/bills/cable-plans?provider=${encodeURIComponent(provider)}`,
-        { headers: { Authorization: `Bearer ${VTU_KEY}` } }
+        `https://asaptrades.com.ng/api/bills-plans?category=cable&provider=${encodeURIComponent(provider)}`
       );
       const planData = await planRes.json().catch(() => null);
       const plan = findPlans(planData).find(
@@ -152,8 +151,7 @@ export default async function handler(req, res) {
       if (!variationCode) return res.status(400).json({ success: false, error: "Select a package first" });
 
       const planRes = await fetch(
-        `https://api.vtu.ng/v1/bills/education-plans?provider=${encodeURIComponent(provider)}`,
-        { headers: { Authorization: `Bearer ${VTU_KEY}` } }
+        `https://asaptrades.com.ng/api/bills-plans?category=exam&provider=${encodeURIComponent(provider)}`
       );
       const planData = await planRes.json().catch(() => null);
       const plan = findPlans(planData).find(
