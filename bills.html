@@ -21,7 +21,6 @@ label{display:block;font-weight:700;margin:14px 0 7px}
 select,input{width:100%;padding:15px;border:1px solid #d7deea;border-radius:14px;font-size:16px;background:#fff}
 .plan{border:2px solid #e5eaf3;border-radius:16px;padding:15px;margin:10px 0;cursor:pointer;background:#fbfcff}
 .plan.selected{border-color:#0b6bff;background:#eef5ff}
-.plan b{font-size:16px}
 .plan span{float:right;font-weight:800;color:#052e7a}
 .plan p{margin:7px 0 0;color:#5b6472;font-size:14px;line-height:1.45}
 .pay{width:100%;border:0;border-radius:15px;padding:16px;background:#0b6bff;color:#fff;font-size:17px;font-weight:800;margin-top:18px}
@@ -60,7 +59,7 @@ select,input{width:100%;padding:15px;border:1px solid #d7deea;border-radius:14px
 </div>
 
 <div id="electricityBox" class="hidden">
-<label>Electricity Company</option></label>
+<label>Electricity Company</label>
 <select id="disco">
 <option value="abedc">Aba Electric (ABEDC)</option>
 <option value="aedc">Abuja Electric (AEDC)</option>
@@ -131,7 +130,6 @@ function provider(){
 
 function describe(p){
   const name = String(p.name || "").toLowerCase();
-  if(category === "electricity") return "⚡ Instant meter token delivered after successful payment.";
   if(category === "exam") return "🎓 Exam PIN delivered instantly after successful payment.";
   if(name.includes("premium")) return "📺 Premium channels, movies, sports and entertainment.";
   if(name.includes("compact")) return "📺 Popular movies, series, kids and entertainment channels.";
@@ -143,15 +141,59 @@ function describe(p){
   return "📺 Instant subscription delivered to your smartcard.";
 }
 
+function storedSession(){
+  try{
+    const raw = localStorage.getItem("asap_session");
+    if(!raw) return null;
+    let obj = null;
+    try{ obj = JSON.parse(raw); }catch(e){}
+    const token =
+      (typeof obj === "string" ? obj : "") ||
+      obj?.access_token ||
+      obj?.accessToken ||
+      obj?.token ||
+      obj?.session?.access_token ||
+      obj?.data?.session?.access_token ||
+      (raw.split(".").length === 3 ? raw : "");
+    if(!token) return null;
+    let user = obj?.user || obj?.session?.user || obj?.data?.user || null;
+    if(!user){
+      const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));
+      user = {id:payload.sub, email:payload.email || ""};
+    }
+    return {access_token:token, user:user};
+  }catch(e){ return null; }
+}
+
 async function loadUser(){
-  const {data} = await supabaseClient.auth.getSession();
-  if(!data.session){ location.href = "auth.html"; return; }
-  sessionUser = data.session.user;
-  accessToken = data.session.access_token;
-  const {data:profile} = await supabaseClient
-    .from("profiles").select("*").eq("id", sessionUser.id).single();
+  let session = null;
+  try{
+    const {data} = await supabaseClient.auth.getSession();
+    session = data.session || storedSession();
+  }catch(e){
+    session = storedSession();
+  }
+  if(!session){
+    $("msg").innerHTML = 'Please <a href="auth.html">login first</a>';
+    return;
+  }
+  sessionUser = session.user;
+  accessToken = session.access_token;
+
+  const r = await fetch(
+    "https://icpimtzdnljzkdqsbtoh.supabase.co/rest/v1/profiles?id=eq." +
+    sessionUser.id + "&select=*",
+    {
+      headers:{
+        "apikey":"sb_publishable_fneaGdd41a08wqgllM8-Dw_5d0WZ5u9",
+        "Authorization":"Bearer " + accessToken
+      }
+    }
+  );
+  const rows = await r.json().catch(() => []);
+  const profile = Array.isArray(rows) ? rows[0] : null;
   if(profile){
-    $("balance").textContent = money(profile.wallet_balance ?? profile.balance ?? 0);
+    $("balance").textContent = money(profile.balance ?? profile.wallet_balance ?? 0);
     if(profile.phone) $("phone").value = profile.phone;
   }
 }
@@ -211,6 +253,7 @@ document.querySelectorAll(".tab").forEach(btn => {
 $("payBtn").onclick = async () => {
   const phone = $("phone").value.trim();
   if(!phone){ $("msg").textContent = "Enter phone number."; return; }
+  if(!accessToken){ $("msg").textContent = "Login first, then return to Pay Bills."; return; }
 
   let amount = 0;
   let customer = "";
