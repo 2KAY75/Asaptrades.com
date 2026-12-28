@@ -27,6 +27,7 @@ select,input{width:100%;border:1px solid #d1d5db;border-radius:14px;padding:15px
 .plan p{margin:0;color:#6b7280;line-height:1.4;font-size:14px}
 .plan .price{margin-left:auto;color:#0057ff;font-weight:900;white-space:nowrap}
 .notice{background:#eff6ff;color:#1d4ed8;border-radius:14px;padding:14px;margin-top:14px;line-height:1.5}
+.retry{width:100%;border:0;background:#0057ff;color:#fff;border-radius:12px;padding:12px;font-weight:900;margin-top:10px}
 .pay{width:100%;border:0;background:#0057ff;color:#fff;border-radius:16px;padding:17px;font-size:18px;font-weight:900;margin-top:18px}
 .pay:disabled{opacity:.55}
 .result{display:none;border-radius:18px;padding:18px;margin-top:16px;line-height:1.6}
@@ -58,14 +59,13 @@ select,input{width:100%;border:1px solid #d1d5db;border-radius:14px;padding:15px
     <div id="section-cable">
       <label>Cable Provider</label>
       <select id="cableProvider" onchange="loadPlans()">
-        <option value="【entity-dstv¦canonical_name=DStv】">【entity-DStv¦canonical_name=DStv】</option>
-        <option value="gotv">GOtv</option>
-        <option value="startimes">StarTimes</option>
+        <option value="dstv">&#68;Stv</option>
+        <option value="gotv">&#71;Otv</option>
+        <option value="startimes">&#83;tarTimes</option>
       </select>
 
       <label>Smartcard / IUC Number</label>
       <input id="smartcard" inputmode="numeric" placeholder="Enter smartcard number">
-
       <div id="cablePlans" class="plans"></div>
     </div>
 
@@ -106,9 +106,8 @@ select,input{width:100%;border:1px solid #d1d5db;border-radius:14px;padding:15px
         <option value="jamb">JAMB</option>
       </select>
 
-      <label id="profileLabel">Profile ID (JAMB only)</label>
+      <label>Profile ID (JAMB only)</label>
       <input id="profileId" placeholder="Enter JAMB profile ID if required">
-
       <div id="examPlans" class="plans"></div>
     </div>
 
@@ -130,6 +129,7 @@ select,input{width:100%;border:1px solid #d1d5db;border-radius:14px;padding:15px
 let currentTab = "cable";
 let selectedPlan = null;
 let currentPlans = [];
+let lastPlanError = "";
 
 function getToken() {
   for (let i = 0; i < localStorage.length; i++) {
@@ -190,6 +190,7 @@ function normalizePlans(data) {
 }
 
 async function fetchPlans(category, provider) {
+  lastPlanError = "";
   const urls = [
     `/api/bills-plans?category=${category}&provider=${provider}`,
     `/api/bills-plans?provider=${provider}`,
@@ -204,16 +205,19 @@ async function fetchPlans(category, provider) {
       const data = await res.json().catch(() => ({}));
       const plans = normalizePlans(data);
       if (plans.length) return plans;
-    } catch (e) {}
+      if (data.error) lastPlanError = data.error;
+    } catch (e) {
+      lastPlanError = "Network error loading plans";
+    }
   }
   return [];
 }
 
 async function loadPlans() {
   if (currentTab === "electricity") return;
-  const provider = currentTab === "cable"
+  const provider = (currentTab === "cable"
     ? document.getElementById("cableProvider").value
-    : document.getElementById("examProvider").value;
+    : document.getElementById("examProvider").value).trim().toLowerCase();
   const box = document.getElementById(currentTab === "cable" ? "cablePlans" : "examPlans");
 
   selectedPlan = null;
@@ -222,7 +226,11 @@ async function loadPlans() {
   currentPlans = await fetchPlans(currentTab, provider);
 
   if (!currentPlans.length) {
-    box.innerHTML = '<div class="notice">Plans temporarily unavailable. Please try again shortly.</div>';
+    box.innerHTML = `<div class="notice">
+      Plans temporarily unavailable. Please try again shortly.
+      ${lastPlanError ? "<br><small>" + esc(lastPlanError) + "</small>" : ""}
+      <button class="retry" onclick="loadPlans()">Retry Plans</button>
+    </div>`;
     return;
   }
 
@@ -261,7 +269,7 @@ async function payBill() {
   let payload = { category: currentTab, phone };
 
   if (currentTab === "cable") {
-    const provider = document.getElementById("cableProvider").value;
+    const provider = document.getElementById("cableProvider").value.trim().toLowerCase();
     const smartcard = document.getElementById("smartcard").value.trim();
     if (!smartcard) return showResult(false, "Enter smartcard / IUC number.");
     if (!selectedPlan) return showResult(false, "Select a cable package.");
@@ -276,7 +284,7 @@ async function payBill() {
   }
 
   if (currentTab === "electricity") {
-    const disco = document.getElementById("disco").value;
+    const disco = document.getElementById("disco").value.trim().toLowerCase();
     const meterType = document.getElementById("meterType").value;
     const meter = document.getElementById("meter").value.trim();
     const amount = Number(document.getElementById("electricAmount").value || 0);
@@ -295,7 +303,7 @@ async function payBill() {
   }
 
   if (currentTab === "exam") {
-    const provider = document.getElementById("examProvider").value;
+    const provider = document.getElementById("examProvider").value.trim().toLowerCase();
     const profileId = document.getElementById("profileId").value.trim();
     if (!selectedPlan) return showResult(false, "Select an exam plan.");
     if (provider === "jamb" && !profileId) return showResult(false, "Enter JAMB profile ID.");
@@ -364,6 +372,9 @@ document.getElementById("phone").addEventListener("change", e => {
 
 loadBalance();
 loadPlans();
+</script>
+</body>
+</html>
 </script>
 </body>
 </html>
