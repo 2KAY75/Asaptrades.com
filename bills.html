@@ -1,6 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pay Bills - ASAP Trade</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;margin:0;background:#f3f6fb;color:#111827}
+.wrap{max-width:520px;margin:auto;padding:16px}
+.wallet{background:linear-gradient(135deg,#052e7a,#0b6bff);color:#fff;border-radius:22px;padding:22px;margin-bottom:16px}
+.wallet small{letter-spacing:2px;opacity:.85}
+.wallet h1{margin:8px 0;font-size:34px}
+.wallet p{margin:0;opacity:.9}
+.card{background:#fff;border-radius:20px;padding:18px;margin-bottom:16px;box-shadow:0 8px 24px rgba(0,0,0,.07)}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
+.tab{border:0;border-radius:14px;padding:14px 6px;font-weight:700;background:#e8eefc;color:#052e7a}
+.tab.active{background:#0b6bff;color:#fff}
+label{display:block;font-weight:700;margin:14px 0 7px}
+select,input{width:100%;padding:15px;border:1px solid #d7deea;border-radius:14px;font-size:16px;background:#fff}
+.plan{border:2px solid #e5eaf3;border-radius:16px;padding:15px;margin:10px 0;cursor:pointer;background:#fbfcff}
+.plan.selected{border-color:#0b6bff;background:#eef5ff}
+.plan b{font-size:16px}
+.plan span{float:right;font-weight:800;color:#052e7a}
+.plan p{margin:7px 0 0;color:#5b6472;font-size:14px;line-height:1.45}
+.pay{width:100%;border:0;border-radius:15px;padding:16px;background:#0b6bff;color:#fff;font-size:17px;font-weight:800;margin-top:18px}
+.pay:disabled{opacity:.55}
+.msg{margin-top:14px;padding:13px;border-radius:13px;background:#eef5ff;line-height:1.5;word-break:break-word}
+.back{display:inline-block;margin-bottom:12px;color:#052e7a;font-weight:700;text-decoration:none}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="wallet.html">← Back to Wallet</a>
+
+<div class="wallet">
+<small>WALLET BALANCE</small>
+<h1 id="balance">₦0</h1>
+<p>Pay cable, electricity and exam pins instantly</p>
+</div>
+
+<div class="card">
+<div class="tabs">
+<button class="tab active" data-cat="cable">📺 Cable</button>
+<button class="tab" data-cat="electricity">⚡ Electricity</button>
+<button class="tab" data-cat="exam">🎓 Exam</button>
+</div>
+
+<div id="cableBox">
+<label>Cable Provider</label>
+<select id="cableProvider">
+<option value="【entity-dstv¦canonical_name=DStv】">【entity-DStv¦canonical_name=DStv】</option>
+<option value="gotv">GOtv</option>
+<option value="startimes">StarTimes</option>
+</select>
+<label>Smartcard / IUC Number</label>
+<input id="smartcard" inputmode="numeric" placeholder="Enter smartcard number">
+</div>
+
+<div id="electricityBox" class="hidden">
+<label>Electricity Company</option></label>
+<select id="disco">
 <option value="abedc">Aba Electric (ABEDC)</option>
 <option value="aedc">Abuja Electric (AEDC)</option>
-<option value="bedc">Benin Electric (BEDC)</option>
+<option value="bedc" selected>Benin Electric (BEDC)</option>
 <option value="eedc">Enugu Electric (EEDC)</option>
 <option value="ekedc">Eko Electric (EKEDC)</option>
 <option value="ibedc">Ibadan Electric (IBEDC)</option>
@@ -10,3 +74,207 @@
 <option value="kedco">Kano Electric (KEDCO)</option>
 <option value="phed">Port Harcourt Electric (PHED)</option>
 <option value="yedc">Yola Electric (YEDC)</option>
+</select>
+<label>Meter Type</label>
+<select id="meterType">
+<option value="prepaid">Prepaid</option>
+<option value="postpaid">Postpaid</option>
+</select>
+<label>Meter Number</label>
+<input id="meter" inputmode="numeric" placeholder="Enter meter number">
+<label>Amount, minimum ₦1,000</label>
+<input id="elecAmount" type="number" min="1000" value="1000">
+</div>
+
+<div id="examBox" class="hidden">
+<label>Exam Provider</label>
+<select id="examProvider">
+<option value="waec">WAEC</option>
+<option value="jamb">JAMB</option>
+</select>
+<label>Service Type</label>
+<select id="serviceType">
+<option value="result_checker">WAEC Result Checker</option>
+<option value="utme">JAMB UTME</option>
+<option value="direct_entry">JAMB Direct Entry</option>
+</select>
+</div>
+
+<label>Phone Number</label>
+<input id="phone" inputmode="tel" placeholder="09115683624">
+
+<div id="plans"></div>
+<div id="msg" class="msg">Loading plans...</div>
+<button id="payBtn" class="pay">Pay Bill</button>
+</div>
+</div>
+
+<script>
+const supabaseClient = supabase.createClient(
+"https://icpimtzdnljzkdqsbtoh.supabase.co",
+"sb_publishable_fneaGdd41a08wqgllM8-Dw_5d0WZ5u9"
+);
+
+let category = "cable";
+let selectedPlan = null;
+let sessionUser = null;
+let accessToken = "";
+
+const $ = id => document.getElementById(id);
+const money = n => "₦" + Number(n || 0).toLocaleString();
+
+function provider(){
+  if(category === "cable") return $("cableProvider").value;
+  if(category === "electricity") return $("disco").value;
+  return $("examProvider").value;
+}
+
+function describe(p){
+  const name = String(p.name || "").toLowerCase();
+  if(category === "electricity") return "⚡ Instant meter token delivered after successful payment.";
+  if(category === "exam") return "🎓 Exam PIN delivered instantly after successful payment.";
+  if(name.includes("premium")) return "📺 Premium channels, movies, sports and entertainment.";
+  if(name.includes("compact")) return "📺 Popular movies, series, kids and entertainment channels.";
+  if(name.includes("family")) return "👨‍👩‍👧 Family entertainment, movies and kids channels.";
+  if(name.includes("access")) return "📺 Affordable basic channels for everyday viewing.";
+  if(name.includes("supa")) return "⭐ More channels, movies and entertainment value.";
+  if(name.includes("jolli")) return "😊 Fun family channels at a friendly price.";
+  if(name.includes("jinja")) return "📺 Budget friendly entertainment package.";
+  return "📺 Instant subscription delivered to your smartcard.";
+}
+
+async function loadUser(){
+  const {data} = await supabaseClient.auth.getSession();
+  if(!data.session){ location.href = "auth.html"; return; }
+  sessionUser = data.session.user;
+  accessToken = data.session.access_token;
+  const {data:profile} = await supabaseClient
+    .from("profiles").select("*").eq("id", sessionUser.id).single();
+  if(profile){
+    $("balance").textContent = money(profile.wallet_balance ?? profile.balance ?? 0);
+    if(profile.phone) $("phone").value = profile.phone;
+  }
+}
+
+async function loadPlans(){
+  selectedPlan = null;
+  $("plans").innerHTML = "";
+  if(category === "electricity"){
+    $("msg").textContent = "Enter meter number and amount, minimum ₦1,000.";
+    return;
+  }
+  $("msg").textContent = "Loading plans...";
+  let url = "/api/bills-plans?category=" + category + "&provider=" + provider();
+  if(category === "exam") url += "&service_type=" + $("serviceType").value;
+  try{
+    const r = await fetch(url);
+    const d = await r.json();
+    const plans = d.plans || [];
+    if(!plans.length){
+      $("msg").textContent = d.message || "No plans available now.";
+      return;
+    }
+    $("msg").textContent = "Select a package below.";
+    plans.forEach(p => {
+      const div = document.createElement("div");
+      div.className = "plan";
+      div.innerHTML = "<b>" + (p.name || p.variation_code) + "</b><span>" +
+        money(p.amount) + "</span><p>" + describe(p) + "</p>";
+      div.onclick = () => {
+        document.querySelectorAll(".plan").forEach(x => x.classList.remove("selected"));
+        div.classList.add("selected");
+        selectedPlan = p;
+      };
+      $("plans").appendChild(div);
+    });
+  }catch(e){
+    $("msg").textContent = "Could not load plans. Refresh page.";
+  }
+}
+
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+    btn.classList.add("active");
+    category = btn.dataset.cat;
+    $("cableBox").classList.toggle("hidden", category !== "cable");
+    $("electricityBox").classList.toggle("hidden", category !== "electricity");
+    $("examBox").classList.toggle("hidden", category !== "exam");
+    loadPlans();
+  };
+});
+
+["cableProvider","examProvider","serviceType"].forEach(id => {
+  $(id).onchange = loadPlans;
+});
+
+$("payBtn").onclick = async () => {
+  const phone = $("phone").value.trim();
+  if(!phone){ $("msg").textContent = "Enter phone number."; return; }
+
+  let amount = 0;
+  let customer = "";
+
+  if(category === "electricity"){
+    customer = $("meter").value.trim();
+    amount = Number($("elecAmount").value);
+    if(!customer){ $("msg").textContent = "Enter meter number."; return; }
+    if(amount < 1000){ $("msg").textContent = "Electricity minimum is ₦1,000."; return; }
+  }else{
+    if(!selectedPlan){ $("msg").textContent = "Select a package first."; return; }
+    amount = Number(selectedPlan.amount);
+    customer = category === "cable" ? $("smartcard").value.trim() : phone;
+    if(category === "cable" && !customer){
+      $("msg").textContent = "Enter smartcard number."; return;
+    }
+  }
+
+  $("payBtn").disabled = true;
+  $("msg").textContent = "Processing payment...";
+
+  const code = selectedPlan ? String(selectedPlan.variation_code || selectedPlan.code || selectedPlan.slug || selectedPlan.id || "") : "";
+
+  try{
+    const r = await fetch("/api/bills-buy", {
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "Authorization":"Bearer " + accessToken
+      },
+      body:JSON.stringify({
+        category:category,
+        provider:provider(),
+        variation_code:code,
+        plan_code:code,
+        code:code,
+        amount:amount,
+        phone:phone,
+        customer_id:customer,
+        smartcard_number:$("smartcard").value.trim(),
+        meter_number:$("meter").value.trim(),
+        meter_type:$("meterType").value,
+        service_type:$("serviceType").value,
+        access_token:accessToken
+      })
+    });
+    const d = await r.json().catch(() => ({}));
+    if(r.ok && d.success !== false){
+      const token = d.token || d.data?.token || d.pin || d.data?.pin || "";
+      $("msg").innerHTML = "✅ <b>Delivered / Successful</b><br>" +
+        (d.message || "Payment successful.") +
+        (token ? "<br><b>Token/PIN:</b> " + token : "");
+      await loadUser();
+    }else{
+      $("msg").textContent = "❌ " + (d.message || d.error?.message || "Payment failed. Wallet refunded if debited.");
+      await loadUser();
+    }
+  }catch(e){
+    $("msg").textContent = "❌ Network error. Check history before paying again.";
+  }
+  $("payBtn").disabled = false;
+};
+
+loadUser().then(loadPlans);
+</script>
+</body>
+</html>
