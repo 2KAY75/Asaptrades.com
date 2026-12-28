@@ -59,7 +59,7 @@ async function addHistory(row) {
     { user_id: row.user_id, type: row.type, amount: row.amount, status: row.status, reference: row.reference, created_at: row.created_at },
     { user_id: row.user_id, description: row.title, amount: row.amount, status: row.status, reference: row.reference, created_at: row.created_at },
   ];
-  for (const table of ["transactions", "wallet_transactions", "history"]) {
+  for (const table of ["bill_history", "transactions", "wallet_transactions", "history"]) {
     for (const v of variants) {
       const r = await supabase(`/rest/v1/${table}`, {
         method: "POST",
@@ -112,7 +112,6 @@ export default async function handler(req, res) {
     const disco = DISCO_SLUGS[discoRaw] || discoRaw;
     const meterType = String(b.meter_type || "prepaid").toLowerCase();
     const meter = String(b.meter_number || b.meter || "").replace(/\s+/g, "");
-    const phone = String(b.phone || "").trim();
     const amount = Number(b.amount || 0);
     const planName = String(b.plan_name || b.planName || "").trim();
 
@@ -202,14 +201,14 @@ export default async function handler(req, res) {
     const tokenOut = extractToken(finalData);
     const units = deepFind(finalData, ["electricity_units", "units"]);
     const finalTitle = tokenOut ? `${title} Token: ${tokenOut}` : title;
-    const historyStatus = status === "completed" ? "success" : "pending";
+    const historyStatus = (status === "completed" || tokenOut) ? "success" : "pending";
 
     await addHistory({ user_id: user.id, type: "bill", title: finalTitle, amount, status: historyStatus, reference: vtuRef, created_at: new Date().toISOString() });
 
     return res.status(200).json({
       success: true,
       status,
-      message: status === "completed" ? "Delivered Successfully" : "Payment processing, token will appear in History shortly",
+      message: (status === "completed" || tokenOut) ? "Delivered Successfully" : "Payment processing, token will appear in History shortly",
       token: tokenOut,
       units,
       reference: vtuRef,
