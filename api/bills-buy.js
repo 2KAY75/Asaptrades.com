@@ -60,6 +60,22 @@ async function addHistory(row) {
   }
 }
 
+const DISCO_SLUGS = {
+  ikeja: "ikeja-electric",
+  eko: "eko-electric",
+  abuja: "abuja-electric",
+  ibadan: "ibadan-electric",
+  enugu: "enugu-electric",
+  portharcourt: "port-harcourt-electric",
+  "port-harcourt": "port-harcourt-electric",
+  kaduna: "kaduna-electric",
+  kano: "kano-electric",
+  jos: "jos-electric",
+  benin: "benin-electric",
+  yola: "yola-electric",
+  aba: "aba-electric",
+};
+
 export default async function handler(req, res) {
   try {
     if (req.method !== "POST") {
@@ -87,7 +103,8 @@ export default async function handler(req, res) {
     const account = String(
       b.smartcard_number || b.iuc_number || b.account_number || b.customer_id || ""
     ).replace(/\s+/g, "");
-    const disco = String(b.disco_slug || b.disco || "");
+    const discoRaw = String(b.disco_slug || b.disco || "").toLowerCase();
+    const disco = DISCO_SLUGS[discoRaw] || discoRaw;
     const meterType = String(b.meter_type || "prepaid").toLowerCase();
     const meter = String(b.meter_number || "").replace(/\s+/g, "");
     const phone = String(b.phone || "").replace(/\s+/g, "");
