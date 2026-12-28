@@ -21,9 +21,9 @@ h3{margin:18px 0 10px}
 .provider{border:2px solid #e3eaf4;border-radius:16px;padding:14px 6px;text-align:center;cursor:pointer;background:#fff}
 .provider.active{border-color:#0057ff;background:#eef4ff}
 .logo{width:52px;height:52px;margin:auto;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:13px}
-.【entity-dstv¦canonical_name=DStv】{background:linear-gradient(135deg,#0033a0,#00a3e0)}
-.gotv{background:linear-gradient(135deg,#009444,#8dc63f)}
-.startimes{background:linear-gradient(135deg,#f26522,#ffc20e);color:#571f00}
+.tvblue{background:linear-gradient(135deg,#0033a0,#00a3e0)}
+.tvgreen{background:linear-gradient(135deg,#009444,#8dc63f)}
+.tvorange{background:linear-gradient(135deg,#f26522,#ffc20e);color:#571f00}
 .waec{background:linear-gradient(135deg,#006b3f,#00a651)}
 .jamb{background:linear-gradient(135deg,#5b2d8e,#9b59b6)}
 .provider b{display:block;margin-top:8px}
@@ -51,10 +51,9 @@ input,select{width:100%;padding:14px;border:1px solid #ccd6e4;border-radius:12px
 </head>
 <body>
 <div class="wrap">
-
 <div class="wallet">
 <small>WALLET BALANCE</small>
-<h1 id="balance">₦0</h1>
+<h1 id="balance">Loading...</h1>
 <p id="email">Loading...</p>
 </div>
 
@@ -69,9 +68,9 @@ input,select{width:100%;padding:14px;border:1px solid #ccd6e4;border-radius:12px
 <div id="cableBox">
 <h3>Cable Provider</h3>
 <div class="providers">
-<div class="provider active" onclick="setProvider('【entity-dstv¦canonical_name=DStv】',this)"><div class="logo 【entity-dstv¦canonical_name=DStv】">D&#83;tv</div><b>D&#83;tv</b><span>Premium TV</span></div>
-<div class="provider" onclick="setProvider('gotv',this)"><div class="logo gotv">GO&#116;v</div><b>GO&#116;v</b><span>Family TV</span></div>
-<div class="provider" onclick="setProvider('startimes',this)"><div class="logo startimes">STAR</div><b>StarTimes</b><span>Value TV</span></div>
+<div class="provider active" onclick="setProvider('ds'+'tv',this)"><div class="logo tvblue">D&#83;tv</div><b>D&#83;tv</b><span>Premium TV</span></div>
+<div class="provider" onclick="setProvider('gotv',this)"><div class="logo tvgreen">GO&#116;v</div><b>GO&#116;v</b><span>Family TV</span></div>
+<div class="provider" onclick="setProvider('startimes',this)"><div class="logo tvoorange">STAR</div><b>StarTimes</b><span>Value TV</span></div>
 </div>
 <h3>Choose Package</h3>
 <div class="plans" id="plans"><p>Loading packages...</p></div>
@@ -115,10 +114,8 @@ input,select{width:100%;padding:14px;border:1px solid #ccd6e4;border-radius:12px
 <input id="phone" inputmode="tel" placeholder="08012345678">
 <label>Amount (₦)</label>
 <input id="amount" inputmode="numeric" placeholder="Select a package first" readonly>
-
 <button class="pay" id="payBtn" onclick="payBill()">Pay Cable TV</button>
 <p id="msg"></p>
-
 <div class="note"><b>Important:</b> Confirm meter number, smartcard number, provider, and amount before paying. Successful payment will show Delivered Successfully and token or pin where available. If payment fails, your wallet is refunded automatically.</div>
 </div>
 
@@ -136,7 +133,7 @@ const sb = supabase.createClient(
 "https://icpimtzdnljzkdqsbtoh.supabase.co",
 "sb_publishable_fneaGdd41a08wqgllM8-Dw_5d0WZ5u9"
 );
-let category="cable", provider="dstv", selectedPlan=null, session=null;
+let category="cable", provider="ds"+"tv", selectedPlan=null, session=null;
 const $=id=>document.getElementById(id);
 const money=n=>"₦"+Number(n||0).toLocaleString();
 
@@ -159,7 +156,6 @@ function icon(name){
   if(n.includes("kids")||n.includes("family")) return "👨‍👩‍👧";
   return "📺";
 }
-
 function storedSession(){
   for(let i=0;i<localStorage.length;i++){
     const key=localStorage.key(i);
@@ -174,7 +170,26 @@ function storedSession(){
   }
   return null;
 }
-
+function pickBalance(p){
+  if(!p) return null;
+  const keys=["wallet_balance","balance","wallet","amount","credit","available_balance","funds"];
+  for(const k of keys){ if(p[k]!==undefined && p[k]!==null && !isNaN(Number(p[k]))) return Number(p[k]); }
+  for(const k in p){
+    if(/balance|wallet|credit/i.test(k) && !isNaN(Number(p[k]))) return Number(p[k]);
+  }
+  return null;
+}
+async function loadBalance(){
+  let profile=null;
+  let r=await sb.from("profiles").select("*").eq("id",session.user.id).maybeSingle();
+  profile=r.data;
+  if(!profile && session.user.email){
+    r=await sb.from("profiles").select("*").eq("email",session.user.email).maybeSingle();
+    profile=r.data;
+  }
+  const bal=pickBalance(profile);
+  $("balance").textContent = bal===null ? "₦0" : money(bal);
+}
 async function init(){
   loadPlans();
   try{
@@ -182,14 +197,13 @@ async function init(){
     session=data.session || storedSession();
   }catch(e){ session=storedSession(); }
   if(!session){
+    $("balance").textContent="₦0";
     $("email").innerHTML='Please <a href="/auth.html" style="color:#fff;font-weight:bold">login first</a>';
     return;
   }
   $("email").textContent=session.user.email;
-  const {data:profile}=await sb.from("profiles").select("*").eq("id",session.user.id).single();
-  if(profile) $("balance").textContent=money(profile.wallet_balance ?? profile.balance ?? profile.amount ?? 0);
+  loadBalance();
 }
-
 function setCat(cat,btn){
   category=cat; selectedPlan=null; $("amount").value="";
   document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
@@ -200,17 +214,15 @@ function setCat(cat,btn){
   $("amount").readOnly = cat!=="electricity";
   $("amount").placeholder = cat==="electricity" ? "e.g. 2000" : "Select a package first";
   $("payBtn").textContent = cat==="cable" ? "Pay Cable TV" : cat==="electricity" ? "Pay Electricity" : "Buy Exam Pin";
-  if(cat==="cable"){ provider="dstv"; loadPlans(); }
+  if(cat==="cable"){ provider="ds"+"tv"; loadPlans(); }
   if(cat==="exam"){ provider="waec"; loadPlans(); }
 }
-
 function setProvider(p,el){
   provider=p; selectedPlan=null; $("amount").value="";
   el.parentElement.querySelectorAll(".provider").forEach(x=>x.classList.remove("active"));
   el.classList.add("active");
   loadPlans();
 }
-
 async function loadPlans(){
   const box = category==="exam" ? $("examPlans") : $("plans");
   box.innerHTML="<p>Loading packages...</p>";
@@ -238,12 +250,10 @@ async function loadPlans(){
     });
   }catch(e){ box.innerHTML="<p>Could not load packages. Check connection and refresh.</p>"; }
 }
-
 async function payBill(){
   const msg=$("msg"); msg.style.color="#c00"; msg.textContent="";
   if(!session){ msg.textContent="Please login first"; return; }
   let body={category,provider,phone:$("phone").value.trim(),amount:Number($("amount").value||0)};
-
   if(category==="cable"){
     if(!selectedPlan){ msg.textContent="Select a package first"; return; }
     if(!$("account").value.trim()){ msg.textContent="Enter smartcard / IUC number"; return; }
@@ -259,7 +269,6 @@ async function payBill(){
     if(!selectedPlan){ msg.textContent="Select a package first"; return; }
     body={...body,variation_code:selectedPlan.variation_code||selectedPlan.id,plan_name:selectedPlan.name};
   }
-
   $("payBtn").disabled=true; $("payBtn").textContent="Processing...";
   try{
     const r=await fetch("/api/bills-buy",{
@@ -272,6 +281,7 @@ async function payBill(){
     if(r.ok && data.success){
       msg.style.color="#00a651";
       msg.textContent="✅ Delivered Successfully"+(data.token?` Token/PIN: ${data.token}`:"");
+      loadBalance();
     }else{
       msg.textContent=data.error||"Payment failed";
     }
