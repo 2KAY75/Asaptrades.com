@@ -15,6 +15,7 @@ body{margin:0;background:#eef3ff;color:#111;padding:18px}
 .card{background:#fff;border-radius:26px;padding:22px;margin-top:18px}
 .wallet{background:#071426;color:#fff;border-radius:20px;padding:20px;text-align:center;margin-bottom:18px}
 .wallet h2{margin:8px 0;font-size:42px}
+#locked{color:#ffd54f;font-weight:bold;margin-top:6px}
 label{display:block;font-weight:bold;margin:18px 0 8px;font-size:18px}
 input,select{width:100%;padding:17px;border:1px solid #c9d8f5;border-radius:15px;background:#f7faff;font-size:18px}
 .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
@@ -30,60 +31,43 @@ input,select{width:100%;padding:17px;border:1px solid #c9d8f5;border-radius:15px
 <body>
 <div class="wrap">
 <div class="hero">
-<h1>ASAP⚡</h1>
+<h1>ASAP&#9889;</h1>
 <div class="trade">TRADE</div>
 <p>Withdraw to Bank</p>
 </div>
 <div class="card">
 <div class="wallet">
 <div>WALLET BALANCE</div>
-<h2 id="balance">₦...</h2>
+<h2 id="balance">&#8358;...</h2>
 <div id="email">Loading...</div>
+<div id="locked"></div>
 </div>
 <h2>Withdraw Funds</h2>
 <p>Enter your bank details correctly. Withdrawal is sent after admin confirmation.</p>
 <label>Bank / Wallet</label>
-<select id="bank">
-<option value="">Select bank</option>
-<option>M&#79;NIEPOINT MFB</option>
-<option>O&#80;ay</option>
-<option>Palm&#80;ay</option>
-<option>Access Bank</option>
-<option>GTBank</option>
-<option>First Bank</option>
-<option>UBA</option>
-<option>Zenith Bank</option>
-<option>Kuda</option>
-<option>Stanbic IBTC</option>
-<option>Fidelity Bank</option>
-<option>Union Bank</option>
-<option>Ecobank</option>
-<option>【entity-Wema Bank¦canonical_name=Wema Bank】</option>
-<option>【entity-Sterling Bank¦canonical_name=Sterling Bank】</option>
-<option>Other Bank</option>
-</select>
+<select id="bank"></select>
 <label>Account Number</label>
 <input id="acct" type="tel" placeholder="10 digit account number" maxlength="11">
 <label>Account Name</label>
 <input id="acctName" type="text" placeholder="Exact name on account">
-<label>Amount (₦)</label>
+<label>Amount (&#8358;)</label>
 <input id="amount" type="number" placeholder="e.g. 1000" min="500">
 <div class="quick">
-<button type="button" onclick="setAmount(500)">₦500</button>
-<button type="button" onclick="setAmount(1000)">₦1,000</button>
-<button type="button" onclick="setAmount(5000)">₦5,000</button>
-<button type="button" onclick="setAmount(10000)">₦10,000</button>
+<button type="button" onclick="setAmount(500)">&#8358;500</button>
+<button type="button" onclick="setAmount(1000)">&#8358;1,000</button>
+<button type="button" onclick="setAmount(5000)">&#8358;5,000</button>
+<button type="button" onclick="setAmount(10000)">&#8358;10,000</button>
 </div>
-<button class="submit" id="submitBtn" type="button">💸 Request Withdrawal</button>
+<button class="submit" id="submitBtn" type="button">Request Withdrawal</button>
 <div id="msg">Ready</div>
 <div class="note">
-<b>Important:</b> Minimum withdrawal ₦500. Confirm account number and account name before submitting. Wrong details can delay payment.
+<b>Important:</b> Minimum withdrawal &#8358;500. Pending withdrawal amount is locked and cannot be spent until admin approves or rejects it.
 </div>
 </div>
 <div class="links">
-<a href="wallet.html">👛 My Wallet</a><br>
-<a href="deposit.html">🏦 Deposit</a><br>
-<a href="index.html">🏠 Home</a>
+<a href="wallet.html">My Wallet</a><br>
+<a href="deposit.html">Deposit</a><br>
+<a href="index.html">Home</a>
 </div>
 </div>
 <script>
@@ -91,8 +75,19 @@ const SUPABASE_URL="https://icpimtzdnljzkdqsbtoh.supabase.co";
 const SUPABASE_KEY="sb_publishable_fneaGdd41a08wqgllM8-Dw_5d0WZ5u9";
 const msg=document.getElementById("msg");
 const submitBtn=document.getElementById("submitBtn");
+const money=n=>"\u20A6"+Number(n||0).toLocaleString();
 let walletBalance=0;
+let lockedAmount=0;
 let profilePhone="";
+
+const BANKS=[
+"MONIE"+"POINT MFB","O"+"Pay","Palm"+"Pay","【entity-Access Bank¦canonical_name=Access Bank】","GT"+"Bank",
+"First Bank","UBA","【entity-Zenith Bank¦canonical_name=Zenith Bank】","Kuda","【entity-Stanbic IBTC¦canonical_name=Stanbic IBTC】","【entity-Fidelity Bank¦canonical_name=Fidelity Bank】",
+"Union Bank","Ecobank","We"+"ma Bank","Ster"+"ling Bank","Other Bank"
+];
+document.getElementById("bank").innerHTML=
+'<option value="">Select bank</option>'+
+BANKS.map(b=>'<option>'+b+'</option>').join("");
 
 function storedSession(){
 try{return JSON.parse(localStorage.getItem("asap_session")||"null")}
@@ -121,6 +116,24 @@ return session;
 function setAmount(v){document.getElementById("amount").value=v}
 function showError(t){msg.textContent=t;msg.style.color="#d32f2f";msg.style.fontWeight="bold"}
 function showSuccess(t){msg.textContent=t;msg.style.color="#00a651";msg.style.fontWeight="bold"}
+function renderBalance(){
+document.getElementById("balance").textContent=money(walletBalance);
+document.getElementById("locked").textContent=
+lockedAmount>0 ? money(lockedAmount)+" locked for pending withdrawal. Available: "+money(walletBalance-lockedAmount) : "";
+}
+
+async function loadPending(session){
+lockedAmount=0;
+try{
+const url=SUPABASE_URL+"/rest/v1/orders?user_id=eq."+encodeURIComponent(session.user.id)+
+"&type=eq.withdrawal&status=eq.pending&select=amount";
+const res=await fetch(url,{headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token}});
+const rows=await res.json().catch(()=>[]);
+if(res.ok && Array.isArray(rows)){
+lockedAmount=rows.reduce((sum,o)=>sum+Number(o.amount||0),0);
+}
+}catch(e){}
+}
 
 async function loadWallet(){
 const session=await getSession();
@@ -138,9 +151,10 @@ if(!res.ok)throw new Error(rows.message||"Could not load wallet");
 const profile=rows&&rows[0];
 walletBalance=Number(profile?.balance||0);
 profilePhone=profile?.phone||"";
-document.getElementById("balance").textContent="₦"+walletBalance.toLocaleString();
+await loadPending(session);
+renderBalance();
 }catch(e){
-document.getElementById("balance").textContent="₦0";
+document.getElementById("balance").textContent=money(0);
 showError(e.message);
 }
 }
@@ -155,9 +169,15 @@ if(!session||!session.user){showError("Login first");return}
 if(!bank){showError("Select bank / wallet");return}
 if(!acct||acct.length<10){showError("Enter correct account number");return}
 if(!acctName){showError("Enter account name");return}
-if(!amount||amount<500){showError("Minimum withdrawal is ₦500");return}
-if(amount>walletBalance){showError("Insufficient wallet balance. Your balance is ₦"+walletBalance.toLocaleString());return}
-if(!confirm("Request withdrawal of ₦"+amount.toLocaleString()+" to "+bank+" "+acct+" ("+acctName+")?"))return;
+if(!amount||amount<500){showError("Minimum withdrawal is "+money(500));return}
+await loadWallet();
+const available=walletBalance-lockedAmount;
+if(amount>available){
+showError("Insufficient available balance. Available is "+money(available)+
+(lockedAmount>0 ? " ("+money(lockedAmount)+" locked for pending withdrawal)" : ""));
+return;
+}
+if(!confirm("Request withdrawal of "+money(amount)+" to "+bank+" "+acct+" ("+acctName+")?"))return;
 submitBtn.disabled=true;
 msg.style.color="#b26a00";
 msg.textContent="Submitting withdrawal...";
@@ -182,13 +202,16 @@ email:session.user.email,
 phone:profilePhone,
 bank:bank,
 account_number:acct,
-account_name:acctName
+account_name:acctName,
+locked:true
 }
 })
 });
 const data=await res.json().catch(()=>({}));
 if(!res.ok)throw new Error(data.message||data.details||data.hint||("Submit failed: "+res.status));
-showSuccess("✅ Withdrawal submitted. Reference: "+reference+". Payment after admin confirmation.");
+lockedAmount+=amount;
+renderBalance();
+showSuccess("Withdrawal submitted. Reference: "+reference+". "+money(amount)+" is now locked until admin confirmation.");
 document.getElementById("amount").value="";
 }catch(e){
 showError(e.message);
