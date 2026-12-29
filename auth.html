@@ -3,141 +3,260 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ASAP Trade Login</title>
+<title>Login / Register - ASAP Trade</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#07111f;color:#fff;display:flex;justify-content:center;padding:24px}
-.card{width:100%;max-width:420px;background:#0d1b2e;border:1px solid #1e3a5f;border-radius:18px;padding:24px;margin-top:30px}
-h1{text-align:center;margin:0 0 6px}
-p{text-align:center;color:#9fb3c8}
-label{display:block;margin:14px 0 6px;font-size:14px}
-input{width:100%;padding:14px;border-radius:12px;border:1px solid #294766;background:#081426;color:#fff;font-size:16px}
-.password-box{position:relative}
-.password-box input{padding-right:76px}
-#togglePassword{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:auto;margin:0;padding:8px 10px;border-radius:9px;background:#12365e;color:#fff;font-size:13px;font-weight:bold}
-button{width:100%;padding:15px;border:0;border-radius:12px;background:#00c853;color:#fff;font-size:16px;font-weight:bold;margin-top:18px}
-button.secondary{background:#12365e}
-button:disabled{opacity:.6}
-#msg{text-align:center;margin-top:14px;color:#ffd54f;min-height:24px;word-break:break-word}
+body{margin:0;background:#04101f;color:#fff;padding:22px 16px;min-height:100vh}
+.card{max-width:560px;margin:28px auto;background:#0a1c33;border:1px solid #17365e;border-radius:24px;padding:30px 22px}
+h1{text-align:center;margin:0;font-size:36px}
+.sub{text-align:center;color:#b8c7dd;font-size:18px;margin:14px 0 28px}
+label{display:block;font-size:18px;margin:20px 0 9px}
+input{width:100%;padding:17px;border:1px solid #2b4a73;border-radius:14px;background:#07182e;color:#fff;font-size:18px;outline:none}
+input::placeholder{color:#8ea3bd}
+.passWrap{position:relative}
+.passWrap input{padding-right:86px}
+.showBtn{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;border-radius:10px;background:#17365e;color:#fff;padding:9px 14px;font-weight:bold;cursor:pointer}
+.forgot{display:block;text-align:right;margin:12px 2px 4px;color:#4da3ff;font-weight:bold;text-decoration:none;font-size:16px}
+button.main{width:100%;border:0;border-radius:14px;padding:18px;font-size:20px;font-weight:bold;color:#fff;cursor:pointer;margin-top:16px}
+.create{background:#00c853}
+.login{background:#17365e}
+button.main:disabled{opacity:.6}
+#msg{text-align:center;margin-top:18px;color:#ffb300;font-size:17px;min-height:24px;word-break:break-word;font-weight:bold}
+.hidden{display:none}
+.home{display:block;text-align:center;margin-top:20px;color:#4da3ff;font-weight:bold;text-decoration:none;font-size:17px}
 </style>
 </head>
 <body>
 <div class="card">
 <h1>ASAP Trade</h1>
-<p>Login or create your wallet account</p>
+<p class="sub" id="subText">Login or create your wallet account</p>
 
+<div id="authBox">
 <label>Email</label>
-<input id="email" type="email" value="adminasaptradeng@gmail.com">
+<input id="email" type="email" placeholder="you@example.com" autocomplete="email">
 
 <label>Phone Number</label>
-<input id="phone" type="tel" value="09115683624">
+<input id="phone" type="tel" placeholder="09115683624" autocomplete="tel">
 
 <label>Password</label>
-<div class="password-box">
-<input id="password" type="password" placeholder="Your password">
-<button type="button" id="togglePassword">Show</button>
+<div class="passWrap">
+<input id="password" type="password" placeholder="Your password" autocomplete="current-password">
+<button type="button" class="showBtn" id="showBtn">Show</button>
 </div>
 
-<button type="button" id="createBtn">Create Account</button>
-<button type="button" id="loginBtn" class="secondary">Login</button>
+<a href="#" class="forgot" id="forgotLink">Forgot password?</a>
+
+<button type="button" class="main create" id="createBtn">Create Account</button>
+<button type="button" class="main login" id="loginBtn">Login</button>
+</div>
+
+<div id="resetBox" class="hidden">
+<label>New Password</label>
+<div class="passWrap">
+<input id="newPassword" type="password" placeholder="New password" autocomplete="new-password">
+<button type="button" class="showBtn" id="showNewBtn">Show</button>
+</div>
+
+<label>Confirm New Password</label>
+<input id="confirmPassword" type="password" placeholder="Confirm new password" autocomplete="new-password">
+
+<button type="button" class="main create" id="savePasswordBtn">Save New Password</button>
+</div>
+
 <div id="msg">Ready</div>
+<a class="home" href="index.html">Home</a>
 </div>
 
 <script>
-const SUPABASE_URL = "https://icpimtzdnljzkdqsbtoh.supabase.co";
-const SUPABASE_KEY = "sb_publishable_fneaGdd41a08wqgllM8-Dw_5d0WZ5u9";
-const msg = document.getElementById("msg");
-const createBtn = document.getElementById("createBtn");
-const loginBtn = document.getElementById("loginBtn");
-const passwordInput = document.getElementById("password");
-const togglePassword = document.getElementById("togglePassword");
+const SUPABASE_URL="https://icpimtzdnljzkdqsbtoh.supabase.co";
+const SUPABASE_KEY="sb_publishable_fneaGdd41a08wqgllM8-Dw_5d0WZ5u9";
+const msg=document.getElementById("msg");
+const emailInput=document.getElementById("email");
+const phoneInput=document.getElementById("phone");
+const passwordInput=document.getElementById("password");
+const createBtn=document.getElementById("createBtn");
+const loginBtn=document.getElementById("loginBtn");
+const forgotLink=document.getElementById("forgotLink");
+let recoveryToken="";
 
-togglePassword.addEventListener("click", () => {
-  const isHidden = passwordInput.type === "password";
-  passwordInput.type = isHidden ? "text" : "password";
-  togglePassword.textContent = isHidden ? "Hide" : "Show";
-  passwordInput.focus();
+function showError(t){msg.textContent=t;msg.style.color="#ff5252"}
+function showSuccess(t){msg.textContent=t;msg.style.color="#00e676"}
+function showInfo(t){msg.textContent=t;msg.style.color="#ffb300"}
+
+function toggleShow(input,btn){
+const isHidden=input.type==="password";
+input.type=isHidden?"text":"password";
+btn.textContent=isHidden?"Hide":"Show";
+}
+document.getElementById("showBtn").addEventListener("click",function(){
+toggleShow(passwordInput,this);
+});
+document.getElementById("showNewBtn").addEventListener("click",function(){
+toggleShow(document.getElementById("newPassword"),this);
 });
 
-function setBusy(busy, text){
-  createBtn.disabled = busy;
-  loginBtn.disabled = busy;
-  if(text) msg.textContent = text;
+async function authFetch(path,body){
+const res=await fetch(SUPABASE_URL+path,{
+method:"POST",
+headers:{"apikey":SUPABASE_KEY,"Content-Type":"application/json"},
+body:JSON.stringify(body)
+});
+const data=await res.json().catch(()=>({}));
+return {res,data};
 }
 
-async function saveProfile(session){
-  if(!session || !session.access_token || !session.user) return;
-  const phone = document.getElementById("phone").value.trim();
-  await fetch(SUPABASE_URL + "/rest/v1/profiles?on_conflict=id", {
-    method: "POST",
-    headers: {
-      "apikey": SUPABASE_KEY,
-      "Authorization": "Bearer " + session.access_token,
-      "Content-Type": "application/json",
-      "Prefer": "resolution=merge-duplicates"
-    },
-    body: JSON.stringify({
-      id: session.user.id,
-      email: session.user.email,
-      phone: phone || null
-    })
-  });
+function saveSessionAndGo(data){
+localStorage.setItem("asap_session",JSON.stringify(data));
+showSuccess("Login successful. Opening wallet...");
+setTimeout(()=>location.href="wallet.html",800);
 }
 
-async function authRequest(path){
-  const email = document.getElementById("email").value.trim();
-  const password = passwordInput.value;
-  if(!email || !password){
-    msg.textContent = "Enter email and password";
-    return null;
-  }
-  const res = await fetch(SUPABASE_URL + path, {
-    method: "POST",
-    headers: {
-      "apikey": SUPABASE_KEY,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({ email, password })
-  });
-  const data = await res.json().catch(()=>({}));
-  if(!res.ok){
-    throw new Error(data.msg || data.message || data.error_description || data.error || ("Error " + res.status));
-  }
-  return data;
+loginBtn.addEventListener("click",async function(){
+const email=emailInput.value.trim().toLowerCase();
+const password=passwordInput.value;
+if(!email||!password){showError("Enter email and password");return}
+loginBtn.disabled=true;
+createBtn.disabled=true;
+showInfo("Logging in...");
+try{
+const {res,data}=await authFetch("/auth/v1/token?grant_type=password",{email,password});
+if(!res.ok)throw new Error(data.error_description||data.msg||data.message||"Login failed");
+saveSessionAndGo(data);
+}catch(e){
+showError(e.message);
+}finally{
+loginBtn.disabled=false;
+createBtn.disabled=false;
 }
-
-createBtn.addEventListener("click", async () => {
-  try{
-    setBusy(true, "Creating account...");
-    const data = await authRequest("/auth/v1/signup");
-    if(data && data.access_token){
-      localStorage.setItem("asap_session", JSON.stringify(data));
-      await saveProfile(data);
-      msg.textContent = "Account created. Opening wallet...";
-      setTimeout(()=>location.href="wallet.html", 800);
-    } else {
-      msg.textContent = "Account created. Check email to confirm, or turn Confirm email OFF in Supabase, then tap Login.";
-      setBusy(false);
-    }
-  }catch(e){
-    msg.textContent = e.message;
-    setBusy(false);
-  }
 });
 
-loginBtn.addEventListener("click", async () => {
-  try{
-    setBusy(true, "Logging in...");
-    const data = await authRequest("/auth/v1/token?grant_type=password");
-    localStorage.setItem("asap_session", JSON.stringify(data));
-    await saveProfile(data);
-    msg.textContent = "Login successful. Opening wallet...";
-    setTimeout(()=>location.href="wallet.html", 800);
-  }catch(e){
-    msg.textContent = e.message;
-    setBusy(false);
-  }
+createBtn.addEventListener("click",async function(){
+const email=emailInput.value.trim().toLowerCase();
+const phone=phoneInput.value.trim();
+const password=passwordInput.value;
+if(!email||!password){showError("Enter email and password");return}
+if(password.length<6){showError("Password must be at least 6 characters");return}
+loginBtn.disabled=true;
+createBtn.disabled=true;
+showInfo("Creating account...");
+try{
+const {res,data}=await authFetch("/auth/v1/signup",{
+email:email,
+password:password,
+data:{phone:phone}
 });
+if(!res.ok)throw new Error(data.error_description||data.msg||data.message||"Registration failed");
+if(data.access_token){
+saveSessionAndGo(data);
+}else{
+showSuccess("Account created. Check your email to confirm, then tap Login.");
+}
+}catch(e){
+showError(e.message);
+}finally{
+loginBtn.disabled=false;
+createBtn.disabled=false;
+}
+});
+
+forgotLink.addEventListener("click",async function(e){
+e.preventDefault();
+const email=emailInput.value.trim().toLowerCase();
+if(!email){
+showError("Enter your email first, then tap Forgot password");
+emailInput.focus();
+return;
+}
+forgotLink.style.pointerEvents="none";
+showInfo("Sending reset email...");
+try{
+const res=await fetch(SUPABASE_URL+"/auth/v1/recover",{
+method:"POST",
+headers:{"apikey":SUPABASE_KEY,"Content-Type":"application/json"},
+body:JSON.stringify({
+email:email,
+redirect_to:"https://asaptrades.com.ng/auth.html"
+})
+});
+const data=await res.json().catch(()=>({}));
+if(!res.ok)throw new Error(data.error_description||data.msg||data.message||"Could not send reset email");
+showSuccess("Reset email sent to "+email+". Check inbox and spam.");
+}catch(err){
+showError(err.message);
+}finally{
+forgotLink.style.pointerEvents="";
+}
+});
+
+document.getElementById("savePasswordBtn").addEventListener("click",async function(){
+const newPassword=document.getElementById("newPassword").value;
+const confirmPassword=document.getElementById("confirmPassword").value;
+if(!recoveryToken){showError("Reset link expired. Tap Forgot password again.");return}
+if(newPassword.length<6){showError("Password must be at least 6 characters");return}
+if(newPassword!==confirmPassword){showError("Passwords do not match");return}
+this.disabled=true;
+showInfo("Saving new password...");
+try{
+const res=await fetch(SUPABASE_URL+"/auth/v1/user",{
+method:"PUT",
+headers:{
+"apikey":SUPABASE_KEY,
+"Authorization":"Bearer "+recoveryToken,
+"Content-Type":"application/json"
+},
+body:JSON.stringify({password:newPassword})
+});
+const data=await res.json().catch(()=>({}));
+if(!res.ok)throw new Error(data.error_description||data.msg||data.message||"Could not change password");
+showSuccess("Password changed successfully. Login with your new password.");
+history.replaceState(null,"",location.pathname);
+setTimeout(function(){
+document.getElementById("resetBox").classList.add("hidden");
+document.getElementById("authBox").classList.remove("hidden");
+document.getElementById("subText").textContent="Login or create your wallet account";
+showInfo("Ready");
+},1200);
+}catch(e){
+showError(e.message);
+}finally{
+this.disabled=false;
+}
+});
+
+(function handleAuthRedirect(){
+const hash=window.location.hash||"";
+if(!hash.includes("access_token"))return;
+const params=new URLSearchParams(hash.slice(1));
+const accessToken=params.get("access_token");
+const refreshToken=params.get("refresh_token");
+const expiresIn=Number(params.get("expires_in")||3600);
+const type=params.get("type");
+if(!accessToken)return;
+
+if(type==="recovery"){
+recoveryToken=accessToken;
+document.getElementById("authBox").classList.add("hidden");
+document.getElementById("resetBox").classList.remove("hidden");
+document.getElementById("subText").textContent="Set your new password";
+showInfo("Enter new password");
+return;
+}
+
+fetch(SUPABASE_URL+"/auth/v1/user",{
+headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+accessToken}
+}).then(r=>r.json()).then(user=>{
+const session={
+access_token:accessToken,
+refresh_token:refreshToken,
+expires_at:Math.floor(Date.now()/1000)+expiresIn,
+token_type:"bearer",
+user:user
+};
+saveSessionAndGo(session);
+}).catch(function(){
+showError("Login link expired. Login again.");
+});
+})();
 </script>
 </body>
 </html>
