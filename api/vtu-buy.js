@@ -54,9 +54,7 @@ function planAmount(p) {
 }
 
 async function fetchPlans(url) {
-  const res = await fetch(url, {
-    headers: { Authorization: `Bearer ${VTU_KEY}` },
-  });
+  const res = await fetch(url, { headers: { Authorization: `Bearer ${VTU_KEY}` } });
   const data = await res.json().catch(() => ({}));
   return { ok: res.ok, data, plans: findPlans(data) };
 }
@@ -73,7 +71,7 @@ function cleanName(value) {
   const s = String(value || "").toLowerCase();
   const names = [
     "air" + "tel", "m" + "tn", "g" + "lo", "t2" + "mobile",
-    "9mobile", "etisalat", "ds" + "tv", "go" + "tv",
+    "9mobile", "etisalat", "【entity-ds¦canonical_name=ds】" + "tv", "go" + "tv",
     "star" + "times", "wa" + "ec", "ja" + "mb", "smile",
   ];
   const found = names.find((n) => s.includes(n));
@@ -104,15 +102,12 @@ export default async function handler(req, res) {
   let category = String(b.category || b.type || b.service || "").toLowerCase().trim();
   const network = cleanName(b.network || b.provider || "");
   const provider = cleanName(b.provider || b.network || "");
-  const phone = String(b.phone || b.phone_number || b.number || b.account || "")
-    .replace(/[\s-]/g, "");
+  const phone = String(b.phone || b.phone_number || b.number || b.account || "").replace(/[\s-]/g, "");
   const account = String(
     b.smartcard_number || b.iuc_number || b.meter_number ||
     b.account_number || b.profile_id || b.customer_id || phone || ""
   ).replace(/\s+/g, "");
-  let variationCode = String(
-    b.variation_code || b.plan_id || b.code || b.variationCode || ""
-  );
+  let variationCode = String(b.variation_code || b.plan_id || b.code || b.variationCode || "");
   let planName = String(b.plan_name || b.name || "");
   let amount = Number(b.amount || b.price || 0);
 
@@ -123,7 +118,6 @@ export default async function handler(req, res) {
   } else if (typeof b.plan === "string" && !variationCode) {
     variationCode = b.plan;
   }
-
   if (!category) category = variationCode || planName ? "data" : "airtime";
 
   let endpoint = "";
@@ -135,9 +129,7 @@ export default async function handler(req, res) {
       if (!["m" + "tn", "air" + "tel", "g" + "lo", "t2" + "mobile"].includes(network)) {
         return res.status(400).json({ success: false, error: "Select network" });
       }
-      if (phone.length < 10) {
-        return res.status(400).json({ success: false, error: "Enter correct phone number" });
-      }
+      if (phone.length < 10) return res.status(400).json({ success: false, error: "Enter correct phone number" });
       if (!amount || amount < 50 || amount > 50000) {
         return res.status(400).json({ success: false, error: "Airtime amount must be N50 to N50,000" });
       }
@@ -147,16 +139,10 @@ export default async function handler(req, res) {
 
     } else if (category === "data") {
       if (!network) return res.status(400).json({ success: false, error: "Select network" });
-      if (phone.length < 10) {
-        return res.status(400).json({ success: false, error: "Enter correct phone number" });
-      }
-      const catalog = await fetchPlans(
-        `https://api.vtu.ng/v1/bills/data-plans?network=${encodeURIComponent(network)}`
-      );
+      if (phone.length < 10) return res.status(400).json({ success: false, error: "Enter correct phone number" });
+      const catalog = await fetchPlans(`https://api.vtu.ng/v1/bills/data-plans?network=${encodeURIComponent(network)}`);
       const plan = matchPlan(catalog.plans, variationCode, planName);
-      if (!plan) {
-        return res.status(400).json({ success: false, error: "Select data plan again" });
-      }
+      if (!plan) return res.status(400).json({ success: false, error: "Select data plan again" });
       variationCode = String(plan.variation_code || plan.code || plan.id);
       amount = planAmount(plan);
       planName = plan.name || plan.plan_name || planName;
@@ -168,9 +154,7 @@ export default async function handler(req, res) {
     } else if (category === "cable") {
       if (!account) return res.status(400).json({ success: false, error: "Enter smartcard number" });
       if (!variationCode) return res.status(400).json({ success: false, error: "Select a package" });
-      const catalog = await fetchPlans(
-        `https://api.vtu.ng/v1/bills/cable-packages?provider=${encodeURIComponent(provider)}`
-      );
+      const catalog = await fetchPlans(`https://api.vtu.ng/v1/bills/cable-packages?provider=${encodeURIComponent(provider)}`);
       const plan = matchPlan(catalog.plans, variationCode, planName);
       if (!plan) return res.status(400).json({ success: false, error: "Package not available" });
       amount = planAmount(plan);
@@ -193,14 +177,11 @@ export default async function handler(req, res) {
 
     } else if (category === "exam" || category === "education") {
       if (!variationCode) return res.status(400).json({ success: false, error: "Select a package" });
-      const serviceType = String(
-        b.service_type || (provider === "wa" + "ec" ? "result_checker" : "ja" + "mb")
-      ).toLowerCase();
+      const serviceType = String(b.service_type || (provider === "wa" + "ec" ? "result_checker" : "ja" + "mb")).toLowerCase();
       let plan = null;
       for (const st of [serviceType, "ja" + "mb", "registration", "result_checker", ""]) {
         const catalog = await fetchPlans(
-          `https://api.vtu.ng/v1/bills/education-plans?provider=${encodeURIComponent(provider)}` +
-          (st ? `&service_type=${st}` : "")
+          `https://api.vtu.ng/v1/bills/education-plans?provider=${encodeURIComponent(provider)}` + (st ? `&service_type=${st}` : "")
         );
         plan = matchPlan(catalog.plans, variationCode, planName);
         if (plan) break;
@@ -220,22 +201,30 @@ export default async function handler(req, res) {
     return res.status(500).json({ success: false, error: "Could not confirm service, try again" });
   }
 
-  if (!amount || amount <= 0) {
-    return res.status(400).json({ success: false, error: "Invalid amount" });
-  }
+  if (!amount || amount <= 0) return res.status(400).json({ success: false, error: "Invalid amount" });
 
   const profileRes = await supabase(`/rest/v1/profiles?id=eq.${user.id}&select=*`);
   const profile = Array.isArray(profileRes.data) ? profileRes.data[0] : null;
-  if (!profile) {
-    return res.status(404).json({ success: false, error: "Wallet profile not found" });
-  }
+  if (!profile) return res.status(404).json({ success: false, error: "Wallet profile not found" });
 
   const balanceBefore = Number(profile.balance || 0);
-  if (balanceBefore < amount) {
+
+  const pendingRes = await supabase(
+    `/rest/v1/orders?user_id=eq.${user.id}&type=eq.withdrawal&status=eq.pending&select=amount`
+  );
+  const locked = Array.isArray(pendingRes.data)
+    ? pendingRes.data.reduce((sum, o) => sum + Number(o.amount || 0), 0)
+    : 0;
+  const available = balanceBefore - locked;
+  if (available < amount) {
     return res.status(400).json({
       success: false,
-      error: "Insufficient wallet balance",
+      error: locked > 0
+        ? `Insufficient available balance. N${locked.toLocaleString()} locked for pending withdrawal`
+        : "Insufficient wallet balance",
       balance: balanceBefore,
+      available,
+      locked,
     });
   }
 
@@ -279,8 +268,7 @@ export default async function handler(req, res) {
       });
     }
 
-    const tokenPin =
-      tx?.metadata?.electricity_token || tx?.token || tx?.pin || tx?.voucher || "";
+    const tokenPin = tx?.metadata?.electricity_token || tx?.token || tx?.pin || tx?.voucher || "";
     const reference = tx?.reference || tx?.id || idempotencyKey;
 
     await addHistory({
