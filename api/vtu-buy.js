@@ -24,6 +24,19 @@ async function setBalance(userId, balance) {
   });
 }
 
+async function addHistory(row) {
+  const tables = ["bill_history", "transactions", "wallet_transactions", "history"];
+  for (const table of tables) {
+    const r = await supabase(`/rest/v1/${table}`, {
+      method: "POST",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify(row),
+    });
+    if (r.ok) return true;
+  }
+  return false;
+}
+
 function findPlans(data) {
   if (Array.isArray(data)) return data;
   if (!data || typeof data !== "object") return [];
@@ -56,6 +69,18 @@ function matchPlan(plans, code, name) {
   );
 }
 
+function cleanName(value) {
+  const s = String(value || "").toLowerCase();
+  const names = [
+    "air" + "tel", "m" + "tn", "g" + "lo", "t2" + "mobile",
+    "9mobile", "etisalat", "ds" + "tv", "go" + "tv",
+    "star" + "times", "wa" + "ec", "ja" + "mb", "smile",
+  ];
+  const found = names.find((n) => s.includes(n));
+  if (found === "9mobile" || found === "etisalat") return "t2" + "mobile";
+  return found || s.trim();
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ success: false, error: "Method not allowed" });
@@ -77,9 +102,8 @@ export default async function handler(req, res) {
 
   const b = req.body || {};
   let category = String(b.category || b.type || b.service || "").toLowerCase().trim();
-  let network = String(b.network || b.provider || "").toLowerCase().trim();
-  if (network === "9mobile" || network === "etisalat") network = "t2" + "mobile";
-  const provider = network;
+  const network = cleanName(b.network || b.provider || "");
+  const provider = cleanName(b.provider || b.network || "");
   const phone = String(b.phone || b.phone_number || b.number || b.account || "")
     .replace(/[\s-]/g, "");
   const account = String(
@@ -218,30 +242,8 @@ export default async function handler(req, res) {
   const balanceAfterDebit = balanceBefore - amount;
   await setBalance(user.id, balanceAfterDebit);
 
-  let orderId = null;
-  const orderRes = await supabase("/rest/v1/orders", {
-    method: "POST",
-    headers: { Prefer: "return=representation" },
-    body: JSON.stringify({
-      user_id: user.id,
-      title,
-      amount: -amount,
-      status: "processing",
-    }),
-  }).catch(() => null);
-  if (Array.isArray(orderRes?.data) && orderRes.data[0]?.id) {
-    orderId = orderRes.data[0].id;
-  }
-
   async function refund() {
     await setBalance(user.id, balanceBefore);
-    if (orderId) {
-      await supabase(`/rest/v1/orders?id=eq.${encodeURIComponent(orderId)}`, {
-        method: "PATCH",
-        headers: { Prefer: "return=minimal" },
-        body: JSON.stringify({ status: "refunded" }),
-      }).catch(() => null);
-    }
     return balanceBefore;
   }
 
@@ -279,18 +281,17 @@ export default async function handler(req, res) {
 
     const tokenPin =
       tx?.metadata?.electricity_token || tx?.token || tx?.pin || tx?.voucher || "";
-    const reference = tx?.reference || tx?.id || orderId || idempotencyKey;
+    const reference = tx?.reference || tx?.id || idempotencyKey;
 
-    if (orderId) {
-      await supabase(`/rest/v1/orders?id=eq.${encodeURIComponent(orderId)}`, {
-        method: "PATCH",
-        headers: { Prefer: "return=minimal" },
-        body: JSON.stringify({
-          status: "delivered",
-          title: tokenPin ? `${title} | Token/PIN: ${tokenPin}` : title,
-        }),
-      }).catch(() => null);
-    }
+    await addHistory({
+      user_id: user.id,
+      type: category === "airtime" ? "airtime" : category === "data" ? "data" : "bill",
+      title: tokenPin ? `${title} | Token/PIN: ${tokenPin}` : title,
+      amount,
+      status: "success",
+      reference: String(reference),
+      created_at: new Date().toISOString(),
+    });
 
     return res.status(200).json({
       success: true,
