@@ -74,8 +74,8 @@ footer{text-align:center;color:#666;margin-top:26px}
 <option>No Receipt</option>
 </select>
 
-<label>Amount ($)</label>
-<input id="usd" type="number" inputmode="decimal" placeholder="e.g. 100" oninput="updateTotal()">
+<label>Card Amount</label>
+<input id="usd" type="number" inputmode="decimal" placeholder="e.g. 150" oninput="updateTotal()">
 
 <label>Your Phone Number</label>
 <input id="phone" type="tel" placeholder="e.g. 08012345678" oninput="updateTotal()">
@@ -209,9 +209,9 @@ if(usd){
 var ngn=Math.round(usd*selected.rate);
 document.getElementById('totalBox').innerHTML=
 selected.name+' • '+country+
-'<br>Amount: $'+usd.toLocaleString()+
+'<br>Amount: '+usd.toLocaleString()+
 '<br>You get estimate: \u20A6'+ngn.toLocaleString()+
-'<br><span style="font-size:15px;color:#666">Rate \u20A6'+selected.rate.toLocaleString()+'/$ • Admin confirms final rate</span>';
+'<br><span style="font-size:15px;color:#666">Rate \u20A6'+selected.rate.toLocaleString()+' per unit • Admin confirms final rate</span>';
 }else{
 document.getElementById('totalBox').innerText='Enter amount to see estimate';
 }
@@ -222,12 +222,37 @@ try{return JSON.parse(localStorage.getItem('asap_session')||'null');}
 catch(e){return null;}
 }
 
+async function refreshSession(session){
+if(!session||!session.refresh_token)return session;
+var expiresAt=Number(session.expires_at||0);
+var now=Math.floor(Date.now()/1000);
+if(expiresAt && expiresAt>now+120)return session;
+try{
+var res=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=refresh_token',{
+method:'POST',
+headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},
+body:JSON.stringify({refresh_token:session.refresh_token})
+});
+var data=await res.json().catch(function(){return {};});
+if(res.ok&&data.access_token){
+var merged=Object.assign({},session,data);
+localStorage.setItem('asap_session',JSON.stringify(merged));
+return merged;
+}
+}catch(e){}
+return session;
+}
+
 function compressImage(file){
 return new Promise(function(resolve,reject){
 var img=new Image();
 var url=URL.createObjectURL(file);
 img.onload=function(){
-var max=1280;
+var sizes=[1100,950,800,650];
+var qualities=[0.72,0.62,0.52,0.42];
+var smallest='';
+for(var s=0;s<sizes.length;s++){
+var max=sizes[s];
 var w=img.width,h=img.height;
 if(w>max||h>max){
 var scale=max/Math.max(w,h);
@@ -238,8 +263,18 @@ var canvas=document.createElement('canvas');
 canvas.width=w;
 canvas.height=h;
 canvas.getContext('2d').drawImage(img,0,0,w,h);
+for(var q=0;q<qualities.length;q++){
+var out=canvas.toDataURL('image/jpeg',qualities[q]);
+if(!smallest||out.length<smallest.length)smallest=out;
+if(out.length<=380000){
 URL.revokeObjectURL(url);
-resolve(canvas.toDataURL('image/jpeg',0.78));
+resolve(out);
+return;
+}
+}
+}
+URL.revokeObjectURL(url);
+resolve(smallest);
 };
 img.onerror=function(){
 URL.revokeObjectURL(url);
@@ -247,6 +282,46 @@ reject(new Error('Could not read image: '+file.name));
 };
 img.src=url;
 });
+}
+
+async function fetchWithTimeout(url,options,ms){
+var controller=new AbortController();
+var timer=setTimeout(function(){controller.abort();},ms||45000);
+try{
+options.signal=controller.signal;
+return await fetch(url,options);
+}finally{
+clearTimeout(timer);
+}
+}
+
+async function findExistingOrder(session,reference){
+try{
+var res=await fetchWithTimeout(
+SUPABASE_URL+'/rest/v1/orders?reference=eq.'+encodeURIComponent(reference)+'&select=id,reference,status',
+{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+session.access_token}},
+20000
+);
+var data=await res.json().catch(function(){return [];});
+if(res.ok&&Array.isArray(data)&&data.length)return data[0];
+}catch(e){}
+return null;
+}
+
+async function insertOrder(session,payload){
+var res=await fetchWithTimeout(SUPABASE_URL+'/rest/v1/orders',{
+method:'POST',
+headers:{
+'apikey':SUPABASE_KEY,
+'Authorization':'Bearer '+session.access_token,
+'Content-Type':'application/json',
+'Prefer':'return=representation'
+},
+body:JSON.stringify(payload)
+},45000);
+var data=await res.json().catch(function(){return {};});
+if(!res.ok)throw new Error(data.message||data.details||data.hint||('Submit failed: '+res.status));
+return data;
 }
 
 submitBtn.addEventListener('click',async function(){
@@ -266,31 +341,23 @@ if(phone.length<10){showError('Enter correct phone number');return;}
 if(selectedImages.length===0){showError('Upload at least 1 card image');return;}
 
 var estimate=Math.round(usd*selected.rate);
-if(!confirm('Submit '+selected.name+' '+country+' $'+usd+' for admin review? Estimate \u20A6'+estimate.toLocaleString()))return;
+if(!confirm('Submit '+selected.name+' '+country+' '+usd+' for admin review? Estimate \u20A6'+estimate.toLocaleString()))return;
 
 submitBtn.disabled=true;
-showInfo('Uploading card images...');
+showInfo('Preparing card images...');
 try{
+session=await refreshSession(session);
 var images=[];
 for(var i=0;i<selectedImages.length;i++){
 images.push(await compressImage(selectedImages[i].file));
 }
 var totalSize=images.join('').length;
-if(totalSize>3500000){
-throw new Error('Images too large together. Remove one image and try again.');
+if(totalSize>1100000){
+throw new Error('Images still too large together. Remove one image and try again.');
 }
 
 var reference='GC-'+Date.now();
-showInfo('Submitting trade in app...');
-var res=await fetch(SUPABASE_URL+'/rest/v1/orders',{
-method:'POST',
-headers:{
-'apikey':SUPABASE_KEY,
-'Authorization':'Bearer '+session.access_token,
-'Content-Type':'application/json',
-'Prefer':'return=representation'
-},
-body:JSON.stringify({
+var payload={
 user_id:session.user.id,
 type:'giftcard',
 amount:estimate,
@@ -308,10 +375,25 @@ estimate:estimate,
 images:images,
 image_names:selectedImages.map(function(x){return x.file.name;})
 }
-})
-});
-var data=await res.json().catch(function(){return {};});
-if(!res.ok)throw new Error(data.message||data.details||data.hint||('Submit failed: '+res.status));
+};
+
+showInfo('Submitting trade in app...');
+try{
+await insertOrder(session,payload);
+}catch(firstError){
+showInfo('Connection interrupted. Checking if trade saved...');
+var existing=await findExistingOrder(session,reference);
+if(!existing){
+showInfo('Retrying submission...');
+await new Promise(function(r){setTimeout(r,1500);});
+try{
+await insertOrder(session,payload);
+}catch(secondError){
+var existing2=await findExistingOrder(session,reference);
+if(!existing2)throw secondError;
+}
+}
+}
 
 showSuccess('Trade submitted in app. Reference: '+reference+'. Admin will review and credit wallet after confirmation.');
 selectedImages.forEach(function(x){URL.revokeObjectURL(x.url);});
@@ -320,7 +402,7 @@ document.getElementById('usd').value='';
 renderPreviews();
 updateTotal();
 }catch(e){
-showError(e.message);
+showError(e.name==='AbortError'?'Submission timed out. Check History/Admin before trying again.':e.message);
 }finally{
 submitBtn.disabled=false;
 }
