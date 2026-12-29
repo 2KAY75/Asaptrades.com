@@ -210,4 +210,229 @@ return '<div class="order">'
 +imageHtml+actionHtml+'</div>';
 }).join('');
 
-ordersBox.querySelectorAll('.viewImage').
+ordersBox.querySelectorAll('.viewImage').forEach(function(btn){
+var order=allOrders.find(function(o){return String(o.id)===String(btn.dataset.order);});
+var images=order?orderImages(order):[];
+var src=images[Number(btn.dataset.index)];
+if(src)btn.querySelector('img').src=src;
+btn.addEventListener('click',function(){
+if(!src)return;
+document.getElementById('modalImg').src=src;
+document.getElementById('imageModal').style.display='block';
+});
+});
+ordersBox.querySelectorAll('[data-action]').forEach(function(btn){
+btn.addEventListener('click',function(){
+if(btn.dataset.action==='approve')approveOrder(btn.dataset.id);
+else rejectOrder(btn.dataset.id);
+});
+});
+}
+async function loadOrders(){
+var session=getSession();
+if(!session||!session.access_token||!session.user){
+showError('Login as admin first. Opening login...');
+setTimeout(function(){location.href='auth.html';},900);
+return;
+}
+session=await refreshSession(session);
+var email=String(session.user.email||'').toLowerCase();
+if(email!==ADMIN_EMAIL){
+showError('Admin only. You are logged in as '+(email||'unknown user'));
+ordersBox.innerHTML='';
+return;
+}
+showInfo('Loading orders...');
+try{
+var data=await sbFetch('/rest/v1/orders?select=*&order=created_at.desc&limit=100');
+allOrders=Array.isArray(data)?data:[STRIPPED]
+var pending=allOrders.filter(function(o){return o.status==='pending';}).length;
+var gift=allOrders.filter(function(o){return o.type==='giftcard'&&o.status==='pending';}).length;
+showSuccess(pending+' pending order(s), '+gift+' pending gift card(s)');
+renderOrders();
+}catch(e){
+showError(e.message);
+}
+}
+async function getFreshOrder(id){
+var data=await sbFetch('/rest/v1/orders?id=eq.'+encodeURIComponent(id)+'&select=*');
+if(!Array.isArray(data)||!data.length)throw new Error('Order not found');
+return data[0];
+}
+async function getProfile(order){
+var data=[];
+if(order.user_id){
+data=await sbFetch('/rest/v1/profiles?id=eq.'+encodeURIComponent(order.user_id)+'&select=*');
+}
+if((!Array.isArray(data)||!data.length)){
+var d=parseDetails(order);
+if(d.email){
+data=await sbFetch('/rest/v1/profiles?email=eq.'+encodeURIComponent(d.email)+'&select=*');
+}
+}
+if(!Array.isArray(data)||!data.length)throw new Error('User wallet profile not found');
+return data[0];
+}
+async function patchOrderStatus(order,status,extraDetails){
+var details=Object.assign({},parseDetails(order),extraDetails||{});
+var data=await sbFetch(
+'/rest/v1/orders?id=eq.'+encodeURIComponent(order.id)+'&status=eq.pending',
+{
+method:'PATCH',
+headers:{'Prefer':'return=representation'},
+body:JSON.stringify({status:status,details:details})
+}
+);
+if(!Array.isArray(data)||!data.length){
+throw new Error('Order already processed. Refresh admin.');
+}
+return data[0];
+}
+async function revertOrder(order){
+try{
+await sbFetch('/rest/v1/orders?id=eq.'+encodeURIComponent(order.id),{
+method:'PATCH',
+headers:{'Prefer':'return=representation'},
+body:JSON.stringify({status:'pending',details:parseDetails(order)})
+});
+}catch(e){}
+}
+async function patchBalance(profile,newBalance){
+var data=await sbFetch('/rest/v1/profiles?id=eq.'+encodeURIComponent(profile.id),{
+method:'PATCH',
+headers:{'Prefer':'return=representation'},
+body:JSON.stringify({balance:newBalance})
+});
+if(!Array.isArray(data)||!data.length){
+throw new Error('Wallet balance update failed. Check profiles permission.');
+}
+return data[0];
+}
+function setBusy(value){
+busy=value;
+document.querySelectorAll('.btn,.tab').forEach(function(b){b.disabled=value;});
+}
+async function approveOrder(id){
+if(busy)return;
+var order=allOrders.find(function(o){return String(o.id)===String(id);});
+if(!order)return;
+var text='Approve '+typeLabel(order.type)+' '+money(order.amount)+'?';
+if(order.type==='giftcard')text+='\n\nOnly approve after you checked and redeemed the card. Wallet will be credited.';
+if(order.type==='deposit')text+='\n\nOnly approve after bank transfer received. Wallet will be credited.';
+if(order.type==='withdrawal')text+='\n\nOnly approve after you sent bank payment. Wallet will be deducted.';
+if(!confirm(text))return;
+
+setBusy(true);
+showInfo('Approving...');
+var claimed=null;
+try{
+var fresh=await getFreshOrder(id);
+if(fresh.status!=='pending')throw new Error('Order already '+fresh.status);
+var profile=await getProfile(fresh);
+var balance=Number(profile.balance||0);
+var amount=Number(fresh.amount||0);
+var details=parseDetails(fresh);
+var alreadyDeducted=details.balance_deducted===true||details.deducted===true;
+var newBalance=balance;
+
+if(fresh.type==='deposit'||fresh.type==='giftcard'){
+newBalance=balance+amount;
+}else if(fresh.type==='withdrawal'){
+if(!alreadyDeducted){
+if(balance<amount)throw new Error('Insufficient wallet balance for this withdrawal');
+newBalance=balance-amount;
+}
+}else{
+throw new Error('Unknown order type: '+fresh.type);
+}
+
+claimed=await patchOrderStatus(fresh,'approved',{
+approved_at:new Date().toISOString(),
+balance_before:balance,
+balance_after:newBalance
+});
+try{
+await patchBalance(profile,newBalance);
+}catch(balanceError){
+await revertOrder(fresh);
+claimed=null;
+throw balanceError;
+}
+showSuccess('Approved. Wallet balance now '+money(newBalance));
+await loadOrders();
+}catch(e){
+showError(e.message);
+}finally{
+setBusy(false);
+}
+}
+async function rejectOrder(id){
+if(busy)return;
+var order=allOrders.find(function(o){return String(o.id)===String(id);});
+if(!order)return;
+var reason=prompt('Reject '+typeLabel(order.type)+' '+money(order.amount)+'?\n\nReason optional:','');
+if(reason===null)return;
+
+setBusy(true);
+showInfo('Rejecting...');
+try{
+var fresh=await getFreshOrder(id);
+if(fresh.status!=='pending')throw new Error('Order already '+fresh.status);
+var details=parseDetails(fresh);
+var alreadyDeducted=details.balance_deducted===true||details.deducted===true;
+var profile=null;
+var balance=null;
+var newBalance=null;
+
+if(fresh.type==='withdrawal'&&alreadyDeducted){
+profile=await getProfile(fresh);
+balance=Number(profile.balance||0);
+newBalance=balance+Number(fresh.amount||0);
+}
+
+await patchOrderStatus(fresh,'rejected',{
+rejected_at:new Date().toISOString(),
+admin_note:reason||''
+});
+
+if(profile){
+try{
+await patchBalance(profile,newBalance);
+}catch(balanceError){
+await revertOrder(fresh);
+throw balanceError;
+}
+}
+showSuccess('Rejected successfully');
+await loadOrders();
+}catch(e){
+showError(e.message);
+}finally{
+setBusy(false);
+}
+}
+
+document.querySelectorAll('.tab[data-tab]').forEach(function(btn){
+btn.addEventListener('click',function(){
+currentTab=btn.dataset.tab;
+document.querySelectorAll('.tab[data-tab]').forEach(function(x){x.classList.remove('active');});
+btn.classList.add('active');
+renderOrders();
+});
+});
+document.getElementById('refreshBtn').addEventListener('click',loadOrders);
+document.getElementById('refreshTop').addEventListener('click',loadOrders);
+document.getElementById('closeModal').addEventListener('click',function(){
+document.getElementById('imageModal').style.display='none';
+document.getElementById('modalImg').src='';
+});
+document.getElementById('imageModal').addEventListener('click',function(e){
+if(e.target.id==='imageModal'){
+e.target.style.display='none';
+document.getElementById('modalImg').src='';
+}
+});
+loadOrders();
+</script>
+</body>
+</html>
