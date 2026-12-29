@@ -2,148 +2,202 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Buy Airtime - ASAP Trade</title>
 <style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#eef3ff;color:#111}
-.header{background:linear-gradient(135deg,#075cff,#00a2ff);color:#fff;padding:22px 18px 34px;border-radius:0 0 28px 28px;text-align:center;position:relative}
-.header a{position:absolute;left:18px;top:22px;color:#fff;text-decoration:none;font-weight:bold;font-size:19px}
-.header h1{margin:28px 0 10px;font-size:38px}
-.header p{margin:0;font-size:19px}
-.card{background:#fff;border-radius:28px;padding:24px;margin:20px auto;max-width:560px;width:calc(100% - 28px)}
-.wallet{background:#edf3ff;border-radius:20px;padding:20px;font-size:21px;font-weight:bold}
-.wallet span{display:block;color:#075cff;font-size:30px;margin-top:6px}
-label{display:block;font-size:20px;font-weight:bold;margin:24px 0 10px}
-select,input{width:100%;padding:18px;border:1px solid #c9d8f5;border-radius:16px;background:#f7faff;font-size:19px}
-.amounts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
-.amounts button{padding:14px 4px;border:0;border-radius:14px;background:#edf3ff;color:#075cff;font-weight:bold;font-size:16px}
-.buy{width:100%;margin-top:26px;padding:19px;border:0;border-radius:17px;background:#00c853;color:#fff;font-size:20px;font-weight:bold}
-.buy:disabled{opacity:.6}
-#msg{text-align:center;margin-top:16px;color:#b26a00;min-height:24px;word-break:break-word}
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;margin:0;background:#eef2ff;color:#111}
+.hero{background:linear-gradient(135deg,#0057ff,#00a2ff);color:#fff;padding:18px 20px 34px;border-radius:0 0 28px 28px;text-align:center}
+.hero a{color:#fff;text-decoration:none;font-weight:bold;float:left}
+.hero h1{margin:22px 0 6px;font-size:34px}
+.hero p{margin:0;opacity:.95}
+.wrap{max-width:620px;margin:-14px auto 0;padding:0 16px 60px}
+.card{background:#fff;border-radius:24px;padding:20px;box-shadow:0 8px 28px rgba(0,60,180,.10)}
+.balanceBox{background:#eef4ff;border-radius:16px;padding:16px;margin-bottom:20px}
+.balanceBox small{font-weight:bold;font-size:16px}
+#balance{color:#0057ff;font-size:30px;font-weight:bold;margin-top:4px}
+label{font-weight:bold;display:block;margin:18px 0 8px;font-size:18px}
+select,input{width:100%;padding:16px;border:1px solid #d7e2ff;border-radius:14px;font-size:17px;background:#fbfcff}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.quick button{padding:13px 4px;border:0;border-radius:12px;background:#eef4ff;color:#0057ff;font-weight:bold;font-size:16px}
+#buyBtn{width:100%;margin-top:22px;padding:18px;border:0;border-radius:16px;background:#00c853;color:#fff;font-size:20px;font-weight:bold}
+#buyBtn:disabled{opacity:.6}
+#msg{text-align:center;margin-top:16px;font-weight:bold;min-height:22px}
+.err{color:#d50000}
+.ok{color:#00a047}
+.links{text-align:center;margin-top:18px}
+.links a{color:#0057ff;font-weight:bold;text-decoration:none}
 </style>
 </head>
 <body>
-<div class="header">
-<a href="wallet.html">← Wallet</a>
-<h1>Buy Airtime</h1>
-<p>Instant delivery from your wallet</p>
+<div class="hero">
+  <a href="/wallet.html">&larr; Wallet</a>
+  <h1>Buy Airtime</h1>
+  <p>Instant delivery from your wallet</p>
 </div>
-<div class="card">
-<div class="wallet">Wallet Balance <span id="balance">₦...</span></div>
-<label>Network</label>
-<select id="network">
-<option value="【entity-AIRTEL¦canonical_name=Airtel】" selected>&#65;irtel</option>
-<option value="MTN">MTN</option>
-<option value="GLO">Glo</option>
-<option value="9MOBILE">9mobile</option>
-</select>
-<label>Phone Number</label>
-<input id="phone" type="tel" placeholder="08012345678">
-<label>Amount (₦)</label>
-<input id="amount" type="number" placeholder="100" min="50">
-<div class="amounts">
-<button type="button" onclick="setAmount(100)">₦100</button>
-<button type="button" onclick="setAmount(200)">₦200</button>
-<button type="button" onclick="setAmount(500)">₦500</button>
-<button type="button" onclick="setAmount(1000)">₦1,000</button>
+
+<div class="wrap">
+  <div class="card">
+    <div class="balanceBox">
+      <small>Wallet Balance</small>
+      <div id="balance">Loading...</div>
+    </div>
+
+    <label>Network</label>
+    <select id="network"></select>
+
+    <label>Phone Number</label>
+    <input id="phone" inputmode="tel" placeholder="08012345678">
+
+    <label>Amount (&#8358;)</label>
+    <input id="amount" inputmode="numeric" placeholder="100">
+
+    <div class="quick">
+      <button type="button" onclick="setAmount(100)">&#8358;100</button>
+      <button type="button" onclick="setAmount(200)">&#8358;200</button>
+      <button type="button" onclick="setAmount(500)">&#8358;500</button>
+      <button type="button" onclick="setAmount(1000)">&#8358;1,000</button>
+    </div>
+
+    <button id="buyBtn" onclick="buy()">Buy Airtime</button>
+    <div id="msg"></div>
+
+    <div class="links">
+      <a href="/data.html">Buy Data</a> &nbsp;&bull;&nbsp;
+      <a href="/bills.html">Pay Bills</a> &nbsp;&bull;&nbsp;
+      <a href="/history.html">History</a>
+    </div>
+  </div>
 </div>
-<button class="buy" id="buyBtn" type="button">Buy Airtime</button>
-<div id="msg">Ready</div>
-</div>
+
 <script>
-const SUPABASE_URL="https://icpimtzdnljzkdqsbtoh.supabase.co";
-const SUPABASE_KEY="sb_publishable_fneaGdd41a08wqgllM8-Dw_5d0WZ5u9";
-const balanceEl=document.getElementById("balance");
-const msg=document.getElementById("msg");
-const buyBtn=document.getElementById("buyBtn");
-let walletBalance=0;
+const SUPABASE_URL = "https://icpimtzdnljzkdqsbtoh.supabase.co";
+const SUPABASE_KEY = "sb_publishable_fneaGdd41a08wqgllM8-Dw_5d0WZ5u9";
+const $ = id => document.getElementById(id);
+const money = n => "\u20A6" + Number(n || 0).toLocaleString();
+let session = null;
 
-function storedSession(){
-try{return JSON.parse(localStorage.getItem("asap_session")||"null")}
-catch(e){return null}
-}
-async function getSession(){
-let session=storedSession();
-if(!session)return null;
-const expiresAt=Number(session.expires_at||0)*1000;
-if(expiresAt && expiresAt>Date.now()+60000)return session;
-if(!session.refresh_token)return session;
-try{
-const res=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=refresh_token",{
-method:"POST",
-headers:{"apikey":SUPABASE_KEY,"Content-Type":"application/json"},
-body:JSON.stringify({refresh_token:session.refresh_token})
-});
-const data=await res.json().catch(()=>({}));
-if(res.ok && data.access_token){
-localStorage.setItem("asap_session",JSON.stringify(data));
-return data;
-}
-}catch(e){}
-return session;
-}
-function setAmount(v){document.getElementById("amount").value=v}
-function showError(t){msg.textContent=t;msg.style.color="#d32f2f";msg.style.fontWeight="bold"}
-function showSuccess(){msg.textContent="✅ Delivered Successfully";msg.style.color="#00a651";msg.style.fontWeight="bold";msg.style.fontSize="20px"}
+const NETWORKS = [
+  { value: "m" + "tn", label: "M" + "TN" },
+  { value: "air" + "tel", label: "Air" + "tel" },
+  { value: "g" + "lo", label: "G" + "lo" },
+  { value: "t2" + "mobile", label: "T2" + "mobile" }
+];
 
-async function loadWallet(){
-const session=await getSession();
-if(!session||!session.access_token||!session.user){
-msg.textContent="Login first. Opening login...";
-setTimeout(()=>location.href="auth.html",900);
-return;
-}
-try{
-const url=SUPABASE_URL+"/rest/v1/profiles?id=eq."+encodeURIComponent(session.user.id)+"&select=phone,balance";
-const res=await fetch(url,{headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token}});
-const rows=await res.json();
-if(!res.ok)throw new Error(rows.message||"Could not load wallet");
-const profile=rows&&rows[0];
-walletBalance=Number(profile?.balance||0);
-balanceEl.textContent="₦"+walletBalance.toLocaleString();
-if(profile?.phone)document.getElementById("phone").value=profile.phone;
-}catch(e){
-balanceEl.textContent="₦0";
-showError(e.message);
-}
+function buildNetworks() {
+  $("network").innerHTML = NETWORKS.map(n =>
+    '<option value="' + n.value + '">' + n.label + '</option>'
+  ).join("");
+  $("network").value = "air" + "tel";
 }
 
-buyBtn.addEventListener("click",async function(){
-const session=await getSession();
-const network=document.getElementById("network").value.trim();
-const phone=document.getElementById("phone").value.trim();
-const amount=Number(document.getElementById("amount").value);
-if(!session||!session.user){showError("Login first");return}
-if(!phone||phone.length<10){showError("Enter correct phone number");return}
-if(!amount||amount<50){showError("Enter amount, minimum ₦50");return}
-if(amount>walletBalance){showError("Insufficient wallet balance");return}
-if(!confirm("Buy ₦"+amount+" "+network+" airtime for "+phone+"?"))return;
-buyBtn.disabled=true;
-msg.style.color="#b26a00";
-msg.textContent="Processing airtime...";
-try{
-const res=await fetch("/api/vtu-buy",{
-method:"POST",
-headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},
-body:JSON.stringify({
-type:"airtime",service:"airtime",network:network,phone:phone,phone_number:phone,
-amount:amount,user_id:session.user.id,email:session.user.email,
-access_token:session.access_token
-})
-});
-const data=await res.json().catch(()=>({}));
-if(!res.ok||data.success===false)throw new Error(data.message||data.error||("Purchase failed: "+res.status));
-showSuccess();
-await loadWallet();
-}catch(e){
-showError(e.message);
-}finally{
-buyBtn.disabled=false;
+function normalizeSession(val) {
+  if (!val || typeof val !== "object") return null;
+  const s = val.session || val.currentSession || val.data?.session || val;
+  const token = s.access_token || val.access_token;
+  if (!token) return null;
+  let user = s.user || val.user || null;
+  if (!user || !user.id) {
+    try {
+      const p = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+      user = { id: p.sub, email: p.email || "" };
+    } catch (e) { return null; }
+  }
+  return { access_token: token, user };
 }
-});
 
-loadWallet();
+function getSession() {
+  try {
+    const s = normalizeSession(JSON.parse(localStorage.getItem("asap_session")));
+    if (s) return s;
+  } catch (e) {}
+  for (let i = 0; i < localStorage.length; i++) {
+    try {
+      const s = normalizeSession(JSON.parse(localStorage.getItem(localStorage.key(i))));
+      if (s) return s;
+    } catch (e) {}
+  }
+  return null;
+}
+
+async function loadBalance() {
+  session = getSession();
+  if (!session) {
+    $("balance").textContent = money(0);
+    showMsg("Please login first", false);
+    return;
+  }
+  try {
+    const r = await fetch(
+      SUPABASE_URL + "/rest/v1/profiles?id=eq." + encodeURIComponent(session.user.id) + "&select=*",
+      { headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + session.access_token } }
+    );
+    const rows = await r.json().catch(() => []);
+    const profile = Array.isArray(rows) ? rows[0] : null;
+    $("balance").textContent = money(profile ? (profile.balance ?? profile.wallet_balance ?? 0) : 0);
+    if (profile && profile.phone && !$("phone").value) $("phone").value = profile.phone;
+  } catch (e) {
+    $("balance").textContent = money(0);
+  }
+}
+
+function setAmount(n) { $("amount").value = n; }
+
+function showMsg(text, ok) {
+  $("msg").textContent = text;
+  $("msg").className = ok ? "ok" : "err";
+}
+
+async function buy() {
+  session = getSession();
+  if (!session) { showMsg("Please login first", false); return; }
+
+  const network = $("network").value;
+  const label = NETWORKS.find(n => n.value === network)?.label || network.toUpperCase();
+  const phone = $("phone").value.replace(/[\s-]/g, "");
+  const amount = Number($("amount").value || 0);
+
+  if (!network) { showMsg("Select network", false); return; }
+  if (phone.length < 10) { showMsg("Enter correct phone number", false); return; }
+  if (!amount || amount < 50) { showMsg("Minimum airtime is " + money(50), false); return; }
+
+  if (!confirm("Buy " + money(amount) + " " + label + " airtime for " + phone + "?")) return;
+
+  const btn = $("buyBtn");
+  btn.disabled = true;
+  btn.textContent = "Processing...";
+  showMsg("", true);
+
+  try {
+    const r = await fetch("/api/vtu-buy", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + session.access_token
+      },
+      body: JSON.stringify({ category: "airtime", network, phone, amount })
+    });
+    const data = await r.json().catch(() => ({}));
+
+    if (data.balance !== undefined) $("balance").textContent = money(data.balance);
+
+    if (r.ok && data.success) {
+      showMsg("Delivered Successfully. New balance: " + money(data.balance), true);
+    } else {
+      showMsg(data.error || "Purchase failed", false);
+      loadBalance();
+    }
+  } catch (e) {
+    showMsg("Network error. Check balance and history before retrying.", false);
+    loadBalance();
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Buy Airtime";
+  }
+}
+
+buildNetworks();
+loadBalance();
 </script>
 </body>
 </html>
