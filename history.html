@@ -2,144 +2,376 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Transaction History - ASAP Trade</title>
 <style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#eef3ff;color:#111827}
-.wrap{max-width:560px;margin:0 auto;padding:14px}
-.header{background:linear-gradient(135deg,#0057ff,#1e90ff);color:#fff;border-radius:22px;padding:22px;text-align:center}
-.header a{color:#fff;text-decoration:none;float:left;font-weight:bold}
-.logo{font-size:34px;font-weight:900;font-style:italic}
-.card{background:#fff;border-radius:22px;padding:16px;margin-top:16px}
-.balance{background:#0b1220;color:#fff;border-radius:18px;padding:24px;text-align:center}
-.balance h1{font-size:38px;margin:8px 0}
-.filters{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
-.filters button{border:0;border-radius:14px;padding:13px 4px;background:#e8efff;color:#0057ff;font-weight:bold}
-.filters button.active{background:#0057ff;color:#fff}
-.item{border:1px solid #e5e7eb;border-radius:16px;padding:16px;margin:12px 0}
-.row{display:flex;justify-content:space-between;gap:10px}
-.title{font-weight:900;font-size:18px;word-break:break-word}
-.plus{color:#00a651;font-weight:900}.minus{color:#dc2626;font-weight:900}
-.badge{display:inline-block;background:#dcfce7;color:#15803d;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:bold;margin:8px 0}
-.badge.pending{background:#fef9c3;color:#a16207}.badge.failed{background:#fee2e2;color:#b91c1c}
-.small{color:#4b5563;line-height:1.5;word-break:break-word}
-.token{background:#eff6ff;border:1px dashed #0057ff;border-radius:12px;padding:12px;margin-top:10px;font-weight:900;word-break:break-all}
-.copy{width:100%;border:0;background:#0057ff;color:#fff;border-radius:12px;padding:12px;margin-top:10px;font-weight:bold}
-.refresh{width:100%;border:0;background:#00c853;color:#fff;border-radius:14px;padding:16px;font-size:17px;font-weight:900;margin-top:14px}
-.links{text-align:center;line-height:2;font-weight:900}.links a{color:#0057ff;text-decoration:none}
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;margin:0;background:#eef2ff;color:#111}
+.wrap{max-width:680px;margin:0 auto;padding:18px 16px 60px}
+.hero{background:#0b1226;color:#fff;border-radius:28px;padding:30px 20px;text-align:center}
+.logo{font-size:42px;font-weight:900;font-style:italic}
+.trade{letter-spacing:10px;font-weight:bold}
+.hero p{color:#fff;margin:18px 0 0;font-size:18px}
+.card{background:#fff;border-radius:28px;padding:22px;margin-top:18px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:8px}
+.tab{border:0;border-radius:14px;padding:14px 6px;background:#eef2ff;color:#0057ff;font-weight:bold;font-size:15px;cursor:pointer}
+.tab.active{background:#6d28d9;color:#fff}
+#msg{font-weight:bold;text-align:center;min-height:26px;margin:12px 0;word-break:break-word;color:#b26a00}
+.empty{text-align:center;color:#666;font-size:18px;padding:30px 0}
+.tx{border:1px solid #d6dcf5;border-radius:20px;padding:18px;margin-top:14px;background:#fff}
+.txTop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.title{font-size:20px;font-weight:900;line-height:1.3}
+.amount{font-size:21px;font-weight:900;white-space:nowrap}
+.plus{color:#00a651}
+.minus{color:#d32f2f}
+.muted{color:#777}
+.pill{display:inline-block;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:bold;margin-top:8px}
+.pending{background:#fff3cd;color:#8a6100}
+.approved,.success,.completed,.delivered{background:#d9f7e8;color:#007a3d}
+.rejected,.failed,.cancelled,.canceled{background:#ffe0e0;color:#b71c1c}
+.details{margin-top:12px;line-height:1.6;color:#444;word-break:break-word}
+.ref{font-size:13px;color:#888;margin-top:8px;word-break:break-all}
+.tokenBox{background:#eef2ff;border-radius:14px;padding:14px;margin-top:12px;line-height:1.6}
+.token{font-size:19px;font-weight:900;letter-spacing:1px;word-break:break-all}
+.copyBtn{border:0;border-radius:12px;padding:11px 16px;background:#0057ff;color:#fff;font-weight:bold;margin-top:10px;cursor:pointer}
+.refresh{width:100%;border:0;border-radius:15px;padding:16px;font-size:17px;font-weight:bold;color:#fff;background:#6d28d9;cursor:pointer;margin-top:20px}
+.links{text-align:center;margin-top:24px;font-size:19px;line-height:2}
+.links a{color:#0057ff;font-weight:bold;text-decoration:none}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="header">
-    <a href="wallet.html">← Wallet</a>
-    <div class="logo">ASAP⚡</div>
-    <div>T R A D E</div>
-    <p>Transaction History</p>
-  </div>
+<div class="hero">
+<div class="logo">ASAP&#9889;</div>
+<div class="trade">TRADE</div>
+<p>Transaction History</p>
+</div>
 
-  <div class="card">
-    <div class="balance">
-      <div>WALLET BALANCE</div>
-      <h1 id="balance">₦0</h1>
-      <div id="email"></div>
-    </div>
+<div class="card">
+<div class="tabs">
+<button class="tab active" data-filter="all">All</button>
+<button class="tab" data-filter="in">Money In</button>
+<button class="tab" data-filter="out">Money Out</button>
+<button class="tab" data-filter="giftcard">Gift Cards</button>
+<button class="tab" data-filter="bills">Bills / Airtime</button>
+<button class="tab" id="refreshTop">Refresh</button>
+</div>
 
-    <div class="filters" id="filters">
-      <button data-f="all" class="active">All</button>
-      <button data-f="deposit">Deposits</button>
-      <button data-f="withdrawal">Withdrawals</button>
-      <button data-f="bill">Bills</button>
-      <button data-f="airtime">Airtime</button>
-      <button data-f="data">Data</button>
-    </div>
+<div id="msg">Loading history...</div>
+<div id="list"></div>
+<button class="refresh" id="refreshBtn">&#8635; Refresh History</button>
+</div>
 
-    <p id="count" style="text-align:center;color:#6b7280"></p>
-    <div id="list">Loading history...</div>
-    <button class="refresh" onclick="loadHistory()">↻ Refresh History</button>
-  </div>
-
-  <div class="links">
-    <p>👛 <a href="wallet.html">My Wallet</a></p>
-    <p>🏦 <a href="deposit.html">Deposit</a> · 💸 <a href="withdraw.html">Withdraw</a></p>
-    <p>⚡ <a href="bills.html">Pay Bills</a> · 🏠 <a href="index.html">Home</a></p>
-  </div>
+<div class="links">
+<a href="/wallet.html">Wallet</a> · <a href="/giftcards.html">Sell Gift Cards</a><br>
+<a href="/">Home</a>
+</div>
 </div>
 
 <script>
-let allItems = [];
-let currentFilter = "all";
+const SUPABASE_URL="https://icpimtzdnljzkdqsbtoh.supabase.co";
+const SUPABASE_KEY="sb_publishable_fneaGdd41a08wqgllM8-Dw_5d0WZ5u9";
+const msg=document.getElementById('msg');
+const listBox=document.getElementById('list');
+let allTx=[];
+let currentFilter='all';
 
-function getToken() {
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i);
-    try {
-      const val = JSON.parse(localStorage.getItem(key));
-      if (val && val.access_token) return val.access_token;
-      if (val && val.currentSession && val.currentSession.access_token) return val.currentSession.access_token;
-    } catch (e) {}
-  }
-  return "";
+function showError(t){msg.textContent=t;msg.style.color="#d32f2f";}
+function showSuccess(t){msg.textContent=t;msg.style.color="#00a651";}
+function showInfo(t){msg.textContent=t;msg.style.color="#b26a00";}
+function money(n){
+return "\u20A6"+Math.abs(Number(n||0)).toLocaleString(undefined,{maximumFractionDigits:2});
 }
-
-function esc(s) {
-  return String(s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function esc(v){
+return String(v==null?"":v)
+.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+.replace(/"/g,"&quot;").replace(/'/g,"&#039;");
 }
-
-function money(n) { return "₦" + Number(n || 0).toLocaleString(); }
-
-function render() {
-  const items = currentFilter === "all" ? allItems : allItems.filter(x => x.type === currentFilter);
-  document.getElementById("count").textContent = items.length + " transactions";
-  if (!items.length) {
-    document.getElementById("list").innerHTML = "<p style='text-align:center'>No transactions yet</p>";
-    return;
-  }
-  document.getElementById("list").innerHTML = items.map(x => {
-    const plus = x.type === "deposit";
-    const badgeClass = x.status.includes("pend") || x.status.includes("process") ? "pending" :
-      x.status.includes("fail") || x.status.includes("reject") ? "failed" : "";
-    return `<div class="item">
-      <div class="row">
-        <div class="title">${esc(x.title)}</div>
-        <div class="${plus ? "plus" : "minus"}">${plus ? "+" : "-"}${money(x.amount)}</div>
-      </div>
-      <span class="badge ${badgeClass}">${esc(x.status)}</span>
-      ${x.details ? `<div class="small">${esc(x.details)}</div>` : ""}
-      ${x.token ? `<div class="token">Token/PIN: ${esc(x.token)}</div>
-      <button class="copy" onclick="navigator.clipboard.writeText('${esc(x.token)}');this.textContent='Copied'">Copy Token</button>` : ""}
-      ${x.reference ? `<div class="small">Ref: ${esc(x.reference)}</div>` : ""}
-      <div class="small">${new Date(x.created_at).toLocaleString("en-GB")}</div>
-    </div>`;
-  }).join("");
+function getSession(){
+try{return JSON.parse(localStorage.getItem('asap_session')||'null');}
+catch(e){return null;}
 }
-
-async function loadHistory() {
-  const token = getToken();
-  if (!token) { location.href = "auth.html"; return; }
-  document.getElementById("list").textContent = "Loading history...";
-  try {
-    const res = await fetch("/api/history", { headers: { Authorization: "Bearer " + token } });
-    const data = await res.json();
-    if (!data.success) throw new Error(data.error || "Failed");
-    document.getElementById("balance").textContent = money(data.balance);
-    document.getElementById("email").textContent = data.email || "";
-    allItems = data.items || [];
-    render();
-  } catch (e) {
-    document.getElementById("list").innerHTML = "<p style='text-align:center;color:red'>Could not load history. Tap Refresh.</p>";
-  }
-}
-
-document.getElementById("filters").addEventListener("click", e => {
-  if (e.target.tagName !== "BUTTON") return;
-  document.querySelectorAll("#filters button").forEach(b => b.classList.remove("active"));
-  e.target.classList.add("active");
-  currentFilter = e.target.dataset.f;
-  render();
+async function refreshSession(session){
+if(!session||!session.refresh_token)return session;
+var expiresAt=Number(session.expires_at||0);
+var now=Math.floor(Date.now()/1000);
+if(expiresAt&&expiresAt>now+120)return session;
+try{
+var res=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=refresh_token',{
+method:'POST',
+headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},
+body:JSON.stringify({refresh_token:session.refresh_token})
 });
+var data=await res.json().catch(function(){return {};});
+if(res.ok&&data.access_token){
+var merged=Object.assign({},session,data);
+localStorage.setItem('asap_session',JSON.stringify(merged));
+return merged;
+}
+}catch(e){}
+return session;
+}
+async function sbFetch(path){
+var session=getSession();
+var res=await fetch(SUPABASE_URL+path,{
+headers:{
+'apikey':SUPABASE_KEY,
+'Authorization':'Bearer '+(session?session.access_token:SUPABASE_KEY)
+}
+});
+var data=await res.json().catch(function(){return {};});
+if(!res.ok){
+throw new Error(data.message||data.details||data.hint||('Request failed: '+res.status));
+}
+return data;
+}
+function parseDetails(item){
+var d=item&&item.details;
+if(!d)return {};
+if(typeof d==='string'){
+try{return JSON.parse(d)||{};}catch(e){return {note:d};}
+}
+return d;
+}
+function firstValue(obj,keys){
+for(var i=0;i<keys.length;i++){
+var v=obj?obj[keys[i]]:null;
+if(v!==null&&v!==undefined&&v!=='')return v;
+}
+return '';
+}
+function maskLast4(v){
+var s=String(v||'').replace(/\s+/g,'');
+if(!s)return '';
+if(s.length<=4)return s;
+return '****'+s.slice(-4);
+}
+function detectType(item,details){
+var raw=String(firstValue(item,['type','category','kind'])||'').toLowerCase();
+var title=String(firstValue(item,['title','description','narration','service'])||'').toLowerCase();
+var ref=String(firstValue(item,['reference','ref','transaction_id'])||'').toUpperCase();
+var text=raw+' '+title;
+if(ref.indexOf('GC-')===0||raw==='giftcard'||raw==='gift_card'||text.indexOf('gift')>-1)return 'giftcard';
+if(text.indexOf('deposit')>-1)return 'deposit';
+if(text.indexOf('withdraw')>-1)return 'withdrawal';
+if(text.indexOf('airtime')>-1)return 'airtime';
+if(text.indexOf('data')>-1)return 'data';
+if(text.indexOf('electric')>-1||text.indexOf('bedc')>-1||details.token||item.token)return 'electricity';
+if(text.indexOf('cable')>-1||text.indexOf('dstv')>-1||text.indexOf('gotv')>-1||text.indexOf('startimes')>-1)return 'cable';
+if(text.indexOf('exam')>-1||text.indexOf('waec')>-1||text.indexOf('jamb')>-1||text.indexOf('neco')>-1)return 'exam';
+if(raw)return raw;
+return 'bill';
+}
+function normalize(item,source){
+var details=parseDetails(item);
+var type=detectType(item,details);
+var amount=Number(firstValue(item,['amount','value','price','total'])||0);
+var status=String(firstValue(item,['status','state'])||(source==='bill'?'success':'pending')).toLowerCase();
+var reference=String(firstValue(item,['reference','ref','transaction_id'])||'');
+var dateValue=firstValue(item,['created_at','date','time','createdAt']);
+var date=dateValue?new Date(dateValue):null;
+if(date&&isNaN(date.getTime()))date=null;
+var rawTitle=String(firstValue(item,['title','description','narration'])||'');
+var title='';
+var lines=[];
 
+if(type==='giftcard'){
+title='\uD83C\uDF81 Gift Card Sale';
+var card=firstValue(details,['card','card_name']);
+var country=firstValue(details,['country']);
+var cardAmount=firstValue(details,['usd_amount','amount_usd','card_amount']);
+if(card||country)lines.push([card,country].filter(Boolean).join(' • '));
+if(cardAmount!=='')lines.push('Card amount: '+cardAmount);
+}else if(type==='deposit'){
+title='\uD83D\uDCB0 Wallet Deposit';
+var method=firstValue(details,['method','bank','bank_name','payment_method']);
+if(method)lines.push(String(method));
+}else if(type==='withdrawal'){
+title='\uD83C\uDFE6 Withdrawal';
+var bank=firstValue(details,['bank','bank_name']);
+var account=firstValue(details,['account_number','accountNumber','account_no']);
+var accountName=firstValue(details,['account_name','accountName']);
+if(bank||account)lines.push([bank,maskLast4(account)].filter(Boolean).join(' • '));
+if(accountName)lines.push(String(accountName));
+}else if(type==='airtime'){
+title=rawTitle||'\uD83D\uDCF1 Airtime';
+var network=firstValue(details,['network','provider'])||firstValue(item,['network','provider']);
+var phone=firstValue(details,['phone','phone_number'])||firstValue(item,['phone','phone_number']);
+if(network||phone)lines.push([network,maskLast4(phone)].filter(Boolean).join(' • '));
+}else if(type==='data'){
+title=rawTitle||'\uD83D\uDCE1 Data';
+var dNetwork=firstValue(details,['network','provider'])||firstValue(item,['network','provider']);
+var plan=firstValue(details,['plan','plan_name','package'])||firstValue(item,['plan','plan_name']);
+var dPhone=firstValue(details,['phone','phone_number'])||firstValue(item,['phone','phone_number']);
+if(dNetwork||plan)lines.push([dNetwork,plan].filter(Boolean).join(' • '));
+if(dPhone)lines.push(maskLast4(dPhone));
+}else if(type==='electricity'){
+title=rawTitle||'\u26A1 Electricity';
+var disco=firstValue(details,['disco','provider','provider_name'])||firstValue(item,['disco','provider']);
+var meter=firstValue(details,['meter_number','meter','meter_no'])||firstValue(item,['meter_number','meter']);
+if(disco||meter)lines.push([disco,maskLast4(meter)].filter(Boolean).join(' • '));
+}else if(type==='cable'){
+title=rawTitle||'\uD83D\uDCFA Cable TV';
+var cProvider=firstValue(details,['provider','provider_name'])||firstValue(item,['provider']);
+var cPlan=firstValue(details,['plan','plan_name','package'])||firstValue(item,['plan','plan_name']);
+if(cProvider||cPlan)lines.push([cProvider,cPlan].filter(Boolean).join(' • '));
+}else if(type==='exam'){
+title=rawTitle||'\uD83C\uDF93 Exam PIN';
+var exam=firstValue(details,['provider','exam','exam_type'])||firstValue(item,['provider','exam']);
+if(exam)lines.push(String(exam));
+}else{
+title=rawTitle||'\uD83E\uDDFE Bill Payment';
+var provider=firstValue(details,['provider','provider_name','service'])||firstValue(item,['provider','service']);
+if(provider)lines.push(String(provider));
+}
+
+var isIn=(type==='deposit'||type==='giftcard'||amount>0&&['withdrawal','airtime','data','electricity','cable','exam','bill'].indexOf(type)===-1);
+if(type==='withdrawal'||type==='airtime'||type==='data'||type==='electricity'||type==='cable'||type==='exam'||type==='bill')isIn=false;
+
+var token=String(firstValue(details,['token','electricity_token','pin'])||firstValue(item,['token','electricity_token'])||'');
+
+return {
+id:String(item.id||reference||title+amount+(dateValue||'')),
+type:type,
+title:title,
+lines:lines,
+amount:Math.abs(amount),
+isIn:isIn,
+status:status,
+reference:reference,
+date:date,
+token:(type==='electricity'||type==='exam')?token:''
+};
+}
+function txKey(tx){
+if(tx.reference)return tx.type+'|'+tx.reference;
+return tx.id+'|'+tx.amount+'|'+(tx.date?tx.date.getTime():'');
+}
+function filteredTx(){
+return allTx.filter(function(tx){
+if(currentFilter==='all')return true;
+if(currentFilter==='in')return tx.isIn;
+if(currentFilter==='out')return !tx.isIn;
+if(currentFilter==='giftcard')return tx.type==='giftcard';
+if(currentFilter==='bills')return ['airtime','data','electricity','cable','exam','bill'].indexOf(tx.type)>-1;
+return true;
+});
+}
+function render(){
+var list=filteredTx();
+if(!list.length){
+listBox.innerHTML='<div class="empty">No transactions here.</div>';
+return;
+}
+listBox.innerHTML=list.map(function(tx){
+var bad=['rejected','failed','cancelled','canceled'].indexOf(tx.status)>-1;
+var prefix=bad?'':(tx.isIn?'+':'-');
+var amountClass=bad?'muted':(tx.isIn?'plus':'minus');
+var dateText=tx.date?tx.date.toLocaleString('en-GB'):'';
+var details=tx.lines.map(function(line){return '<div>'+esc(line)+'</div>';}).join('');
+if(dateText)details+='<div>'+esc(dateText)+'</div>';
+var tokenHtml=tx.token
+?'<div class="tokenBox"><b>Token / PIN</b><div class="token">'+esc(tx.token)+'</div><button type="button" class="copyBtn" data-token="'+esc(tx.token)+'">Copy Token</button></div>'
+:'';
+var refHtml=tx.reference?'<div class="ref">Ref: '+esc(tx.reference)+'</div>':'';
+return '<div class="tx">'
++'<div class="txTop"><div><div class="title">'+esc(tx.title)+'</div>'
++'<span class="pill '+esc(tx.status)+'">'+esc(tx.status)+'</span></div>'
++'<div class="amount '+amountClass+'">'+prefix+money(tx.amount)+'</div></div>'
++(details?'<div class="details">'+details+'</div>':'')
++tokenHtml+refHtml+'</div>';
+}).join('');
+
+listBox.querySelectorAll('.copyBtn').forEach(function(btn){
+btn.addEventListener('click',async function(){
+try{
+await navigator.clipboard.writeText(btn.dataset.token);
+btn.textContent='Copied';
+setTimeout(function(){btn.textContent='Copy Token';},1500);
+}catch(e){
+prompt('Copy token:',btn.dataset.token);
+}
+});
+});
+}
+async function fetchApiHistory(session){
+try{
+var res=await fetch('/api/history',{
+headers:{'Authorization':'Bearer '+session.access_token}
+});
+var data=await res.json().catch(function(){return {};});
+if(!res.ok)return [];
+if(Array.isArray(data))return data;
+if(Array.isArray(data.transactions))return data.transactions;
+if(Array.isArray(data.history))return data.history;
+if(Array.isArray(data.items))return data.items;
+if(Array.isArray(data.data))return data.data;
+return [];
+}catch(e){
+return [];
+}
+}
+async function loadHistory(){
+var session=getSession();
+if(!session||!session.access_token||!session.user){
+showError('Login first. Opening login...');
+setTimeout(function(){location.href='auth.html';},900);
+return;
+}
+session=await refreshSession(session);
+showInfo('Loading history...');
+
+var directOrders=[];
+var directBills=null;
+try{
+var orders=await sbFetch('/rest/v1/orders?user_id=eq.'+encodeURIComponent(session.user.id)+'&select=*&order=created_at.desc&limit=100');
+directOrders=Array.isArray(orders)?orders:[];
+}catch(e){}
+try{
+var bills=await sbFetch('/rest/v1/bill_history?user_id=eq.'+encodeURIComponent(session.user.id)+'&select=*&order=created_at.desc&limit=100');
+directBills=Array.isArray(bills)?bills:[];
+}catch(e){
+directBills=null;
+}
+
+var merged=[];
+var seen={};
+function addTx(tx){
+var key=txKey(tx);
+if(seen[key])return;
+seen[key]=true;
+merged.push(tx);
+}
+directOrders.forEach(function(item){addTx(normalize(item,'order'));});
+(directBills||[]).forEach(function(item){addTx(normalize(item,'bill'));});
+
+if(!directOrders.length||directBills===null||directBills.length===0){
+var apiItems=await fetchApiHistory(session);
+apiItems.forEach(function(item){
+var tx=normalize(item,'api');
+if(directOrders.length&&['deposit','withdrawal','giftcard'].indexOf(tx.type)>-1)return;
+addTx(tx);
+});
+}
+
+merged.sort(function(a,b){
+return (b.date?b.date.getTime():0)-(a.date?a.date.getTime():0);
+});
+allTx=merged;
+showSuccess(allTx.length+' transaction(s)');
+render();
+}
+
+document.querySelectorAll('.tab[data-filter]').forEach(function(btn){
+btn.addEventListener('click',function(){
+currentFilter=btn.dataset.filter;
+document.querySelectorAll('.tab[data-filter]').forEach(function(x){x.classList.remove('active');});
+btn.classList.add('active');
+render();
+});
+});
+document.getElementById('refreshBtn').addEventListener('click',loadHistory);
+document.getElementById('refreshTop').addEventListener('click',loadHistory);
 loadHistory();
 </script>
 </body>
