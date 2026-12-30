@@ -1,53 +1,251 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Order Submitted - ASAP Trade</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order Received | ASAP Trade</title>
 <style>
-*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#eef2ff;color:#111}
-.wrap{max-width:620px;margin:0 auto;padding:18px 16px 60px}
-.hero{background:#0057ff;color:#fff;border-radius:28px;padding:28px 20px;text-align:center}
-.logo{font-size:42px;font-weight:900;font-style:italic}.trade{letter-spacing:10px;font-weight:bold}
-.card{background:#fff;border-radius:28px;padding:30px 22px;margin-top:18px;text-align:center}
-.tick{font-size:70px}.row{background:#eef2ff;border-radius:16px;padding:16px;margin:12px 0;text-align:left}
-.label{color:#666;font-size:14px;font-weight:bold}.value{font-size:20px;font-weight:bold;margin-top:4px;word-break:break-word}
-.btn{display:block;text-align:center;background:#16c784;color:#fff;text-decoration:none;font-weight:bold;font-size:19px;padding:18px;border-radius:16px;margin-top:16px}
-.blue{background:#0057ff}p{line-height:1.55;color:#444}
-</style></head><body><div class="wrap">
-<div class="hero"><div class="logo">ASAP⚡</div><div class="trade">TRADE</div></div>
-<div class="card"><div class="tick">✅</div>
-<h2>Order Submitted</h2>
-<p>We have received your request. Status is <b>Pending Confirmation</b>. Keep your Order ID.</p>
-<div class="row"><div class="label">ORDER ID</div><div class="value" id="oid">-</div></div>
-<div class="row"><div class="label">ORDER</div><div class="value" id="otitle">-</div></div>
-<div class="row"><div class="label">AMOUNT</div><div class="value" id="oamount">-</div></div>
-<div class="row"><div class="label">STATUS</div><div class="value">Pending Confirmation</div></div>
-<a class="btn" href="/wallet.html">👛 Go to My Wallet</a>
-<a class="btn blue" href="/">🏠 Home</a>
-<p>Need help? <a href="https://wa.me/2349115683624">Chat Support</a></p>
-</div></div>
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:Arial,Helvetica,sans-serif;
+    background:#07130d;
+    color:#fff;
+  }
+  .wrap{
+    max-width:520px;
+    margin:0 auto;
+    padding:22px 16px 36px;
+  }
+  .card{
+    background:#0d2016;
+    border:1px solid #1e4630;
+    border-radius:22px;
+    padding:24px 22px;
+    box-shadow:0 18px 45px rgba(0,0,0,.35);
+    text-align:center;
+  }
+  .logo{
+    font-size:28px;
+    font-weight:900;
+  }
+  .logo span{color:#f5c542}
+  .icon{
+    width:76px;
+    height:76px;
+    margin:24px auto 14px;
+    border-radius:50%;
+    background:#123d27;
+    border:2px solid #2fbf71;
+    color:#2fbf71;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:42px;
+    font-weight:900;
+  }
+  h1{
+    font-size:27px;
+    margin:0 0 8px;
+  }
+  .sub{
+    color:#b9d6c3;
+    line-height:1.55;
+    margin:0 0 20px;
+  }
+  .order-box{
+    background:#08170f;
+    border:1px solid #2b5a3e;
+    border-radius:16px;
+    padding:16px;
+    text-align:left;
+  }
+  .row{
+    padding:11px 0;
+    border-bottom:1px solid #1e4630;
+  }
+  .row:last-child{border-bottom:0}
+  .label{
+    color:#9fc7ad;
+    font-size:12px;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.6px;
+    margin-bottom:5px;
+  }
+  .value{
+    font-size:16px;
+    font-weight:700;
+    line-height:1.45;
+    word-break:break-word;
+  }
+  .amount{
+    color:#f5c542;
+    font-size:24px;
+    font-weight:900;
+  }
+  .status{
+    display:inline-block;
+    background:#3a2d08;
+    color:#f5c542;
+    border:1px solid #8a6d1d;
+    border-radius:999px;
+    padding:7px 12px;
+    font-size:14px;
+  }
+  .copy{
+    width:100%;
+    margin-top:14px;
+    padding:13px;
+    border:1px solid #f5c542;
+    border-radius:13px;
+    background:transparent;
+    color:#f5c542;
+    font-size:16px;
+    font-weight:800;
+    cursor:pointer;
+  }
+  .btn{
+    display:block;
+    width:100%;
+    margin-top:14px;
+    padding:16px;
+    border-radius:14px;
+    background:#f5c542;
+    color:#111;
+    font-size:17px;
+    font-weight:900;
+    text-decoration:none;
+  }
+  .note{
+    color:#cfe8d7;
+    font-size:14px;
+    line-height:1.55;
+    margin:16px 0 0;
+  }
+  .links{
+    margin-top:20px;
+    line-height:2;
+  }
+  .links a{
+    color:#f5c542;
+    text-decoration:none;
+    font-weight:700;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="logo">ASAP <span>Trade</span></div>
+
+    <div class="icon">✓</div>
+    <h1 id="heading">Order Received</h1>
+    <p class="sub" id="subText">
+      Your order has been saved and is waiting for confirmation.
+    </p>
+
+    <div class="order-box">
+      <div class="row">
+        <div class="label">Reference</div>
+        <div class="value" id="referenceText">Not available</div>
+      </div>
+
+      <div class="row">
+        <div class="label">Order</div>
+        <div class="value" id="titleText">Not available</div>
+      </div>
+
+      <div class="row">
+        <div class="label">Amount</div>
+        <div class="value amount" id="amountText">₦0</div>
+      </div>
+
+      <div class="row">
+        <div class="label">Status</div>
+        <div class="value">
+          <span class="status" id="statusText">Pending Confirmation</span>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="label">Date</div>
+        <div class="value" id="dateText">Not available</div>
+      </div>
+    </div>
+
+    <button class="copy" id="copyBtn" onclick="copyReference()">
+      Copy Reference
+    </button>
+
+    <a class="btn" href="/history.html">View Order History</a>
+
+    <p class="note">
+      Keep your reference safe. Do not submit or pay for the same order again while it is pending.
+    </p>
+
+    <div class="links">
+      <a href="/wallet.html">👛 My Wallet</a><br>
+      <a href="/crypto.html">₿ Crypto Trade</a><br>
+      <a href="/giftcards.html">🎁 Gift Cards</a><br>
+      <a href="/">🏠 Home</a>
+    </div>
+  </div>
+</div>
+
 <script>
-var SUPABASE_URL='https://eyumwtkgwhunfkhegqsn.supabase.co';
-var SUPABASE_ANON_KEY='sb_publishable_D9ukAPq_hG3uZaLbj9peVQ_-odtCGO-';
-var sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-var o=JSON.parse(localStorage.getItem('asap_last_order')||'{}');
-document.getElementById('oid').innerText=o.id||'-';
-document.getElementById('otitle').innerText=o.title||'-';
-document.getElementById('oamount').innerText=o.amount?'₦'+Number(o.amount).toLocaleString():'-';
-async function saveOrder(){
- if(!o.id)return;
- var r=await sb.auth.getUser();
- if(r.data.user){
-  await sb.from('orders').upsert({
-   id:o.id,user_id:r.data.user.id,title:o.title,
-   amount:o.amount,status:o.status||'Pending Confirmation'
-  },{onConflict:'id',ignoreDuplicates:true});
- }
- if(localStorage.getItem('asap_sent_'+o.id)!=='1'){
-  var res=await fetch('/api/order',{method:'POST',
-   headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});
-  if(res.ok)localStorage.setItem('asap_sent_'+o.id,'1');
- }
+var order = null;
+
+try{
+  order = JSON.parse(localStorage.getItem('asap_last_order') || 'null');
+}catch(e){
+  order = null;
 }
-saveOrder();
-</script></body></html>
+
+if(order && (order.id || order.title)){
+  document.getElementById('referenceText').textContent =
+    order.id || 'Not available';
+
+  document.getElementById('titleText').textContent =
+    order.title || 'Not available';
+
+  document.getElementById('amountText').textContent =
+    '₦' + Number(order.amount || 0).toLocaleString();
+
+  document.getElementById('statusText').textContent =
+    order.status || 'Pending Confirmation';
+
+  document.getElementById('dateText').textContent =
+    order.date || 'Not available';
+}else{
+  document.getElementById('heading').textContent = 'Check Your Orders';
+  document.getElementById('subText').textContent =
+    'No recent order was found on this device. Check your order history for your latest order.';
+
+  document.getElementById('statusText').textContent =
+    'Check Order History';
+
+  document.getElementById('copyBtn').style.display = 'none';
+}
+
+function copyReference(){
+  var reference = document.getElementById('referenceText').textContent.trim();
+
+  if(!reference || reference === 'Not available'){
+    alert('Reference not available');
+    return;
+  }
+
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(reference).then(function(){
+      alert('Reference copied');
+    }).catch(function(){
+      alert(reference);
+    });
+  }else{
+    alert(reference);
+  }
+}
+</script>
+</body>
+</html>
