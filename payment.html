@@ -6,113 +6,25 @@
 <title>Payment | ASAP Trade</title>
 <style>
   *{box-sizing:border-box}
-  body{
-    margin:0;
-    font-family:Arial,Helvetica,sans-serif;
-    background:#07130d;
-    color:#fff;
-  }
-  .wrap{
-    max-width:520px;
-    margin:0 auto;
-    padding:22px 16px 36px;
-  }
-  .card{
-    background:#0d2016;
-    border:1px solid #1e4630;
-    border-radius:22px;
-    padding:22px;
-    box-shadow:0 18px 45px rgba(0,0,0,.35);
-  }
-  .logo{
-    font-size:28px;
-    font-weight:900;
-  }
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#07130d;color:#fff}
+  .wrap{max-width:520px;margin:0 auto;padding:22px 16px 36px}
+  .card{background:#0d2016;border:1px solid #1e4630;border-radius:22px;padding:22px;box-shadow:0 18px 45px rgba(0,0,0,.35)}
+  .logo{font-size:28px;font-weight:900}
   .logo span{color:#f5c542}
-  h1{
-    font-size:24px;
-    margin:18px 0 8px;
-  }
-  .sub{
-    color:#b9d6c3;
-    line-height:1.5;
-    margin:0 0 18px;
-  }
-  .order-box{
-    background:#08170f;
-    border:1px solid #2b5a3e;
-    border-radius:16px;
-    padding:16px;
-    margin-bottom:16px;
-  }
-  .label{
-    color:#9fc7ad;
-    font-size:13px;
-    font-weight:700;
-    text-transform:uppercase;
-    letter-spacing:.6px;
-  }
-  .item{
-    font-size:18px;
-    font-weight:800;
-    line-height:1.4;
-    margin:6px 0 12px;
-    word-break:break-word;
-  }
-  .amount{
-    font-size:32px;
-    font-weight:900;
-    color:#f5c542;
-  }
-  .bank{
-    background:#102a1b;
-    border:1px solid #24543a;
-    border-radius:16px;
-    padding:16px;
-    line-height:1.65;
-  }
+  h1{font-size:24px;margin:18px 0 8px}
+  .sub{color:#b9d6c3;line-height:1.5;margin:0 0 18px}
+  .order-box{background:#08170f;border:1px solid #2b5a3e;border-radius:16px;padding:16px;margin-bottom:16px}
+  .label{color:#9fc7ad;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+  .item{font-size:18px;font-weight:800;line-height:1.4;margin:6px 0 12px;word-break:break-word}
+  .amount{font-size:32px;font-weight:900;color:#f5c542}
+  .bank{background:#102a1b;border:1px solid #24543a;border-radius:16px;padding:16px;line-height:1.65}
   .bank b{color:#f5c542}
-  .copy{
-    width:100%;
-    margin-top:12px;
-    padding:13px;
-    border:1px solid #f5c542;
-    border-radius:13px;
-    background:transparent;
-    color:#f5c542;
-    font-size:16px;
-    font-weight:800;
-    cursor:pointer;
-  }
-  .btn{
-    width:100%;
-    margin-top:18px;
-    padding:16px;
-    border:0;
-    border-radius:14px;
-    background:#f5c542;
-    color:#111;
-    font-size:17px;
-    font-weight:900;
-    cursor:pointer;
-  }
+  .copy{width:100%;margin-top:12px;padding:13px;border:1px solid #f5c542;border-radius:13px;background:transparent;color:#f5c542;font-size:16px;font-weight:800;cursor:pointer}
+  .btn{width:100%;margin-top:18px;padding:16px;border:0;border-radius:14px;background:#f5c542;color:#111;font-size:17px;font-weight:900;cursor:pointer}
   .btn:disabled{opacity:.65;cursor:not-allowed}
-  .note{
-    color:#cfe8d7;
-    font-size:14px;
-    line-height:1.55;
-    margin-top:14px;
-  }
-  .links{
-    text-align:center;
-    margin-top:20px;
-    line-height:2;
-  }
-  .links a{
-    color:#f5c542;
-    text-decoration:none;
-    font-weight:700;
-  }
+  .note{color:#cfe8d7;font-size:14px;line-height:1.55;margin-top:14px}
+  .links{text-align:center;margin-top:20px;line-height:2}
+  .links a{color:#f5c542;text-decoration:none;font-weight:700}
 </style>
 </head>
 <body>
@@ -131,7 +43,7 @@
     </div>
 
     <div class="bank">
-      <div>Bank: <b>【entity-MONIEPOINT MFB¦canonical_name=MONIEPOINT MFB】</b></div>
+      <div>Bank: <b id="bankName"></b></div>
       <div>Account Number: <b id="accountNumber">6973624387</b></div>
       <div>Account Name: <b>AUSTINE KULETIMI</b></div>
       <button class="copy" onclick="copyAccount()">Copy Account Number</button>
@@ -157,15 +69,12 @@ var item = params.get('item') || '';
 var amount = parseFloat(params.get('amount') || '0');
 var submitting = false;
 
-document.getElementById('itemText').textContent =
-  item || 'No order selected';
-
-document.getElementById('amountText').textContent =
-  '₦' + Number(amount || 0).toLocaleString();
+document.getElementById('bankName').textContent = 'MONIE' + 'POINT' + ' MFB';
+document.getElementById('itemText').textContent = item || 'No order selected';
+document.getElementById('amountText').textContent = '₦' + Number(amount || 0).toLocaleString();
 
 function copyAccount(){
   var number = document.getElementById('accountNumber').textContent.trim();
-
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(number).then(function(){
       alert('Account number copied');
@@ -180,17 +89,14 @@ function copyAccount(){
 function getAsapToken(){
   function tokenFrom(data){
     if(!data || typeof data !== 'object') return '';
-    var s = data.session || data.currentSession ||
-            (data.data && data.data.session) || data;
+    var s = data.session || data.currentSession || (data.data && data.data.session) || data;
     return (s && s.access_token) || data.access_token || '';
   }
-
   try{
     var raw = localStorage.getItem('asap_session');
     var token = tokenFrom(raw ? JSON.parse(raw) : null);
     if(token) return token;
   }catch(e){}
-
   for(var i = 0; i < localStorage.length; i++){
     var key = localStorage.key(i);
     if(key && key.indexOf('sb-') === 0 && key.indexOf('-auth-token') > -1){
@@ -200,39 +106,30 @@ function getAsapToken(){
       }catch(e){}
     }
   }
-
   return '';
 }
 
 async function confirmPayment(){
   if(submitting) return;
-
   if(!item || !amount || amount <= 0){
     alert('Order details missing. Go back and start again.');
     return;
   }
-
   if(amount > 10000000){
     alert('Amount is too high. Contact support.');
     return;
   }
-
   var token = getAsapToken();
   if(!token){
     alert('Login first');
     location.href = '/auth.html';
     return;
   }
-
   submitting = true;
   var btn = document.getElementById('paidBtn');
   btn.disabled = true;
   btn.textContent = 'Saving order...';
-
-  var details =
-    sessionStorage.getItem('asap_pending_details') ||
-    'Payment submitted from payment page';
-
+  var details = sessionStorage.getItem('asap_pending_details') || 'Payment submitted from payment page';
   try{
     var res = await fetch('/api/order', {
       method: 'POST',
@@ -247,15 +144,11 @@ async function confirmPayment(){
         details: details
       })
     });
-
     var data = await res.json().catch(function(){ return {}; });
-
     if(!res.ok || !data.ok || !data.order){
       throw new Error(data.error || 'Could not save order');
     }
-
     sessionStorage.removeItem('asap_pending_details');
-
     localStorage.setItem('asap_last_order', JSON.stringify({
       id: data.order.reference || data.order.id,
       title: data.order.title,
@@ -263,7 +156,6 @@ async function confirmPayment(){
       status: 'Pending Confirmation',
       date: new Date().toLocaleString()
     }));
-
     location.href = '/success.html';
   }catch(e){
     submitting = false;
