@@ -155,6 +155,7 @@
 var params = new URLSearchParams(location.search);
 var item = params.get('item') || '';
 var amount = parseFloat(params.get('amount') || '0');
+var submitting = false;
 
 document.getElementById('itemText').textContent =
   item || 'No order selected';
@@ -204,6 +205,8 @@ function getAsapToken(){
 }
 
 async function confirmPayment(){
+  if(submitting) return;
+
   if(!item || !amount || amount <= 0){
     alert('Order details missing. Go back and start again.');
     return;
@@ -221,6 +224,7 @@ async function confirmPayment(){
     return;
   }
 
+  submitting = true;
   var btn = document.getElementById('paidBtn');
   btn.disabled = true;
   btn.textContent = 'Saving order...';
@@ -262,6 +266,7 @@ async function confirmPayment(){
 
     location.href = '/success.html';
   }catch(e){
+    submitting = false;
     alert(e.message || 'Could not save order. Try again.');
     btn.disabled = false;
     btn.textContent = 'I Have Paid';
