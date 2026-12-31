@@ -24,10 +24,11 @@ body{font-family:Arial,sans-serif;margin:0;background:#eef2ff;color:#111}
 .amount{font-size:21px;font-weight:900;white-space:nowrap}
 .plus{color:#00a651}
 .minus{color:#d32f2f}
+.pendingAmt{color:#b26a00}
 .muted{color:#777}
 .pill{display:inline-block;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:bold;margin-top:8px}
 .pending{background:#fff3cd;color:#8a6100}
-.approved,.success,.completed,.delivered{background:#d9f7e8;color:#007a3d}
+.approved,.success,.completed,.delivered,.paid{background:#d9f7e8;color:#007a3d}
 .rejected,.failed,.cancelled,.canceled{background:#ffe0e0;color:#b71c1c}
 .details{margin-top:12px;line-height:1.6;color:#444;word-break:break-word}
 .ref{font-size:13px;color:#888;margin-top:8px;word-break:break-all}
@@ -52,6 +53,7 @@ body{font-family:Arial,sans-serif;margin:0;background:#eef2ff;color:#111}
 <button class="tab active" data-filter="all">All</button>
 <button class="tab" data-filter="in">Money In</button>
 <button class="tab" data-filter="out">Money Out</button>
+<button class="tab" data-filter="crypto">Crypto</button>
 <button class="tab" data-filter="giftcard">Gift Cards</button>
 <button class="tab" data-filter="bills">Bills / Airtime</button>
 <button class="tab" id="refreshTop">Refresh</button>
@@ -150,7 +152,18 @@ function detectType(item,details){
 var raw=String(firstValue(item,['type','category','kind'])||'').toLowerCase();
 var title=String(firstValue(item,['title','description','narration','service'])||'').toLowerCase();
 var ref=String(firstValue(item,['reference','ref','transaction_id'])||'').toUpperCase();
-var text=raw+' '+title;
+var detailText=[
+details.coin,details.asset,details.currency,details.network,
+details.action,details.trade_type,details.side,details.service
+].join(' ').toLowerCase();
+var text=raw+' '+title+' '+detailText;
+if(
+raw.indexOf('crypto')>-1||text.indexOf('crypto')>-1||
+text.indexOf('usdt')>-1||text.indexOf('bitcoin')>-1||
+/(^|[^a-z])btc([^a-z]|$)/.test(text)||
+/(^|[^a-z])eth([^a-z]|$)/.test(text)||
+ref.indexOf('CR-')===0||ref.indexOf('CRYPTO')===0
+)return 'crypto';
 if(ref.indexOf('GC-')===0||raw==='giftcard'||raw==='gift_card'||text.indexOf('gift')>-1)return 'giftcard';
 if(text.indexOf('deposit')>-1)return 'deposit';
 if(text.indexOf('withdraw')>-1)return 'withdrawal';
@@ -174,8 +187,22 @@ if(date&&isNaN(date.getTime()))date=null;
 var rawTitle=String(firstValue(item,['title','description','narration'])||'');
 var title='';
 var lines=[];
+var cryptoIsIn=true;
 
-if(type==='giftcard'){
+if(type==='crypto'){
+var rawType=String(firstValue(item,['type','category','kind'])||'').toLowerCase();
+var action=String(firstValue(details,['action','trade_type','side','direction'])||'').toLowerCase();
+var coin=String(firstValue(details,['coin','asset','currency','crypto'])||firstValue(item,['coin','asset','currency'])||'').toUpperCase();
+var network=String(firstValue(details,['network','chain'])||firstValue(item,['network','chain'])||'').toUpperCase();
+var cryptoAmount=firstValue(details,['crypto_amount','coin_amount','amount_crypto','quantity','units']);
+var isBuy=action.indexOf('buy')>-1||rawType.indexOf('buy')>-1||rawTitle.toLowerCase().indexOf('buy crypto')>-1;
+cryptoIsIn=!isBuy;
+title=(isBuy?'\uD83D\uDCB1 Buy Crypto':'\uD83D\uDCB1 Sell Crypto');
+if(coin)title+=' '+coin;
+if(network)title+=' ('+network+')';
+if(cryptoAmount!=='')lines.push('Crypto amount: '+cryptoAmount+(coin?' '+coin:''));
+if(status==='pending')lines.push(isBuy?'Payment/order is pending confirmation':'Awaiting confirmation. Not credited yet');
+}else if(type==='giftcard'){
 title='\uD83C\uDF81 Gift Card Sale';
 var card=firstValue(details,['card','card_name']);
 var country=firstValue(details,['country']);
@@ -195,9 +222,9 @@ if(bank||account)lines.push([bank,maskLast4(account)].filter(Boolean).join(' •
 if(accountName)lines.push(String(accountName));
 }else if(type==='airtime'){
 title=rawTitle||'\uD83D\uDCF1 Airtime';
-var network=firstValue(details,['network','provider'])||firstValue(item,['network','provider']);
+var network2=firstValue(details,['network','provider'])||firstValue(item,['network','provider']);
 var phone=firstValue(details,['phone','phone_number'])||firstValue(item,['phone','phone_number']);
-if(network||phone)lines.push([network,maskLast4(phone)].filter(Boolean).join(' • '));
+if(network2||phone)lines.push([network2,maskLast4(phone)].filter(Boolean).join(' • '));
 }else if(type==='data'){
 title=rawTitle||'\uD83D\uDCE1 Data';
 var dNetwork=firstValue(details,['network','provider'])||firstValue(item,['network','provider']);
@@ -226,6 +253,7 @@ if(provider)lines.push(String(provider));
 }
 
 var isIn=(type==='deposit'||type==='giftcard'||amount>0&&['withdrawal','airtime','data','electricity','cable','exam','bill'].indexOf(type)===-1);
+if(type==='crypto')isIn=cryptoIsIn;
 if(type==='withdrawal'||type==='airtime'||type==='data'||type==='electricity'||type==='cable'||type==='exam'||type==='bill')isIn=false;
 
 var token=String(firstValue(details,['token','electricity_token','pin'])||firstValue(item,['token','electricity_token'])||'');
@@ -244,7 +272,7 @@ token:(type==='electricity'||type==='exam')?token:''
 };
 }
 function txKey(tx){
-if(tx.reference)return tx.type+'|'+tx.reference;
+if(tx.reference)return 'ref|'+tx.reference;
 return tx.id+'|'+tx.amount+'|'+(tx.date?tx.date.getTime():'');
 }
 function filteredTx(){
@@ -252,6 +280,7 @@ return allTx.filter(function(tx){
 if(currentFilter==='all')return true;
 if(currentFilter==='in')return tx.isIn;
 if(currentFilter==='out')return !tx.isIn;
+if(currentFilter==='crypto')return tx.type==='crypto';
 if(currentFilter==='giftcard')return tx.type==='giftcard';
 if(currentFilter==='bills')return ['airtime','data','electricity','cable','exam','bill'].indexOf(tx.type)>-1;
 return true;
@@ -265,8 +294,15 @@ return;
 }
 listBox.innerHTML=list.map(function(tx){
 var bad=['rejected','failed','cancelled','canceled'].indexOf(tx.status)>-1;
-var prefix=bad?'':(tx.isIn?'+':'-');
-var amountClass=bad?'muted':(tx.isIn?'plus':'minus');
+var done=['approved','success','completed','delivered','paid'].indexOf(tx.status)>-1;
+var prefix='';
+var amountClass='pendingAmt';
+if(bad){
+amountClass='muted';
+}else if(done){
+prefix=tx.isIn?'+':'-';
+amountClass=tx.isIn?'plus':'minus';
+}
 var dateText=tx.date?tx.date.toLocaleString('en-GB'):'';
 var details=tx.lines.map(function(line){return '<div>'+esc(line)+'</div>';}).join('');
 if(dateText)details+='<div>'+esc(dateText)+'</div>';
@@ -349,7 +385,7 @@ if(!directOrders.length||directBills===null||directBills.length===0){
 var apiItems=await fetchApiHistory(session);
 apiItems.forEach(function(item){
 var tx=normalize(item,'api');
-if(directOrders.length&&['deposit','withdrawal','giftcard'].indexOf(tx.type)>-1)return;
+if(directOrders.length&&['deposit','withdrawal','giftcard','crypto'].indexOf(tx.type)>-1)return;
 addTx(tx);
 });
 }
