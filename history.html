@@ -151,18 +151,19 @@ return '****'+s.slice(-4);
 function detectType(item,details){
 var raw=String(firstValue(item,['type','category','kind'])||'').toLowerCase();
 var title=String(firstValue(item,['title','description','narration','service'])||'').toLowerCase();
+var detailTitle=String(firstValue(details,['title','description','narration','note'])||'').toLowerCase();
 var ref=String(firstValue(item,['reference','ref','transaction_id'])||'').toUpperCase();
 var detailText=[
 details.coin,details.asset,details.currency,details.network,
 details.action,details.trade_type,details.side,details.service
 ].join(' ').toLowerCase();
-var text=raw+' '+title+' '+detailText;
+var text=raw+' '+title+' '+detailTitle+' '+detailText;
 if(
 raw.indexOf('crypto')>-1||text.indexOf('crypto')>-1||
 text.indexOf('usdt')>-1||text.indexOf('bitcoin')>-1||
 /(^|[^a-z])btc([^a-z]|$)/.test(text)||
 /(^|[^a-z])eth([^a-z]|$)/.test(text)||
-ref.indexOf('CR-')===0||ref.indexOf('CRYPTO')===0
+ref.indexOf('CR-')===0||ref.indexOf('CRY')===0
 )return 'crypto';
 if(ref.indexOf('GC-')===0||raw==='giftcard'||raw==='gift_card'||text.indexOf('gift')>-1)return 'giftcard';
 if(text.indexOf('deposit')>-1)return 'deposit';
@@ -192,10 +193,13 @@ var cryptoIsIn=true;
 if(type==='crypto'){
 var rawType=String(firstValue(item,['type','category','kind'])||'').toLowerCase();
 var action=String(firstValue(details,['action','trade_type','side','direction'])||'').toLowerCase();
-var coin=String(firstValue(details,['coin','asset','currency','crypto'])||firstValue(item,['coin','asset','currency'])||'').toUpperCase();
-var network=String(firstValue(details,['network','chain'])||firstValue(item,['network','chain'])||'').toUpperCase();
+var titleSource=String(firstValue(details,['title','description','narration','note'])||rawTitle||'');
+var coinMatch=titleSource.match(/\b(USDT|USDC|BTC|ETH|BNB|SOL)\b/i);
+var networkMatch=titleSource.match(/\b(TRC20|ERC20|BEP20|SOLANA)\b/i);
+var coin=String(firstValue(details,['coin','asset','currency','crypto'])||firstValue(item,['coin','asset','currency'])||(coinMatch?coinMatch[1]:'')).toUpperCase();
+var network=String(firstValue(details,['network','chain'])||firstValue(item,['network','chain'])||(networkMatch?networkMatch[1]:'')).toUpperCase();
 var cryptoAmount=firstValue(details,['crypto_amount','coin_amount','amount_crypto','quantity','units']);
-var isBuy=action.indexOf('buy')>-1||rawType.indexOf('buy')>-1||rawTitle.toLowerCase().indexOf('buy crypto')>-1;
+var isBuy=action.indexOf('buy')>-1||rawType.indexOf('buy')>-1||titleSource.toLowerCase().indexOf('buy crypto')>-1;
 cryptoIsIn=!isBuy;
 title=(isBuy?'\uD83D\uDCB1 Buy Crypto':'\uD83D\uDCB1 Sell Crypto');
 if(coin)title+=' '+coin;
